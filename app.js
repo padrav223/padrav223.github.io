@@ -965,7 +965,7 @@ render=function(){originalRender();bindDpcForms();setupHomeCarousel();};
 if(DPC){
   DPC.auth.onAuthStateChange(()=>{setTimeout(syncDpcSession,0)});
   let dpcFocusRefreshAt=0;
-  const refreshAfterReturn=()=>{if(document.visibilityState==='hidden'||!window.DPC_USER)return;const now=Date.now();if(now-dpcFocusRefreshAt<4000)return;dpcFocusRefreshAt=now;syncDpcSession();};
+  const refreshAfterReturn=()=>{if(document.visibilityState==='hidden'||!window.DPC_USER)return;const profileForm=document.getElementById('profileForm'),avatarInput=document.getElementById('avatarFile');if((profileForm&&!profileForm.hidden)||(avatarInput&&avatarInput.files&&avatarInput.files.length))return;const now=Date.now();if(now-dpcFocusRefreshAt<4000)return;dpcFocusRefreshAt=now;syncDpcSession();};
   window.addEventListener('focus',refreshAfterReturn);
   document.addEventListener('visibilitychange',refreshAfterReturn);
 }
