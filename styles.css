@@ -475,3 +475,42 @@ body:has(.persistent-player.is-minimized:not([hidden])){padding-bottom:calc(var(
 .auth-form .remember-session{display:flex;align-items:center;gap:10px;margin:2px 0 4px;color:var(--muted);font-size:13px;font-weight:500;cursor:pointer}
 .auth-form .remember-session input{width:18px;height:18px;min-height:18px;flex:0 0 18px;margin:0;accent-color:var(--orange)}
 .auth-form .remember-session span{line-height:1.4}
+
+
+/* Connexion / inscription : accueil musical compact, sans modifier l'identité visuelle */
+.auth-view .auth-shell-music{max-width:510px;padding:clamp(12px,2.5vh,24px) 0 18px}
+.auth-view .auth-intro-music{display:flex;align-items:center;gap:15px;text-align:left;margin:0 0 16px;padding:14px 16px;border:1px solid #34251e;border-radius:17px;background:linear-gradient(115deg,#1b120e 0%,#111 72%)}
+.auth-music-symbol{position:relative;display:flex;align-items:center;justify-content:center;gap:3px;flex:0 0 58px;width:58px;height:58px;border:1px solid #57331f;border-radius:15px;background:#24150f;color:var(--orange);font-size:30px;overflow:hidden}
+.auth-music-symbol i{display:block;width:3px;border-radius:4px;background:var(--orange);opacity:.8}
+.auth-music-symbol i:nth-of-type(1){height:10px}.auth-music-symbol i:nth-of-type(2){height:19px}.auth-music-symbol i:nth-of-type(3){height:27px}.auth-music-symbol i:nth-of-type(4){height:15px}.auth-music-symbol i:nth-of-type(5){height:8px}
+.auth-intro-copy{min-width:0}
+.auth-intro-music .kicker{display:block;margin-bottom:4px;font-size:10px;letter-spacing:.12em;color:#ff9a55}
+.auth-intro-music h1{margin:0 0 4px;font-size:clamp(19px,5vw,25px);line-height:1.15;letter-spacing:-.035em}
+.auth-intro-music p{margin:0;color:#aaa;font-size:12px;line-height:1.4}
+.auth-view .auth-card{padding:clamp(16px,4vw,22px);border-radius:18px}
+.auth-view .auth-tabs{margin-bottom:16px}
+.auth-view .auth-form{gap:11px}
+.auth-view .auth-form input{height:46px}
+.auth-view .auth-form .btn{min-height:48px}
+.auth-view .auth-divider{margin:15px 0 12px}
+.auth-view .social-btn{min-height:44px;font-size:12px}
+.auth-view .auth-note{margin-top:12px}
+.auth-view .footer{margin-top:8px;padding-top:10px;padding-bottom:12px}
+@media(max-width:480px){
+  .auth-view .auth-shell-music{padding-top:8px}
+  .auth-view .auth-intro-music{gap:11px;padding:11px 12px;margin-bottom:12px}
+  .auth-music-symbol{flex-basis:48px;width:48px;height:48px;border-radius:12px;font-size:26px}
+  .auth-view .auth-card{padding:15px}
+  .auth-view .auth-form{gap:10px}
+  .auth-view .social-auth{grid-template-columns:1fr 1fr;gap:7px}
+}
+@media(max-height:700px) and (max-width:600px){
+  .auth-view .auth-shell-music{padding-top:4px}
+  .auth-view .auth-intro-music{padding:8px 11px;margin-bottom:9px}
+  .auth-music-symbol{height:42px;width:42px;flex-basis:42px}
+  .auth-view .auth-intro-music h1{font-size:19px}
+  .auth-view .auth-form{gap:8px}
+  .auth-view .auth-form input{height:43px}
+  .auth-view .auth-divider{margin:10px 0 8px}
+  .auth-view .auth-note{display:none}
+}
