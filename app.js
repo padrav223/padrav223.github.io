@@ -241,11 +241,13 @@ function openDpcOfflineDB(){
 async function dpcOfflineRequest(storeName,mode,operation){
   const db=await openDpcOfflineDB();
   return new Promise((resolve,reject)=>{
-    const tx=db.transaction(storeName,mode),store=tx.objectStore(storeName);
+    const tx=db.transaction(storeName,mode),store=tx.objectStore(storeName);let result;
     let request;try{request=operation(store);}catch(error){db.close();reject(error);return;}
-    request.onsuccess=()=>resolve(request.result);
-    request.onerror=()=>reject(request.error||new Error('Erreur de stockage.'));
-    tx.oncomplete=()=>db.close();tx.onerror=()=>{db.close();reject(tx.error||new Error('Erreur de stockage.'));};
+    request.onsuccess=()=>{result=request.result;};
+    request.onerror=()=>{db.close();reject(request.error||new Error('Erreur de stockage.'));};
+    tx.oncomplete=()=>{db.close();resolve(result);};
+    tx.onerror=()=>{db.close();reject(tx.error||new Error('Erreur de stockage.'));};
+    tx.onabort=()=>{db.close();reject(tx.error||new Error('Écriture interrompue.'));};
   });
 }
 const dpcOfflineGet=(name,key)=>dpcOfflineRequest(name,'readonly',s=>s.get(key));
