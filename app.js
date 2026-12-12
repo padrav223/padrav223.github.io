@@ -207,10 +207,10 @@ function pagePlayer(id){
   const p = pid(id);
   if (!p) return notFound();
   if (!isOwned(p.id)) return `<div class="empty"><div class="ico">🔒</div><h2>Réservé aux acheteurs</h2><p>Achetez ce contenu pour le retrouver dans votre bibliothèque.</p><a class="btn btn-primary" href="#produit/${p.id}">Voir la fiche</a></div>`;
-  return `<section class="page-top"><span class="kicker">Votre bibliothèque</span><h1>${esc(p.title)}</h1><p class="lead">${esc(p.artist)} · Écoute réservée à votre compte</p></section><section class="player-panel" id="playerContent" data-product-id="${esc(p.id)}"><div class="player-loading"><span class="ico">♫</span><p>Préparation de votre écoute sécurisée…</p></div></section><p class="notice">Les liens audio sont temporaires et réservés aux acheteurs connectés.</p><a class="btn btn-ghost" href="#bibliotheque">← Retour à la bibliothèque</a>`;
+  return `<section class="full-player-page" aria-label="Lecteur musical"><div class="full-player-top"><a class="full-player-back" href="#bibliotheque" aria-label="Retour à la bibliothèque">‹ <span>Bibliothèque</span></a><span>LECTEUR</span><button type="button" class="full-player-collapse" data-player-collapse aria-label="Réduire le lecteur">⌄</button></div><section class="player-panel full-player-panel" id="playerContent" data-product-id="${esc(p.id)}"><div class="player-loading"><span class="ico">♫</span><p>Préparation de votre écoute sécurisée…</p></div></section><p class="full-player-security">Écoute sécurisée · Réservée aux acheteurs</p></section>`;
 }
 
-let dpcAutoPlayerKey=null,dpcAutoPlayerLoading=false,dpcLastPositionSave=0;
+let dpcAutoPlayerKey=null,dpcAutoPlayerLoading=false,dpcLastPositionSave=0,dpcShuffleEnabled=false;
 function dpcPlaybackStorageKey(){
   return 'dpc_playback_'+(window.DPC_USER?.id||'');
 }
@@ -268,7 +268,7 @@ async function loadPlayerTracks(productId, automatic=false){
   const savedIndex=saved?.trackId?dpcQueue.findIndex(t=>String(t.id)===String(saved.trackId)):-1;
   dpcQueueIndex=savedIndex>=0?savedIndex:Math.max(0,dpcQueue.findIndex(t=>String(t.productId)===String(saved?.productId||productId)));
   dpcCurrentProductId=dpcQueue[dpcQueueIndex].productId;
-  dpcPlayerMinimized=false;
+  dpcPlayerMinimized=true;
   if(audio){
     const resumeAt=savedIndex>=0&&Number.isFinite(Number(saved?.currentTime))?Math.max(0,Number(saved.currentTime)):0;
     audio.src=dpcQueue[dpcQueueIndex].playUrl;
@@ -288,7 +288,13 @@ function renderPlayerQueue(host){
   const p=pid(track?.productId||dpcCurrentProductId);
   if(!p || !dpcQueue.length)return;
   dpcCurrentProductId=String(track.productId||dpcCurrentProductId);
-  host.innerHTML='<div class="player-art">'+cover(p)+'</div><div class="player-main"><div class="player-track-title" id="playerTrackTitle">'+esc(track.title||p.title)+'</div><p class="player-protection-note">Lecture sécurisée de votre bibliothèque. Aucun fichier à télécharger.</p><div class="player-track-list">'+dpcQueue.map((t,i)=>'<button type="button" class="player-track '+(i===dpcQueueIndex?'active':'')+'" data-player-track="'+i+'"><span class="player-track-number">'+String(i+1).padStart(2,'0')+'</span><span>'+esc((t.productTitle?t.productTitle+' — ':'')+(t.title||('Piste '+(i+1))))+'</span><span>▶</span></button>').join('')+'</div></div>';
+  const audio=$('#dpcAudio'),duration=Number.isFinite(audio?.duration)?audio.duration:0,elapsed=audio?.currentTime||0;
+  host.innerHTML='<div class="full-player-art">'+cover(p)+'</div>'+
+    '<div class="full-player-info"><span class="full-player-kicker">'+esc(track.productTitle||p.title)+'</span><h1 id="fullPlayerTitle">'+esc(track.title||p.title)+'</h1><p id="fullPlayerArtist">'+esc(track.artist||p.artist)+'</p>'+
+    '<div class="full-player-progress"><input id="fullPlayerSeek" type="range" min="0" max="1000" value="'+Math.round(elapsed*10)+'" step="1" aria-label="Position dans le morceau" '+(!duration?'disabled':'')+'><div class="full-player-times"><span id="fullPlayerElapsed">'+formatPlayerTime(elapsed)+'</span><span id="fullPlayerDuration">'+formatPlayerTime(duration)+'</span></div></div>'+
+    '<div class="full-player-controls"><button type="button" data-player-shuffle aria-label="Lecture aléatoire" aria-pressed="'+String(dpcShuffleEnabled)+'" class="'+(dpcShuffleEnabled?'is-active':'')+'">⤨</button><button type="button" data-player-prev aria-label="Titre précédent">|‹</button><button type="button" id="fullPlayerPlay" data-player-play aria-label="'+(audio?.paused?'Lecture':'Pause')+'">'+(audio?.paused?'▶':'Ⅱ')+'</button><button type="button" data-player-next aria-label="Titre suivant">›|</button><button type="button" data-player-repeat aria-label="Mode répétition" aria-pressed="'+String(dpcRepeatMode!=='off')+'">'+(dpcRepeatMode==='one'?'↻¹':'↻')+'</button></div>'+
+    '<div class="full-player-queue-head"><div><strong>À suivre</strong><span>'+dpcQueue.length+' titres dans votre bibliothèque</span></div><span class="full-player-queue-count">'+String(dpcQueueIndex+1)+' / '+dpcQueue.length+'</span></div>'+
+    '<div class="player-track-list">'+dpcQueue.map((t,i)=>'<button type="button" class="player-track '+(i===dpcQueueIndex?'active':'')+'" data-player-track="'+i+'"><span class="player-track-number">'+String(i+1).padStart(2,'0')+'</span><span><b>'+esc(t.title||('Piste '+(i+1)))+'</b><small>'+esc((t.productTitle?t.productTitle+' · ':'')+(t.artist||''))+'</small></span><span>'+(i===dpcQueueIndex&&!audio?.paused?'♫':'▶')+'</span></button>').join('')+'</div></div>';
   host._tracks=dpcQueue;
 }
 function showPersistentPlayer(){
@@ -323,6 +329,15 @@ function updatePersistentPlayer(){
   if($('#playerDuration'))$('#playerDuration').textContent=formatPlayerTime(duration);
   document.querySelectorAll('[data-player-track]').forEach((b,i)=>b.classList.toggle('active',i===dpcQueueIndex));
   if($('#playerTrackTitle'))$('#playerTrackTitle').textContent=track.title||p.title;
+  const fullSeek=$('#fullPlayerSeek');
+  if(fullSeek){fullSeek.max=String(Math.max(1,Math.round(duration*10)));if(document.activeElement!==fullSeek)fullSeek.value=String(Math.min(Number(fullSeek.max),Math.round(elapsed*10)));fullSeek.disabled=!duration;}
+  if($('#fullPlayerElapsed'))$('#fullPlayerElapsed').textContent=formatPlayerTime(elapsed);
+  if($('#fullPlayerDuration'))$('#fullPlayerDuration').textContent=formatPlayerTime(duration);
+  const fullPlay=$('#fullPlayerPlay');
+  if(fullPlay){fullPlay.textContent=audio.paused?'▶':'Ⅱ';fullPlay.setAttribute('aria-label',audio.paused?'Lecture':'Pause');}
+  document.querySelectorAll('[data-player-shuffle]').forEach(b=>{b.classList.toggle('is-active',dpcShuffleEnabled);b.setAttribute('aria-pressed',String(dpcShuffleEnabled));});
+  const fullRepeat=document.querySelector('.full-player-controls [data-player-repeat]');
+  if(fullRepeat){fullRepeat.textContent=dpcRepeatMode==='one'?'↻¹':'↻';fullRepeat.setAttribute('aria-pressed',String(dpcRepeatMode!=='off'));}
   const repeat=$('#playerRepeat');
   if(repeat){repeat.textContent=dpcRepeatMode==='one'?'↻¹':dpcRepeatMode==='all'?'↻':'↻';repeat.setAttribute('aria-label',dpcRepeatMode==='one'?'Répéter ce titre':dpcRepeatMode==='all'?'Répéter la file':'Répétition désactivée');repeat.setAttribute('aria-pressed',String(dpcRepeatMode!=='off'));}
   if(navigator.mediaSession && typeof MediaMetadata!=='undefined'){
@@ -342,6 +357,7 @@ async function playDpcTrack(index,autoplay=true){
   saveDpcPlayback(true);
   updatePersistentPlayer();
   if(autoplay){try{await audio.play();}catch(e){toast('Touchez Lecture pour démarrer le titre.');}}
+  const host=$('#playerContent');if(host)renderPlayerQueue(host);
 }
 function playPreviousTrack(){
   const audio=$('#dpcAudio');
@@ -349,7 +365,19 @@ function playPreviousTrack(){
   if(audio.currentTime>3){audio.currentTime=0;return;}
   return playDpcTrack(dpcQueueIndex-1,true);
 }
-function playNextTrack(){return playDpcTrack(dpcQueueIndex+1,true);}
+function playNextTrack(){
+  if(!dpcQueue.length)return;
+  if(dpcShuffleEnabled&&dpcQueue.length>1){
+    let next=dpcQueueIndex;while(next===dpcQueueIndex)next=Math.floor(Math.random()*dpcQueue.length);
+    return playDpcTrack(next,true);
+  }
+  return playDpcTrack(dpcQueueIndex+1,true);
+}
+function toggleDpcShuffle(){
+  dpcShuffleEnabled=!dpcShuffleEnabled;updatePersistentPlayer();
+  const host=$('#playerContent');if(host)renderPlayerQueue(host);
+  toast(dpcShuffleEnabled?'Lecture aléatoire activée':'Lecture aléatoire désactivée');
+}
 function cycleRepeatMode(){
   dpcRepeatMode=dpcRepeatMode==='off'?'all':dpcRepeatMode==='all'?'one':'off';
   updatePersistentPlayer();
@@ -721,7 +749,7 @@ function tick(){
 document.addEventListener('click', async e => {
   const libraryFilter=e.target.closest('[data-library-filter]');
   if(libraryFilter){document.querySelectorAll('[data-library-filter]').forEach(b=>b.setAttribute('aria-pressed',b===libraryFilter?'true':'false'));updateLibraryView(libraryFilter.dataset.libraryFilter);return;}
-  const t = e.target.closest('[data-add],[data-remove],[data-clear-cart],[data-saspay-pay],[data-invoice-print],[data-favorite],[data-filter],[data-artist],[data-pay],[data-clear],[data-offline],[data-toggle],[data-prev],[data-next],[data-track],[data-player-track],[data-player-prev],[data-player-next],[data-player-repeat],[data-player-minimize],[data-player-restore],[data-player-close],[data-player-play]');
+  const t = e.target.closest('[data-add],[data-remove],[data-clear-cart],[data-saspay-pay],[data-invoice-print],[data-favorite],[data-filter],[data-artist],[data-pay],[data-clear],[data-offline],[data-toggle],[data-prev],[data-next],[data-track],[data-player-track],[data-player-prev],[data-player-next],[data-player-repeat],[data-player-shuffle],[data-player-open],[data-player-collapse],[data-player-minimize],[data-player-restore],[data-player-close],[data-player-play]');
   if (!t) return;
   if (t.dataset.add !== undefined) return addToCart(t.dataset.add);
   if (t.dataset.remove !== undefined){ state.cart = state.cart.filter(id => String(id) !== String(t.dataset.remove) && !isOwned(id)); persist(); return render(); }
@@ -752,6 +780,9 @@ document.addEventListener('click', async e => {
     persist(); toast(state.offline.includes(id) ? 'Disponible hors ligne.' : 'Retiré du hors ligne.');
     return render();
   }
+  if(t.dataset.playerOpen!==undefined){const productId=dpcQueue[dpcQueueIndex]?.productId||dpcCurrentProductId;if(productId)location.hash='#lecteur/'+productId;return;}
+  if(t.dataset.playerShuffle!==undefined)return toggleDpcShuffle();
+  if(t.dataset.playerCollapse!==undefined){location.hash='#bibliotheque';return;}
   if(t.dataset.playerMinimize!==undefined){dpcPlayerMinimized=true;updatePersistentPlayer();return;}
   if(t.dataset.playerRestore!==undefined){dpcPlayerMinimized=false;updatePersistentPlayer();return;}
   if(t.dataset.playerClose!==undefined){clearPersistentPlayer();toast('Lecteur fermé.');return;}
@@ -771,10 +802,11 @@ document.addEventListener('click', async e => {
 
 document.addEventListener('input', e => {
   if(e.target.id==='librarySearch'){updateLibraryView();return;}
-  if(e.target.id==='playerSeek'){
+  if(e.target.id==='playerSeek'||e.target.id==='fullPlayerSeek'){
     const audio=$('#dpcAudio');
     if(audio&&Number.isFinite(audio.duration)&&audio.duration>0)audio.currentTime=Number(e.target.value)/10;
-    if($('#playerElapsed'))$('#playerElapsed').textContent=formatPlayerTime(Number(e.target.value)/10);
+    const elapsed=e.target.id==='fullPlayerSeek'?$('#fullPlayerElapsed'):$('#playerElapsed');
+    if(elapsed)elapsed.textContent=formatPlayerTime(Number(e.target.value)/10);
     return;
   }
   if (e.target.id !== 'q') return;
