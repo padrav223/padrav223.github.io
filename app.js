@@ -379,7 +379,7 @@ function pageAccount(){
     '</section>'+
     '<section class="account-panel account-profile-panel"><div class="account-section-title"><div><span class="kicker">INFORMATIONS</span><h2>Mon profil</h2></div></div><form id="profileForm" class="profile-form"><div class="profile-fields"><label>Nom complet<input name="full_name" value="'+esc(p.full_name||user.user_metadata?.full_name||'')+'" placeholder="Votre nom complet" required minlength="2" maxlength="100"></label><label>Téléphone<input name="phone" type="tel" value="'+esc(phone)+'" placeholder="Ex. 70 00 00 00" minlength="6" maxlength="24"></label></div><div class="profile-photo-row"><div class="profile-photo-preview">'+(avatar?'<img src="'+esc(avatar)+'" alt="">':'<span>'+esc(initials||'♪')+'</span>')+'</div><div class="profile-photo-copy"><b>Photo de profil</b><small>JPG, PNG ou WebP · 3 Mo maximum</small><label class="profile-photo-button" for="avatarFile">Choisir une photo</label><input id="avatarFile" type="file" accept="image/jpeg,image/png,image/webp"></div></div><button class="btn btn-primary" type="submit">Enregistrer les modifications</button></form></section>'+
     '<a class="account-shortcut" href="#bibliotheque"><span class="account-shortcut-icon">♥</span><span><b>Mes favoris</b><small>Retrouver les titres enregistrés</small></span><strong>›</strong></a>'+
-    '<button class="btn btn-ghost btn-block logout-button" id="logoutBtn" type="button">Se déconnecter</button>'+
+    '<section class="account-panel notification-settings"><div class="account-section-title"><div><span class="kicker">RESTER INFORMÉ</span><h2>Notifications</h2></div></div><p class="lead">Recevez une alerte pour chaque nouvel album, single ou promotion, même lorsque l’application est fermée.</p><button class="btn btn-primary btn-block" id="enablePushBtn" type="button">Activer les notifications</button><small class="notification-status" id="pushStatus">Autorisation à configurer sur cet appareil.</small></section>'+    '<button class="btn btn-ghost btn-block logout-button" id="logoutBtn" type="button">Se déconnecter</button>'+
     '</section>';
 }
 
@@ -414,12 +414,36 @@ function render(){
   $('#app').focus({preventScroll:true});
   if(name==='produit' && DPC) loadProductReviews(id);
   if(name==='lecteur' && DPC && window.DPC_USER) loadPlayerTracks(id);
+  if(name==='compte' && window.DPC_USER) setupPushNotifications();
 }
 
 function updateCartBadge(){
   const b = $('#cartCount');
   b.textContent = state.cart.length;
   b.hidden = state.cart.length === 0;
+}
+
+
+const DPC_VAPID_PUBLIC_KEY='BBu73o35F1qfbn0nJXTtbNYJ92KpRHsFlt8_f-UNy7eAIK5GEhYYyx3YnpTLVLt_fL9nxabevaBF-QFdFlq7dig';
+function pushKeyBytes(value){const pad='='.repeat((4-value.length%4)%4);const raw=atob((value+pad).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(raw,c=>c.charCodeAt(0));}
+async function setupPushNotifications(){
+ const status=$('#pushStatus'),btn=$('#enablePushBtn');if(!status||!btn)return;btn.onclick=togglePushNotifications;
+ if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){status.textContent='Les notifications ne sont pas prises en charge par ce navigateur.';btn.disabled=true;return;}
+ if(Notification.permission==='denied'){status.textContent='Notifications bloquées dans les paramètres du navigateur.';btn.textContent='Notifications bloquées';btn.disabled=true;return;}
+ try{const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();if(sub){status.textContent='Notifications activées sur cet appareil.';btn.textContent='Désactiver les notifications';btn.dataset.enabled='true';}}
+ catch(e){status.textContent='Impossible de vérifier les notifications.';}
+}
+async function togglePushNotifications(){
+ const btn=$('#enablePushBtn'),status=$('#pushStatus');if(!btn||!status||!window.DPC_USER||!DPC)return;btn.disabled=true;
+ try{
+  const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
+  if(sub){const del=await DPC.from('dpc_push_subscriptions').delete().eq('user_id',window.DPC_USER.id).eq('endpoint',sub.endpoint);if(del.error)throw del.error;await sub.unsubscribe();status.textContent='Notifications désactivées sur cet appareil.';btn.textContent='Activer les notifications';delete btn.dataset.enabled;return;}
+  const permission=await Notification.requestPermission();if(permission!=='granted'){status.textContent='Autorisation refusée. Modifiez-la dans les paramètres du téléphone.';return;}
+  sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushKeyBytes(DPC_VAPID_PUBLIC_KEY)});
+  const j=sub.toJSON(),keys=j.keys||{};const saved=await DPC.from('dpc_push_subscriptions').upsert({user_id:window.DPC_USER.id,endpoint:j.endpoint,p256dh:keys.p256dh,auth:keys.auth,updated_at:new Date().toISOString()},{onConflict:'endpoint'});
+  if(saved.error)throw saved.error;status.textContent='Notifications activées sur cet appareil.';btn.textContent='Désactiver les notifications';btn.dataset.enabled='true';
+ }catch(err){console.error(err);status.textContent='Activation impossible : '+(err.message||'réessayez.');}
+ finally{btn.disabled=false;}
 }
 
 /* ---------- Actions ---------- */
