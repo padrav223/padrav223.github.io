@@ -214,7 +214,7 @@ async function loadPlayerTracks(productId, automatic=false){
   const host=$('#playerContent');
   if((!automatic && (!host || host.dataset.productId!==String(productId))) || !DPC || !window.DPC_USER)return;
   const uid=window.DPC_USER.id;
-  host.innerHTML='<div class="player-loading"><span class="ico">♫</span><p>Préparation de votre bibliothèque musicale…</p></div>';
+  if(host)host.innerHTML='<div class="player-loading"><span class="ico">♫</span><p>Préparation de votre bibliothèque musicale…</p></div>';
   const owned=await DPC.from('purchases').select('product_id').eq('user_id',uid);
   if(owned.error){if(host)host.innerHTML='<div class="empty"><h2>Bibliothèque indisponible</h2><p>Impossible de vérifier vos achats.</p></div>';return;}
   const productIds=[...new Set((owned.data||[]).map(x=>String(x.product_id)))];
