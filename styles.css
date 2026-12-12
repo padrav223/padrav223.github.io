@@ -910,3 +910,37 @@ body.install-modal-open{overflow:hidden}
 #app:has(#grid) #grid{
   margin-top:0;
 }
+
+
+/* Panier : séparer visuellement les actions et le récapitulatif */
+.cart-items{margin-top:18px}
+.cart-item-row{gap:14px;padding:12px}
+.cart-item-info strong{color:var(--orange);font-size:14px;margin-top:3px}
+.cart-summary{margin-top:22px;padding:18px;background:var(--panel);border:1px solid var(--line);border-radius:16px}
+.cart-summary .total{margin:0 0 18px;padding:0 0 16px;border-top:0;border-bottom:1px solid var(--line);font-size:16px}
+.cart-summary .total strong{font-size:21px;color:var(--orange)}
+.cart-actions{display:flex;flex-direction:column;gap:14px}
+.cart-actions .btn{min-height:50px}
+.cart-clear-button{order:2;color:#ffad91}
+.cart-pay-button{order:1}
+.cart-summary .notice{margin:18px 0 0}
+@media(min-width:640px){
+  .cart-summary{padding:22px}
+  .cart-actions{gap:12px}
+  .cart-actions .btn{max-width:420px;margin-left:auto;margin-right:auto}
+}
+
+/* Historique et justificatifs de paiement */
+.invoice-list{display:flex;flex-direction:column;gap:14px}
+.invoice-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
+.invoice-card-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.invoice-card-head h2{font-size:16px;margin:5px 0}
+.invoice-card-head small{color:var(--muted)}
+.invoice-amount{color:var(--orange);white-space:nowrap}
+.invoice-card-items{display:flex;flex-direction:column;gap:9px;margin:16px 0;padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.invoice-card-items>div{display:flex;justify-content:space-between;gap:12px;font-size:13px}
+.invoice-card-items>div span{min-width:0}
+.invoice-card-items>div strong{white-space:nowrap}
+.invoice-card-actions{display:flex;justify-content:flex-end}
+.invoice-card-actions .btn{min-height:44px}
+@media(max-width:380px){.invoice-card{padding:13px}.invoice-card-head{flex-direction:column}.invoice-amount{font-size:16px}}
