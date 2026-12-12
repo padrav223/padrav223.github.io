@@ -266,7 +266,7 @@ function updatePersistentPlayer(){
     navigator.mediaSession.playbackState=audio.paused?'paused':'playing';
   }
 }
-function playDpcTrack(index,autoplay=true){
+async function playDpcTrack(index,autoplay=true){
   const audio=$('#dpcAudio');
   if(!audio||!dpcQueue.length)return;
   dpcQueueIndex=(index+dpcQueue.length)%dpcQueue.length;
