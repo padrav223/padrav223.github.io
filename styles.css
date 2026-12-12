@@ -432,3 +432,20 @@ body:has(.persistent-player:not([hidden])){padding-bottom:calc(var(--nav) + env(
 .account-page .logout-button{width:100%;margin:18px 0 10px}
 @media(max-width:420px){.account-shortcuts{grid-template-columns:1fr;gap:9px}.account-shortcut{padding:12px}.account-hero-new{padding:16px 0}.account-hero-new .account-avatar{width:68px;height:68px;flex-basis:68px}.account-profile-panel,.account-favorites-panel{padding:15px}}
 @media(min-width:700px){.account-shortcuts{gap:16px}.account-profile-panel{padding:22px}.account-profile-panel .profile-form{grid-template-columns:repeat(2,minmax(0,1fr));align-items:end}.account-profile-panel .profile-form label:nth-child(3),.account-profile-panel .profile-form button{grid-column:1/-1}}
+
+/* Lecteur réductible et fermable */
+.persistent-player-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;min-width:0}
+.persistent-player-window{display:flex;gap:5px;flex-shrink:0}
+.persistent-player-window button{width:30px;height:30px;border:1px solid #514035;border-radius:8px;background:#29201c;color:#fff;font-size:17px;cursor:pointer}
+.persistent-player.is-minimized{grid-template-columns:minmax(0,1fr);gap:5px;padding:8px 10px}
+.persistent-player.is-minimized .persistent-player-meta small,
+.persistent-player.is-minimized .persistent-player audio,
+.persistent-player.is-minimized #playerRepeat,
+.persistent-player.is-minimized [data-player-minimize]{display:none!important}
+.persistent-player.is-minimized .persistent-player-actions{justify-content:flex-end}
+.persistent-player.is-minimized .persistent-player-head{align-items:center}
+.persistent-player.is-minimized .persistent-player-meta{grid-template-columns:minmax(0,1fr);gap:1px}
+.persistent-player.is-minimized [data-player-restore]{display:block}
+.persistent-player:not(.is-minimized) [data-player-restore]{display:none}
+body:has(.persistent-player.is-minimized:not([hidden])){padding-bottom:calc(var(--nav) + env(safe-area-inset-bottom) + 78px)}
+@media(min-width:800px){body:has(.persistent-player.is-minimized:not([hidden])){padding-bottom:130px}}
