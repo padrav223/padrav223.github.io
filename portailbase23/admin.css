@@ -25,3 +25,48 @@ button,input,textarea,select{font:inherit}.shell{max-width:1180px;margin:auto;pa
 .ad-admin-actions{display:flex;gap:7px;flex-wrap:wrap}
 .action-btn.danger{color:#ff8c82;border-color:#74413c}
 @media(max-width:620px){.ad-admin-row{align-items:flex-start;flex-wrap:wrap}.ad-admin-row>img{width:100%;max-width:100%;aspect-ratio:16/5}.ad-admin-actions{width:100%}}
+
+
+/* Refonte du portail : navigation latérale et tableau de bord structuré */
+.admin-layout{display:grid;grid-template-columns:238px minmax(0,1fr);gap:26px;align-items:start}
+.admin-sidebar{position:sticky;top:18px;min-height:calc(100vh - 112px);display:flex;flex-direction:column;background:linear-gradient(180deg,#151515,#101010);border:1px solid var(--line);border-radius:18px;padding:16px 12px}
+.sidebar-label{padding:8px 10px;color:#777;font-size:9px;font-weight:850;letter-spacing:.16em}
+.sidebar-spaced{margin-top:18px}
+.admin-sidebar .tabs{display:flex;flex-direction:column;gap:5px;margin:4px 0 0;padding:0;border:0}
+.admin-sidebar .tab{display:flex;align-items:center;gap:11px;width:100%;min-height:44px;text-align:left;padding:10px 12px;border:1px solid transparent;border-radius:10px;color:#aaa;font-size:12px}
+.admin-sidebar .tab span{width:20px;text-align:center;color:#999;font-size:17px}
+.admin-sidebar .tab.active{background:linear-gradient(90deg,#382012,#24170f);border-color:#57351e;color:#ffbd8a}
+.admin-sidebar .tab.active span{color:var(--orange)}
+.sidebar-foot{margin-top:auto;padding:14px 10px 4px;border-top:1px solid var(--line);color:#888;font-size:11px}
+.sidebar-live-dot{display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:#36d47b;box-shadow:0 0 10px #36d47b55}
+.admin-workspace{min-width:0}
+.admin-workspace .dashboard-head{align-items:center;margin:0 0 20px;padding:4px 0 18px;border-bottom:1px solid var(--line)}
+.admin-workspace .dashboard-head h1{font-size:clamp(25px,3vw,34px)}
+.admin-workspace .dashboard-head p{font-size:12px}
+.admin-workspace #tabContent>.panel:first-child{margin-top:0}
+.admin-workspace .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 14px}
+.admin-workspace .stat{padding:14px;border-radius:13px;background:linear-gradient(145deg,#171717,#111)}
+.admin-workspace .stat small{font-size:11px}
+.admin-workspace .stat strong{font-size:22px;overflow-wrap:anywhere}
+.quick-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 14px}
+.quick-action{display:flex;flex-direction:column;align-items:flex-start;gap:5px;min-height:112px;padding:14px;background:#151515;border:1px solid var(--line);border-radius:13px;color:#fff;text-align:left;cursor:pointer}
+.quick-action>span{display:grid;place-items:center;width:29px;height:29px;border-radius:9px;background:#342013;color:#ffb27c;font-size:18px}
+.quick-action b{font-size:12px}
+.quick-action small{color:var(--muted);font-size:10px;line-height:1.35}
+.quick-action:hover{border-color:#75421f;transform:translateY(-1px)}
+.overview-grid{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(240px,.8fr);gap:12px;align-items:start}
+.overview-grid .panel{min-width:0;margin:0 0 12px;padding:17px}
+.overview-grid .panel h2{font-size:16px}
+.overview-grid .sub{font-size:11px;margin-bottom:12px}
+.overview-grid table{min-width:460px}
+.overview-grid th,.overview-grid td{padding:10px 8px;font-size:11px}
+.recent-orders{display:flex;flex-direction:column}
+.recent-order{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:11px 0;border-bottom:1px solid var(--line)}
+.recent-order:last-child{border:0}
+.recent-order span{display:flex;flex-direction:column;gap:3px}
+.recent-order b{font-size:11px}
+.recent-order small{color:var(--muted);font-size:10px}
+.recent-order>strong{font-size:11px;white-space:nowrap;color:#f5b17b}
+.admin-workspace #tabContent>.panel{margin-top:0}
+@media(max-width:900px){.admin-layout{grid-template-columns:1fr;gap:14px}.admin-sidebar{position:static;min-height:0;padding:9px}.admin-sidebar .sidebar-label,.sidebar-foot{display:none}.admin-sidebar .tabs{flex-direction:row;overflow-x:auto;gap:5px}.admin-sidebar .tab{width:auto;min-width:max-content;min-height:40px;padding:8px 10px}.admin-sidebar .tab span{width:auto}.admin-workspace .dashboard-head{padding-bottom:13px}}
+@media(max-width:650px){.admin-workspace .stats{grid-template-columns:repeat(2,minmax(0,1fr))}.quick-actions{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.quick-action{padding:10px;min-height:105px}.quick-action b{font-size:10px}.quick-action small{font-size:9px}.overview-grid{grid-template-columns:1fr}.admin-workspace .dashboard-head{gap:10px}.admin-workspace .dashboard-head>.btn{min-height:38px;padding:9px 11px;font-size:11px}}
