@@ -552,3 +552,34 @@ body:has(.persistent-player.is-minimized:not([hidden])){padding-bottom:calc(var(
 }
 
 .promo-price{display:inline-flex;flex-direction:column;gap:1px;line-height:1.25}.promo-price del{font-size:.78em;color:var(--muted);font-weight:500}.promo-price strong{color:var(--orange);font-weight:850}
+
+/* Boutique : cartes compactes, sans espaces réservés artificiellement */
+#grid .product-meta{
+  flex:0 0 auto;
+  gap:3px;
+  padding:10px;
+}
+#grid .product-title{
+  min-height:0;
+  line-height:1.25;
+  -webkit-line-clamp:2;
+  margin:0;
+}
+#grid .product-artist{
+  min-height:0;
+  line-height:1.2;
+  -webkit-line-clamp:1;
+  margin:0;
+}
+#grid .product-foot{
+  margin-top:4px;
+  padding-top:4px;
+  gap:6px;
+}
+@media(min-width:768px){
+  #grid .product-meta{padding:11px;gap:3px}
+  #grid .product-foot{margin-top:4px;padding-top:4px}
+}
+@media(max-width:380px){
+  #grid .product-meta{padding:8px;gap:3px}
+}
