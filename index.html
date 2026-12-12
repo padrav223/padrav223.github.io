@@ -55,6 +55,7 @@
 
 <section class="persistent-player" id="persistentPlayer" hidden aria-label="Lecteur audio en cours">
   <div class="persistent-player-meta"><strong id="persistentPlayerTitle">Aucun titre</strong><span id="persistentPlayerArtist">DELIVREPARCHRIST</span><small id="persistentPlayerStatus">Prêt à écouter</small></div>
+  <div class="persistent-player-actions"><button type="button" data-player-prev aria-label="Titre précédent">⏮</button><button type="button" data-player-next aria-label="Titre suivant">⏭</button><button type="button" id="playerRepeat" data-player-repeat aria-pressed="false">Répéter : désactivé</button></div>
   <audio id="dpcAudio" controls controlsList="nodownload noplaybackrate noremoteplayback" disablepictureinpicture disableremoteplayback preload="metadata" playsinline></audio>
 </section>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
