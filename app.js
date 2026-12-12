@@ -204,20 +204,18 @@ async function loadPlayerTracks(productId){
   const uid=window.DPC_USER.id;
   const owned=await DPC.from('purchases').select('product_id').eq('user_id',uid).eq('product_id',productId).maybeSingle();
   if(owned.error || !owned.data){host.innerHTML='<div class="empty"><h2>Achat non vérifié</h2><p>Reconnectez-vous pour vérifier votre bibliothèque.</p></div>';return;}
-  const result=await DPC.from('tracks').select('id,title,track_number,audio_path').eq('product_id',productId).order('track_number',{ascending:true});
+  const result=await DPC.from('tracks').select('id,title,track_number').eq('product_id',productId).order('track_number',{ascending:true});
   if(result.error){host.innerHTML='<div class="empty"><h2>Lecture indisponible</h2><p>Impossible de charger les pistes audio. Réessayez dans un instant.</p></div>';return;}
   const tracks=result.data||[];
   if(!tracks.length){host.innerHTML='<div class="empty"><h2>Aucun fichier audio</h2><p>Ce titre ne contient pas encore de piste publiée.</p></div>';return;}
   const secured=[];
   for(const track of tracks){
-    if(!track.audio_path)continue;
-    // URL de lecture privée uniquement : aucun lien de téléchargement n'est créé.
-    const play=await DPC.storage.from('dpc-audio').createSignedUrl(track.audio_path,300);
-    if(play.error){console.warn('Audio sécurisé:',play.error);continue;}
-    secured.push({...track,playUrl:play.data.signedUrl});
+    const grant=await DPC.functions.invoke('dpc-audio-stream',{body:{action:'create',track_id:track.id}});
+    if(grant.error || !grant.data?.stream_url){console.warn('Accès audio refusé:',grant.error||grant.data);continue;}
+    secured.push({...track,playUrl:grant.data.stream_url});
   }
-  if(!secured.length){host.innerHTML='<div class="empty"><h2>Fichier audio inaccessible</h2><p>Le stockage sécurisé a refusé la lecture. Contactez l’administration.</p></div>';return;}
-  host.innerHTML='<div class="player-art">'+cover(pid(productId))+'</div><div class="player-main"><div class="player-track-title" id="playerTrackTitle">'+esc(secured[0].title||'Piste 1')+'</div><audio id="dpcAudio" controls controlsList="nodownload noplaybackrate noremoteplayback" disablepictureinpicture disableremoteplayback preload="metadata" playsinline src="'+esc(secured[0].playUrl)+'"></audio><p class="player-protection-note">Écoute en ligne réservée à votre compte. Le téléchargement n’est pas proposé.</p><div class="player-track-list">'+secured.map((t,i)=>'<button type="button" class="player-track '+(i===0?'active':'')+'" data-player-track="'+i+'"><span class="player-track-number">'+String(i+1).padStart(2,'0')+'</span><span>'+esc(t.title||('Piste '+(i+1)))+'</span><span>▶</span></button>').join('')+'</div></div>';
+  if(!secured.length){host.innerHTML='<div class="empty"><h2>Lecture sécurisée indisponible</h2><p>Votre achat a été vérifié, mais le serveur n’a pas autorisé la lecture. Réessayez dans un instant.</p></div>';return;}
+  host.innerHTML='<div class="player-art">'+cover(pid(productId))+'</div><div class="player-main"><div class="player-track-title" id="playerTrackTitle">'+esc(secured[0].title||'Piste 1')+'</div><audio id="dpcAudio" controls controlsList="nodownload noplaybackrate noremoteplayback" disablepictureinpicture disableremoteplayback preload="metadata" playsinline src="'+esc(secured[0].playUrl)+'"></audio><p class="player-protection-note">Lecture autorisée par le serveur pour votre compte. Le téléchargement direct n’est pas proposé.</p><div class="player-track-list">'+secured.map((t,i)=>'<button type="button" class="player-track '+(i===0?'active':'')+'" data-player-track="'+i+'"><span class="player-track-number">'+String(i+1).padStart(2,'0')+'</span><span>'+esc(t.title||('Piste '+(i+1)))+'</span><span>▶</span></button>').join('')+'</div></div>';
   host.dataset.ready='1';
   host._tracks=secured;
   const audio=$('#dpcAudio');
