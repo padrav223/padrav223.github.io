@@ -135,29 +135,24 @@ function pageShop(){
     <div id="grid">${gridHTML()}</div>`;
 }
 function pageLibrary(){
-  const owned = CATALOG.filter(p => isOwned(p.id));
-  const albums = owned.filter(p => p.type === 'album');
-  const singles = owned.filter(p => p.type !== 'album');
-  const favs = state.favorites.map(pid).filter(Boolean);
-  const head = '<section class="page-top library-hero"><span class="kicker">Votre musique</span><h1>Ma bibliothèque</h1><p class="lead">Toute votre musique, réunie au même endroit.</p><div class="library-summary"><span>♫</span><div><b>'+owned.length+' contenu'+(owned.length>1?'s':'')+'</b><small>dans votre collection</small></div></div></section>';
+  const owned=CATALOG.filter(p=>isOwned(p.id));
+  const albums=owned.filter(p=>p.type==='album');
+  const singles=owned.filter(p=>p.type!=='album');
+  const favs=state.favorites.map(pid).filter(Boolean);
+  const head='<section class="page-top library-hero"><span class="kicker">Votre espace musical</span><h1>Ma bibliothèque</h1><p class="lead">Vos achats et vos favoris, toujours à portée de main.</p><div class="library-summary"><span>♫</span><div><b>'+owned.length+' contenu'+(owned.length>1?'s':'')+'</b><small>'+albums.length+' album'+(albums.length>1?'s':'')+' · '+singles.length+' single'+(singles.length>1?'s':'')+'</small></div></div></section>';
   const activeAudio=$('#dpcAudio');
-  const renderOwned = items => items.length
-    ? '<div class="list library-list">'+items.map(p => {
-        const isCurrent=String(dpcCurrentProductId)===String(p.id)&&!!dpcQueue.length;
-        const isPlaying=isCurrent&&activeAudio&&!activeAudio.paused;
-        return '<div class="row library-row">'+thumb(p)+'<div class="info"><b>'+esc(p.title)+'</b><span>'+esc(p.artist)+'</span></div><a class="library-play'+(isPlaying?' is-playing':'')+'" href="#lecteur/'+p.id+'" aria-label="'+(isPlaying?'En écoute : ':'Écouter ')+esc(p.title)+'"><span aria-hidden="true">'+(isPlaying?'♫':'▶')+'</span> '+(isPlaying?'En écoute':'Écouter')+'</a></div>';
-      }).join('')+'</div>'
-    : '<div class="library-empty-inline">Aucun contenu dans cette catégorie pour le moment.</div>';
-  const empty = '<div class="empty library-empty"><div class="ico">♫</div><h2>Votre bibliothèque vous attend</h2><p>Retrouvez ici les albums et singles que vous achetez. Découvrez les artistes et ajoutez vos premières musiques.</p><a class="btn btn-primary" href="#boutique">Découvrir la musique</a></div>';
-  const favHtml = favs.length
-    ? '<div class="list library-list">'+favs.map(p => '<div class="row library-row">'+thumb(p)+'<div class="info"><b>'+esc(p.title)+'</b><span>'+esc(p.artist)+'</span><a class="link" href="#produit/'+p.id+'">Voir le titre</a></div><button class="favorite-btn" type="button" data-favorite="'+p.id+'" aria-pressed="true" aria-label="Retirer des favoris">♥</button></div>').join('')+'</div>'
-    : '<div class="library-empty-inline">Ajoutez des titres à vos favoris depuis la boutique pour les retrouver ici.</div>';
-  return head+(owned.length
-    ? '<section class="library-section"><div class="head"><div><h2>Mes albums</h2><small>Vos albums achetés</small></div><span class="account-count">'+albums.length+'</span></div>'+renderOwned(albums)+'</section><section class="library-section"><div class="head"><div><h2>Mes singles</h2><small>Vos titres achetés</small></div><span class="account-count">'+singles.length+'</span></div>'+renderOwned(singles)+'</section>'
-    : '<section class="library-section">'+empty+'</section>')
-    +'<section class="library-section"><div class="head"><div><h2>Mes favoris</h2><small>Les titres à retrouver facilement</small></div><span class="account-count">'+favs.length+'</span></div>'+favHtml+'</section>';
+  const renderOwned=items=>items.length?'<div class="list library-list">'+items.map(p=>{
+    const current=String(dpcCurrentProductId)===String(p.id)&&!!dpcQueue.length;
+    const isPlaying=current&&activeAudio&&!activeAudio.paused;
+    return '<div class="row library-row" data-library-item data-library-search="'+esc((p.title+' '+p.artist).toLocaleLowerCase('fr'))+'">'+thumb(p)+'<div class="info"><b>'+esc(p.title)+'</b><span>'+esc(p.artist)+'</span></div><a class="library-play'+(isPlaying?' is-playing':'')+'" href="#lecteur/'+p.id+'" aria-label="'+(isPlaying?'En écoute : ':'Écouter ')+esc(p.title)+'"><span aria-hidden="true">'+(isPlaying?'♫':'▶')+'</span> '+(isPlaying?'En écoute':'Écouter')+'</a></div>';
+  }).join('')+'</div>':'<div class="library-empty-inline">Aucun contenu dans cette catégorie pour le moment.</div>';
+  const empty='<div class="empty library-empty"><div class="ico">♫</div><h2>Votre bibliothèque vous attend</h2><p>Les albums et singles achetés apparaîtront ici. Découvrez les artistes et vos premières musiques.</p><a class="btn btn-primary" href="#boutique">Découvrir la musique</a></div>';
+  const favHtml=favs.length?'<div class="list library-list">'+favs.map(p=>'<div class="row library-row" data-library-item data-library-search="'+esc((p.title+' '+p.artist).toLocaleLowerCase('fr'))+'">'+thumb(p)+'<div class="info"><b>'+esc(p.title)+'</b><span>'+esc(p.artist)+'</span><a class="link" href="#produit/'+p.id+'">Voir le titre</a></div><button class="favorite-btn" type="button" data-favorite="'+p.id+'" aria-pressed="true" aria-label="Retirer des favoris">♥</button></div>').join('')+'</div>':'<div class="library-empty-inline">Ajoutez des titres à vos favoris depuis la boutique pour les retrouver ici.</div>';
+  const filters=[['all','Tout'],['album','Albums'],['single','Singles'],['favorite','Favoris']].map(([k,l],i)=>'<button type="button" class="library-filter" data-library-filter="'+k+'" aria-pressed="'+(i===0?'true':'false')+'">'+l+'</button>').join('');
+  return head+'<section class="library-tools"><label class="library-search"><span aria-hidden="true">⌕</span><input id="librarySearch" type="search" placeholder="Rechercher dans ma bibliothèque" aria-label="Rechercher dans ma bibliothèque"></label><div class="library-filters" role="group" aria-label="Filtrer la bibliothèque">'+filters+'</div></section>'
+    +(owned.length?'<section class="library-section" data-library-section="album"><div class="head"><div><h2>Mes albums</h2><small>Vos albums achetés</small></div><span class="account-count">'+albums.length+'</span></div>'+renderOwned(albums)+'<p class="library-no-results" hidden>Aucun résultat pour cette recherche.</p></section><section class="library-section" data-library-section="single"><div class="head"><div><h2>Mes singles</h2><small>Vos titres achetés</small></div><span class="account-count">'+singles.length+'</span></div>'+renderOwned(singles)+'<p class="library-no-results" hidden>Aucun résultat pour cette recherche.</p></section>':'<section class="library-section">'+empty+'</section>')
+    +'<section class="library-section" data-library-section="favorite"><div class="head"><div><h2>Mes favoris</h2><small>Les titres à retrouver facilement</small></div><span class="account-count">'+favs.length+'</span></div>'+favHtml+'<p class="library-no-results" hidden>Aucun résultat pour cette recherche.</p></section>';
 }
-
 function pageDetail(id){
   const p = pid(id); if (!p) return notFound();
   const owned = isOwned(p.id);
@@ -525,6 +520,19 @@ function currentRoute(){
 
 function stopPlayer(){ clearInterval(timer); timer = null; playing = false; }
 
+function updateLibraryView(selected){
+  const active=document.querySelector('[data-library-filter][aria-pressed="true"]');
+  const filter=selected||active?.dataset.libraryFilter||'all';
+  const query=String($('#librarySearch')?.value||'').trim().toLocaleLowerCase('fr');
+  document.querySelectorAll('[data-library-section]').forEach(section=>{
+    const type=section.dataset.librarySection,visible=filter==='all'||filter===type;
+    section.hidden=!visible;if(!visible)return;
+    let count=0;
+    section.querySelectorAll('[data-library-item]').forEach(item=>{const match=!query||(item.dataset.librarySearch||'').includes(query);item.hidden=!match;if(match)count++;});
+    const empty=section.querySelector('.library-no-results');if(empty)empty.hidden=!query||count>0;
+    const list=section.querySelector('.library-list');if(list)list.hidden=!!query&&count===0;
+  });
+}
 function render(){
   document.body.classList.toggle('auth-view', !window.DPC_USER);
   let {name, id} = currentRoute();
@@ -614,6 +622,8 @@ function tick(){
 /* ---------- Événements ---------- */
 
 document.addEventListener('click', async e => {
+  const libraryFilter=e.target.closest('[data-library-filter]');
+  if(libraryFilter){document.querySelectorAll('[data-library-filter]').forEach(b=>b.setAttribute('aria-pressed',b===libraryFilter?'true':'false'));updateLibraryView(libraryFilter.dataset.libraryFilter);return;}
   const t = e.target.closest('[data-add],[data-remove],[data-clear-cart],[data-saspay-pay],[data-invoice-print],[data-favorite],[data-filter],[data-artist],[data-pay],[data-clear],[data-offline],[data-toggle],[data-prev],[data-next],[data-track],[data-player-track],[data-player-prev],[data-player-next],[data-player-repeat],[data-player-minimize],[data-player-restore],[data-player-close],[data-player-play]');
   if (!t) return;
   if (t.dataset.add !== undefined) return addToCart(t.dataset.add);
@@ -663,6 +673,7 @@ document.addEventListener('click', async e => {
 });
 
 document.addEventListener('input', e => {
+  if(e.target.id==='librarySearch'){updateLibraryView();return;}
   if(e.target.id==='playerSeek'){
     const audio=$('#dpcAudio');
     if(audio&&Number.isFinite(audio.duration)&&audio.duration>0)audio.currentTime=Number(e.target.value)/10;
