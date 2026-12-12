@@ -747,9 +747,9 @@ document.addEventListener('submit',async e=>{
   window.DPC_USER={...window.DPC_USER,user_metadata:{...(window.DPC_USER.user_metadata||{}),full_name,phone,avatar_url}};
   // Met à jour les éléments visibles sans relancer render() : l'utilisateur reste dans Modifier mon profil.
   const avatarPreview=form.querySelector('[data-avatar-preview]');
-  if(avatarPreview)avatarPreview.innerHTML=avatar_url?'<img src="'+esc(avatar_url)+'" alt="Aperçu de la photo de profil">':'<span>'+esc(full_name.trim().split(/\\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase()||'♪')+'</span>';
+  if(avatarPreview)avatarPreview.innerHTML=avatar_url?'<img src="'+esc(avatar_url)+'" alt="Aperçu de la photo de profil">':'<span>'+esc(full_name.trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase()||'♪')+'</span>';
   const accountAvatar=document.querySelector('.account-hero .account-avatar');
-  if(accountAvatar)accountAvatar.innerHTML=avatar_url?'<img src="'+esc(avatar_url)+'" alt="Photo de profil">':'<span>'+esc(full_name.trim().split(/\\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase()||'♪')+'</span>';
+  if(accountAvatar)accountAvatar.innerHTML=avatar_url?'<img src="'+esc(avatar_url)+'" alt="Photo de profil">':'<span>'+esc(full_name.trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase()||'♪')+'</span>';
   const identity=document.querySelector('.account-identity');
   if(identity){const h=identity.querySelector('h1');const ps=identity.querySelectorAll('p');if(h)h.textContent=full_name;if(ps[1])ps[1].textContent=phone||'Téléphone non renseigné';}
   if(status)status.textContent='Profil mis à jour avec succès.';
