@@ -1173,3 +1173,31 @@ body:has(#persistentPlayer:not([hidden])){padding-bottom:calc(var(--nav) + env(s
   #dpcPushOnboarding .btn { min-height: 33px !important; padding: 7px 10px !important; font-size: 11px !important; }
   #dpcPushOnboarding .push-onboarding-later { margin-top: 1px !important; padding: 4px 9px !important; font-size: 10px !important; }
 }
+
+
+/* Installation : titre et texte de marque plus discrets sur mobile */
+@media (max-width: 600px) {
+  #installBox .install-modal h2 {
+    font-size: 12px !important;
+    line-height: 1.15 !important;
+    letter-spacing: -.02em !important;
+    margin: 3px 0 !important;
+  }
+  #installBox .install-modal > p {
+    font-size: 9px !important;
+    line-height: 1.2 !important;
+    margin: 0 auto 6px !important;
+  }
+  #installBox .install-kicker {
+    font-size: 6px !important;
+    letter-spacing: .08em !important;
+  }
+  #dpcPushOnboarding .push-onboarding-card h2 {
+    font-size: 12px !important;
+    line-height: 1.15 !important;
+  }
+  #dpcPushOnboarding .push-onboarding-card p {
+    font-size: 9px !important;
+    line-height: 1.2 !important;
+  }
+}
