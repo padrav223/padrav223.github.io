@@ -346,16 +346,62 @@ function pageCart(){
   const items = state.cart.filter(id => !isOwned(id)).map(pid).filter(Boolean);
   if (!items.length) return `<section class="page-top"><span class="kicker">Votre sélection</span><h1>Panier</h1></section><div class="empty"><div class="ico">＋</div><h2>Votre panier est vide</h2><p>Ajoutez un album ou un single pour le retrouver ici.</p><a class="btn btn-primary" href="#boutique">Voir la boutique</a></div>`;
   return `
-    <section class="page-top"><span class="kicker">Votre sélection</span><h1>Panier</h1></section>
-    <div class="list">${items.map(p => `
-      <div class="row">${thumb(p)}
-        <div class="info"><b>${esc(p.title)}</b><span>${priceHTML(p)}</span></div>
-        <button class="remove" data-remove="${p.id}">Retirer</button>
-      </div>`).join('')}</div>
-    <div class="total"><span>Total</span><span>${money(cartTotal())}</span></div>
-    <button class="btn btn-ghost btn-block" type="button" data-clear-cart>Vider complètement le panier</button>
-    <button class="btn btn-primary btn-block" type="button" data-saspay-pay>Payer maintenant · ${money(cartTotal())}</button>
-    <div class="notice">Paiement sécurisé. Vos morceaux seront ajoutés à votre bibliothèque uniquement après confirmation du paiement par SASPay.</div>`;
+    <section class="page-top"><span class="kicker">Votre sélection</span><h1>Panier</h1><p class="lead">${items.length} article(s) dans votre panier</p></section>
+    <section class="cart-items" aria-label="Articles du panier">
+      <div class="list">${items.map(p => `
+        <div class="row cart-item-row">${thumb(p)}
+          <div class="info cart-item-info"><b>${esc(p.title)}</b><span>${esc(p.artist)}</span><strong>${priceHTML(p)}</strong></div>
+          <button class="remove" type="button" data-remove="${p.id}" aria-label="Retirer ${esc(p.title)} du panier">Retirer</button>
+        </div>`).join('')}</div>
+    </section>
+    <section class="cart-summary" aria-label="Récapitulatif de la commande">
+      <div class="total"><span>Total à payer</span><strong>${money(cartTotal())}</strong></div>
+      <div class="cart-actions">
+        <button class="btn btn-primary btn-block cart-pay-button" type="button" data-saspay-pay>Payer maintenant · ${money(cartTotal())}</button>
+        <button class="btn btn-ghost btn-block cart-clear-button" type="button" data-clear-cart>Vider le panier</button>
+      </div>
+      <div class="notice">Paiement sécurisé. Vos morceaux seront ajoutés à votre bibliothèque uniquement après confirmation effective du paiement par SASPay.</div>
+    </section>`;
+}
+
+
+let dpcInvoices = [];
+
+function pageInvoices(){
+  return `<section class="page-top"><span class="kicker">Historique de vos achats</span><h1>Mes factures</h1><p class="lead">Retrouvez vos justificatifs de paiement et conservez-les en PDF.</p></section><div id="invoiceList" class="invoice-list"><div class="empty"><p>Chargement de vos factures…</p></div></div>`;
+}
+function invoiceRowsHTML(){
+  if(!dpcInvoices.length)return '<div class="empty"><div class="ico">▤</div><h2>Aucune facture pour le moment</h2><p>Vos factures apparaîtront ici après confirmation d’un achat.</p><a class="btn btn-primary" href="#boutique">Découvrir la boutique</a></div>';
+  return dpcInvoices.map(inv=>{
+    const d=inv.invoice_data||{}, items=Array.isArray(d.items)?d.items:[];
+    const date=new Date(inv.issued_at||d.issued_at).toLocaleDateString('fr-FR',{day:'2-digit',month:'long',year:'numeric'});
+    return '<article class="invoice-card"><div class="invoice-card-head"><div><span class="kicker">FACTURE D’ACHAT</span><h2>'+esc(inv.invoice_number)+'</h2><small>'+esc(date)+'</small></div><strong class="invoice-amount">'+money(inv.total_xof)+'</strong></div><div class="invoice-card-items">'+items.map(x=>'<div><span>'+esc(x.title||'Musique')+' · '+esc(x.artist||'')+'</span><strong>'+money(x.unit_price_xof||0)+'</strong></div>').join('')+'</div><div class="invoice-card-actions"><button class="btn btn-primary" type="button" data-invoice-print="'+esc(inv.id)+'">Enregistrer en PDF</button></div></article>';
+  }).join('');
+}
+async function loadDpcInvoices(){
+  const host=$('#invoiceList');
+  if(!host||!DPC||!window.DPC_USER)return;
+  host.innerHTML='<div class="empty"><p>Chargement de vos factures…</p></div>';
+  const {data,error}=await DPC.from('dpc_invoices').select('id,invoice_number,total_xof,currency,invoice_data,issued_at').eq('user_id',window.DPC_USER.id).order('issued_at',{ascending:false});
+  if(currentRoute().name!=='factures')return;
+  if(error){host.innerHTML='<div class="notice">Impossible de charger vos factures pour le moment. Réessayez plus tard.</div>';return;}
+  dpcInvoices=data||[];
+  host.innerHTML=invoiceRowsHTML();
+}
+function invoicePrintHTML(inv){
+  const d=inv.invoice_data||{}, items=Array.isArray(d.items)?d.items:[];
+  const date=new Date(inv.issued_at||d.issued_at).toLocaleDateString('fr-FR',{day:'2-digit',month:'long',year:'numeric'});
+  const rows=items.map(x=>'<tr><td>'+esc(x.title||'Musique')+'<br><small>'+esc(x.artist||'')+'</small></td><td>'+money(x.unit_price_xof||0)+'</td></tr>').join('');
+  return '<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(inv.invoice_number)+'</title><style>*{box-sizing:border-box}body{font:14px/1.5 Arial,sans-serif;color:#171717;max-width:760px;margin:35px auto;padding:24px}header{display:flex;justify-content:space-between;gap:20px;border-bottom:2px solid #e87932;padding-bottom:20px}h1{font-size:25px;margin:0 0 5px}h2{font-size:18px;margin:0 0 8px}.muted,small{color:#666}.meta{margin:26px 0;display:grid;grid-template-columns:1fr 1fr;gap:20px}.meta p{margin:4px 0}table{width:100%;border-collapse:collapse;margin-top:25px}th,td{text-align:left;padding:13px 8px;border-bottom:1px solid #ddd}th:last-child,td:last-child{text-align:right}.grand{margin:25px 0 0 auto;width:280px;display:flex;justify-content:space-between;font-size:19px;font-weight:bold;border-top:2px solid #222;padding-top:14px}.thanks{margin-top:55px;padding-top:15px;border-top:1px solid #ddd;color:#666;font-size:12px}.actions{margin:0 0 25px}button{padding:10px 16px;background:#e87932;color:white;border:0;border-radius:8px;font-weight:bold}@media print{body{margin:0 auto;padding:0}.actions{display:none}@page{size:A4;margin:18mm}}</style></head><body><div class="actions"><button onclick="window.print()">Enregistrer / Imprimer en PDF</button></div><header><div><h1>DELIVREPARCHRIST</h1><div class="muted">L’Évangélisation par la Musique</div><div class="muted">padrav223.github.io</div></div><div style="text-align:right"><h2>FACTURE D’ACHAT</h2><strong>'+esc(inv.invoice_number)+'</strong><div class="muted">'+esc(date)+'</div></div></header><section class="meta"><div><strong>Vendeur</strong><p>DELIVREPARCHRIST</p><p class="muted">Plateforme de musique chrétienne</p></div><div><strong>Client</strong><p>'+esc(d.customer_name||'Client')+'</p><p>'+esc(d.customer_email||'')+'</p><p>'+esc(d.customer_phone||'')+'</p></div></section><table><thead><tr><th>Article</th><th>Montant</th></tr></thead><tbody>'+rows+'</tbody></table><div class="grand"><span>Total payé</span><span>'+money(inv.total_xof)+'</span></div><div class="thanks">Merci pour votre achat. Cette facture confirme les articles associés à une commande dont le paiement a été confirmé.</div></body></html>';
+}
+function printDpcInvoice(id){
+  const inv=dpcInvoices.find(x=>String(x.id)===String(id));
+  if(!inv)return toast('Facture introuvable.');
+  const w=window.open('','_blank');
+  if(!w)return toast('Autorisez les fenêtres contextuelles pour enregistrer votre facture.');
+  w.document.open();w.document.write(invoicePrintHTML(inv));w.document.close();
+  w.focus();
+  setTimeout(()=>{try{w.print();}catch(e){console.warn('Impression facture:',e);}},350);
 }
 
 let authMode = 'login';
@@ -372,7 +418,8 @@ function pageAccount(){
     '<header class="account-hero account-hero-new"><div class="account-avatar">'+(avatar?'<img src="'+esc(avatar)+'" alt="Photo de profil">':'<span>'+esc(initials||'♪')+'</span>')+'</div><div class="account-identity"><span class="kicker">MON ESPACE</span><h1>'+esc(name)+'</h1><p>'+esc(user.email||'')+'</p><p>'+esc(phone||'Téléphone non renseigné')+'</p></div></header>'+
     '<section class="account-shortcuts" aria-label="Accès rapides">'+
       '<a class="account-shortcut" href="#bibliotheque"><span class="account-shortcut-icon">♫</span><span><b>Ma bibliothèque</b><small>Retrouver mes achats et écouter</small></span><strong>›</strong></a>'+
-      '<a class="account-shortcut" href="#boutique"><span class="account-shortcut-icon">⌕</span><span><b>Découvrir la boutique</b><small>Albums et singles</small></span><strong>›</strong></a>'+
+      '<a class="account-shortcut" href="#boutique"><span class="account-shortcut-icon">⌕</span><span><b>Découvrir la boutique</b><small>Albums et singles</small></span><strong>›</strong></a>'+ 
+      '<a class="account-shortcut" href="#factures"><span class="account-shortcut-icon">▤</span><span><b>Mes factures</b><small>Consulter et conserver mes factures PDF</small></span><strong>›</strong></a>'+
     '</section>'+
     '<section class="account-panel account-profile-panel"><div class="account-section-title"><div><span class="kicker">INFORMATIONS</span><h2>Mon profil</h2></div></div><form id="profileForm" class="profile-form"><div class="profile-fields"><label>Nom complet<input name="full_name" value="'+esc(p.full_name||user.user_metadata?.full_name||'')+'" placeholder="Votre nom complet" required minlength="2" maxlength="100"></label><label>Téléphone<input name="phone" type="tel" value="'+esc(phone)+'" placeholder="Ex. 70 00 00 00" minlength="6" maxlength="24"></label></div><div class="profile-photo-row"><div class="profile-photo-preview">'+(avatar?'<img src="'+esc(avatar)+'" alt="">':'<span>'+esc(initials||'♪')+'</span>')+'</div><div class="profile-photo-copy"><b>Photo de profil</b><small>JPG, PNG ou WebP · 3 Mo maximum</small><label class="profile-photo-button" for="avatarFile">Choisir une photo</label><input id="avatarFile" type="file" accept="image/jpeg,image/png,image/webp"></div></div><button class="btn btn-primary" type="submit">Enregistrer les modifications</button></form></section>'+
     '<a class="account-shortcut" href="#bibliotheque"><span class="account-shortcut-icon">♥</span><span><b>Mes favoris</b><small>Retrouver les titres enregistrés</small></span><strong>›</strong></a>'+
@@ -380,8 +427,8 @@ function pageAccount(){
     '</section>';
 }
 
-const ROUTES = {accueil: pageHome, boutique: pageShop, bibliotheque: pageLibrary, panier: pageCart, compte: pageAccount};
-const NAV_FOR = {accueil:'accueil', boutique:'boutique', produit:'boutique', bibliotheque:'bibliotheque', lecteur:'bibliotheque', panier:'panier', compte:'compte'};
+const ROUTES = {accueil: pageHome, boutique: pageShop, bibliotheque: pageLibrary, panier: pageCart, compte: pageAccount, factures: pageInvoices};
+const NAV_FOR = {accueil:'accueil', boutique:'boutique', produit:'boutique', bibliotheque:'bibliotheque', lecteur:'bibliotheque', panier:'panier', compte:'compte', factures:'compte'};
 
 function currentRoute(){
   const [r, id] = decodeURIComponent(location.hash.slice(1)).split('/');
@@ -412,6 +459,7 @@ function render(){
   if(name==='produit' && DPC) loadProductReviews(id);
   if(name==='lecteur' && DPC && window.DPC_USER) loadPlayerTracks(id);
   if(name==='compte' && window.DPC_USER) setupPushNotifications();
+  if(name==='factures' && DPC && window.DPC_USER) loadDpcInvoices();
 }
 
 function updateCartBadge(){
@@ -478,11 +526,12 @@ function tick(){
 /* ---------- Événements ---------- */
 
 document.addEventListener('click', async e => {
-  const t = e.target.closest('[data-add],[data-remove],[data-clear-cart],[data-saspay-pay],[data-favorite],[data-filter],[data-artist],[data-pay],[data-clear],[data-offline],[data-toggle],[data-prev],[data-next],[data-track],[data-player-track],[data-player-prev],[data-player-next],[data-player-repeat],[data-player-minimize],[data-player-restore],[data-player-close],[data-player-play]');
+  const t = e.target.closest('[data-add],[data-remove],[data-clear-cart],[data-saspay-pay],[data-invoice-print],[data-favorite],[data-filter],[data-artist],[data-pay],[data-clear],[data-offline],[data-toggle],[data-prev],[data-next],[data-track],[data-player-track],[data-player-prev],[data-player-next],[data-player-repeat],[data-player-minimize],[data-player-restore],[data-player-close],[data-player-play]');
   if (!t) return;
   if (t.dataset.add !== undefined) return addToCart(t.dataset.add);
   if (t.dataset.remove !== undefined){ state.cart = state.cart.filter(id => String(id) !== String(t.dataset.remove) && !isOwned(id)); persist(); return render(); }
   if (t.dataset.clearCart !== undefined){ state.cart=[]; persist(); toast('Panier vidé.'); return render(); }
+  if (t.dataset.invoicePrint !== undefined){ return printDpcInvoice(t.dataset.invoicePrint); }
   if (t.dataset.saspayPay !== undefined) {
     if (!DPC || !window.DPC_USER) return toast('Connectez-vous pour effectuer un paiement.');
     const products=state.cart.filter(id=>!isOwned(id)).map(pid).filter(Boolean);
