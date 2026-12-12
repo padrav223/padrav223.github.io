@@ -1274,3 +1274,33 @@ img,video,canvas,svg{max-width:100%}
   body{padding-bottom:120px}
   #app{min-height:calc(100dvh - 72px - 120px)}
 }
+
+
+/* Responsive plein écran : utiliser toute la largeur et la hauteur disponibles */
+html,body{width:100%;min-width:0}
+body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh;min-height:100dvh}
+.site-header,.footer{flex:0 0 auto}
+#app.wrap{
+  flex:1 0 auto;
+  width:100%;
+  max-width:none;
+  min-width:0;
+  min-height:calc(100dvh - 72px - var(--nav) - env(safe-area-inset-bottom,0px));
+  padding-inline:clamp(12px,2.4vw,32px);
+}
+.site-header .bar{
+  width:100%;
+  max-width:none;
+  padding-inline:clamp(12px,2.4vw,32px);
+}
+#app :where(section,article,form,.panel,.card){min-width:0;max-width:100%}
+#app :where(img,video,canvas){max-width:100%;object-fit:contain}
+@media(max-width:799px){
+  #app.wrap{min-height:calc(100dvh - 64px - var(--nav) - env(safe-area-inset-bottom,0px))}
+}
+@media(orientation:landscape) and (max-height:500px){
+  #app.wrap{min-height:calc(100dvh - 52px - var(--nav) - env(safe-area-inset-bottom,0px))}
+}
+@media(min-width:800px){
+  #app.wrap{min-height:calc(100dvh - 72px - 120px)}
+}
