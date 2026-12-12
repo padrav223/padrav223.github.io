@@ -583,3 +583,17 @@ body:has(.persistent-player.is-minimized:not([hidden])){padding-bottom:calc(var(
 @media(max-width:380px){
   #grid .product-meta{padding:8px;gap:3px}
 }
+
+/* Cartes boutique : favoris discrets sur la pochette et action principale pleine largeur */
+.product-cover-wrap{position:relative;min-width:0}
+.product-cover-wrap .product-link{display:block}
+.product-favorite{position:absolute;z-index:2;top:10px;right:10px;width:38px;height:38px;min-width:38px;min-height:38px;border:1px solid #ffffff55;border-radius:50%;background:#090909b8;color:#fff;font-size:21px;display:grid;place-items:center;backdrop-filter:blur(8px)}
+.product-favorite[aria-pressed="true"]{color:#ff7b58;background:#17100ee8}
+.product-foot{display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch;justify-content:stretch;gap:9px;margin-top:7px;padding-top:5px}
+.product-foot>.price{display:block;min-width:0;white-space:normal;overflow-wrap:anywhere}
+.product-controls{display:flex;min-width:0;width:100%}
+.card-main-action{width:100%;min-height:48px;border-radius:12px;font-size:14px;font-weight:800}
+#grid .product-controls .card-main-action{max-width:none;min-height:48px;padding:0 12px;white-space:normal;font-size:14px}
+.shelf .product-controls .card-main-action{max-width:none}
+@media(max-width:380px){.product-favorite{top:7px;right:7px;width:34px;height:34px;min-width:34px;min-height:34px}}
+@media(min-width:768px){.card-main-action{min-height:46px}}
