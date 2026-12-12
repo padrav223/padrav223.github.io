@@ -724,3 +724,22 @@ body:has(.persistent-player:not([hidden])){padding-bottom:calc(var(--nav) + env(
 @media(min-width:1100px) {
   #homeGrid > .grid { grid-template-columns:repeat(4,minmax(0,1fr)); gap:20px; }
 }
+
+
+/* Invitation d'installation PWA : accueil plein écran, non bloquant */
+.install-overlay{position:fixed;inset:0;z-index:11000;display:grid;place-items:center;padding:22px;background:rgba(0,0,0,.82);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+.install-modal{position:relative;width:min(100%,430px);max-height:min(88dvh,720px);overflow:auto;padding:30px 24px 22px;border:1px solid rgba(241,90,36,.45);border-radius:24px;background:linear-gradient(155deg,#21140f 0%,#111 48%,#0b0b0b 100%);box-shadow:0 28px 90px #000c;text-align:center}
+.install-dismiss{position:absolute;top:12px;right:12px;width:38px;height:38px;border:1px solid #ffffff22;border-radius:50%;background:#ffffff0b;color:#ddd;font-size:25px;line-height:1}
+.install-brand-mark{display:grid;place-items:center;width:66px;height:66px;margin:0 auto 15px;border:1px solid #71371f;border-radius:20px;background:#2a140d;color:#ff854b;font-size:39px;font-weight:800}
+.install-kicker{display:block;color:#ff9a55;font-size:10px;font-weight:800;letter-spacing:.16em}
+.install-modal h2{margin:9px 0 10px;font-size:clamp(22px,6vw,28px);line-height:1.15}
+.install-modal>p{max-width:330px;margin:0 auto 20px;color:#c5c5c5;font-size:14px;line-height:1.55}
+.install-action{width:100%;min-height:52px;border-radius:13px;font-weight:800}
+.install-later{display:block;width:100%;min-height:44px;margin-top:8px;color:#aaa;font-size:13px;font-weight:600}
+.install-help{margin:0 0 18px;padding:14px 15px;border:1px solid #ffffff1b;border-radius:13px;background:#ffffff08;text-align:left;color:#ddd;font-size:13px;line-height:1.55}
+.install-help ol{margin:0;padding-left:20px}
+.install-help li+li{margin-top:7px}
+.install-help p{margin:0}
+.install-help strong{color:#fff}
+body.install-modal-open{overflow:hidden}
+@media(min-width:700px){.install-modal{padding:34px 30px 25px}}
