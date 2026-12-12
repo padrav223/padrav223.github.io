@@ -735,8 +735,9 @@ document.addEventListener('submit',async e=>{
   let avatar_url=state.profile?.avatar_url||window.DPC_USER.user_metadata?.avatar_url||null;
   if(file){
    if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>3145728)throw new Error('Photo invalide (JPG, PNG ou WebP, 3 Mo maximum).');
-   const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg',path=window.DPC_USER.id+'/profile.'+ext;
-   const up=await DPC.storage.from('dpc-avatars').upload(path,file,{upsert:true,contentType:file.type,cacheControl:'3600'});
+   const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg',path=window.DPC_USER.id+'/profile-'+crypto.randomUUID()+'.'+ext;
+   // Nouveau chemin à chaque photo : évite l'écrasement Storage (upsert) qui déclenche des droits supplémentaires.
+   const up=await DPC.storage.from('dpc-avatars').upload(path,file,{upsert:false,contentType:file.type,cacheControl:'3600'});
    if(up.error)throw up.error;
    avatar_url=DPC.storage.from('dpc-avatars').getPublicUrl(path).data.publicUrl+'?v='+Date.now();
   }
