@@ -57,6 +57,23 @@ function card(p){
   </article>`;
 }
 
+function filteredList(){
+  return CATALOG.filter(p=>{
+    if(filter!=='all' && p.type!==filter)return false;
+    if(selectedArtist && p.artist!==selectedArtist)return false;
+    if(query){
+      const haystack=[p.title,p.artist,p.type,p.desc].filter(Boolean).join(' ').toLocaleLowerCase('fr');
+      if(!haystack.includes(query))return false;
+    }
+    return true;
+  });
+}
+function gridHTML(){
+  const items=filteredList();
+  if(!items.length)return '<div class="empty"><div class="ico">♫</div><h2>Aucun résultat</h2><p>Essayez un autre artiste ou une autre recherche.</p></div>';
+  return '<div class="product-grid">'+items.map(card).join('')+'</div>';
+}
+
 function notFound(){
   return `<div class="empty"><div class="ico">○</div><h2>Contenu introuvable</h2><p>Ce titre n’existe plus ou n’est pas encore publié.</p><a class="btn btn-primary" href="#boutique">Voir la boutique</a></div>`;
 }
