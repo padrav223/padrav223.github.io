@@ -21,7 +21,7 @@ const persist = () => { store.set('dpc_cart', state.cart); store.set('dpc_owned'
 const isOwned = id => state.owned.some(x => String(x) === String(id));
 const cartTotal = () => state.cart.map(pid).filter(Boolean).reduce((s, p) => s + p.price, 0);
 
-let filter = 'all', query = '', timer = null, pos = 0, playing = false, trackIdx = 0, deferredInstall = null;
+let filter = 'all', query = '', selectedArtist = '', timer = null, pos = 0, playing = false, trackIdx = 0, deferredInstall = null;
 let dpcQueue = [], dpcQueueIndex = 0, dpcCurrentProductId = null, dpcRefreshing = false, dpcRepeatMode = 'off';
 
 const ICON_CART = '<svg viewBox="0 0 24 24"><path d="M3 4h2l2.2 11.1a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 1.9-1.4L22 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>';
@@ -99,6 +99,7 @@ function pageHome(){
 function filteredList(){
   return CATALOG.filter(p =>
     (filter === 'all' || p.type === filter) &&
+    (!selectedArtist || p.artist === selectedArtist) &&
     (!query || `${p.title} ${p.artist}`.toLowerCase().includes(query)));
 }
 function gridHTML(){
@@ -109,12 +110,24 @@ function gridHTML(){
 function pageShop(){
   const f = [['all','Tout'],['album','Albums'],['single','Singles']]
     .map(([k,l]) => `<button class="filter" data-filter="${k}" aria-pressed="${filter===k}">${l}</button>`).join('');
+  const artists = [...new Set(CATALOG.map(p => p.artist).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fr'));
+  const artistMarkup = artists.length ? `<section class="artist-strip" aria-label="Découvrir les artistes">
+    <div class="artist-strip-head"><h2>Artistes</h2><span>Découvrir leurs titres</span></div>
+    <div class="artist-list">
+      <button type="button" class="artist-circle ${!selectedArtist?'active':''}" data-artist="" aria-pressed="${!selectedArtist}">
+        <span class="artist-avatar artist-all">♫</span><span class="artist-name">Tous</span>
+      </button>
+      ${artists.map(name=>{const p=CATALOG.find(x=>x.artist===name);return `<button type="button" class="artist-circle ${selectedArtist===name?'active':''}" data-artist="${esc(name)}" aria-pressed="${selectedArtist===name}">
+        <span class="artist-avatar" style="background-image:linear-gradient(180deg,transparent 35%,rgba(0,0,0,.3)),url('${esc(artworkUrl(p))}')"></span><span class="artist-name">${esc(name)}</span>
+      </button>`;}).join('')}
+    </div>
+  </section>` : '';
   return `
-    <section class="page-top">
-      <span class="kicker">Le catalogue</span>
+    <section class="page-top shop-page-top">
       <h1>Boutique</h1>
-      <p class="lead">Albums et singles. Touchez un titre pour voir son contenu.</p>
+      <p class="lead">Découvrez les artistes, leurs albums et leurs singles.</p>
     </section>
+    ${artistMarkup}
     ${searchMarkup()}
     <div class="filters" role="group" aria-label="Filtrer">${f}</div>
     <div id="grid">${gridHTML()}</div>
@@ -433,13 +446,14 @@ function tick(){
 /* ---------- Événements ---------- */
 
 document.addEventListener('click', async e => {
-  const t = e.target.closest('[data-add],[data-remove],[data-clear-cart],[data-favorite],[data-filter],[data-pay],[data-clear],[data-offline],[data-toggle],[data-prev],[data-next],[data-track],[data-player-track],[data-player-prev],[data-player-next],[data-player-repeat]');
+  const t = e.target.closest('[data-add],[data-remove],[data-clear-cart],[data-favorite],[data-filter],[data-artist],[data-pay],[data-clear],[data-offline],[data-toggle],[data-prev],[data-next],[data-track],[data-player-track],[data-player-prev],[data-player-next],[data-player-repeat]');
   if (!t) return;
   if (t.dataset.add !== undefined) return addToCart(t.dataset.add);
   if (t.dataset.remove !== undefined){ state.cart = state.cart.filter(id => String(id) !== String(t.dataset.remove)); persist(); return render(); }
   if (t.dataset.clearCart !== undefined){ state.cart=[]; persist(); toast('Panier vidé.'); return render(); }
   if(t.dataset.favorite!==undefined){if(!window.DPC_USER)return toast('Connectez-vous pour enregistrer vos favoris.');const id=String(t.dataset.favorite),has=state.favorites.includes(id),uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id);if(uuid){const r=has?await DPC.from('favorite_products').delete().eq('user_id',window.DPC_USER.id).eq('product_id',id):await DPC.from('favorite_products').insert({user_id:window.DPC_USER.id,product_id:id});if(r.error)return toast('Erreur lors de la mise à jour des favoris.');}state.favorites=has?state.favorites.filter(x=>x!==id):[...state.favorites,id];store.set('dpc_favorites',state.favorites);return render();}
   if (t.dataset.filter !== undefined){ filter = t.dataset.filter; return render(); }
+  if (t.dataset.artist !== undefined){ selectedArtist = t.dataset.artist; query=''; return render(); }
   if (t.dataset.pay !== undefined) return toast('Le paiement sécurisé sera activé après intégration du prestataire. Aucun débit effectué.');
   if (t.dataset.clear !== undefined){ query = ''; $('#q').value = ''; return render(); }
   if (t.dataset.offline !== undefined){
