@@ -352,7 +352,7 @@ function pageCart(){
       </div>`).join('')}</div>
     <div class="total"><span>Total</span><span>${money(cartTotal())}</span></div>
     <button class="btn btn-ghost btn-block" type="button" data-clear-cart>Vider complètement le panier</button>
-    <button class="btn btn-primary btn-block" type="button" data-saspay-pay>Payer avec SASPay · ${money(cartTotal())}</button>
+    <button class="btn btn-primary btn-block" type="button" data-saspay-pay>Payer maintenant · ${money(cartTotal())}</button>
     <div class="notice">Paiement sécurisé. Vos morceaux seront ajoutés à votre bibliothèque uniquement après confirmation du paiement par SASPay.</div>`;
 }
 
