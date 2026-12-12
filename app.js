@@ -121,7 +121,6 @@ function pageHome(){
   return `
     ${renderPartnerCarousel()}
     ${searchMarkup()}
-    ${artistStripMarkup(true)}
     <section class="section home-music-section">
       ${selectedArtist?`<div class="head home-selected-artist"><h2>${esc(selectedArtist)}</h2></div>`:''}
       <div id="homeGrid">${gridHTML(true)}</div>
