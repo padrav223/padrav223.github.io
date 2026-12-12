@@ -66,29 +66,24 @@ function notFound(){
 function searchMarkup(){
   return `<div class="search home-search"><input id="q" type="search" value="${esc(query)}" placeholder="Rechercher un album, un single ou un artiste" aria-label="Rechercher dans la boutique" autocomplete="off"></div>`;
 }
+
+function renderPartnerCarousel(){
+ const ads=window.DPC_ADVERTISEMENTS||[];
+ if(!ads.length)return `<section class="home-carousel" aria-label="Espaces publicitaires partenaires">
+ <div class="hero-slide active"><img src="./assets/hero-worship.jpg" alt="Espace publicitaire partenaire" width="1280" height="400"><div class="ad-overlay"><span class="ad-kicker">Espace partenaire 01</span><strong>Votre publicité ici</strong><small>Présentez votre marque à notre communauté</small></div></div>
+ <div class="hero-slide"><img src="./assets/cover-louange.jpg" alt="Espace publicitaire partenaire" width="1280" height="400" loading="lazy"><div class="ad-overlay"><span class="ad-kicker">Espace partenaire 02</span><strong>Devenez partenaire</strong><small>Faites connaître vos produits et événements</small></div></div>
+ <div class="hero-slide"><img src="./assets/cover-fidele.jpg" alt="Espace publicitaire partenaire" width="1280" height="400" loading="lazy"><div class="ad-overlay"><span class="ad-kicker">Espace partenaire 03</span><strong>Réservez votre bannière</strong><small>Votre campagne peut apparaître ici</small></div></div>
+ <div class="carousel-dots"><button class="carousel-dot active" data-slide="0" aria-label="Publicité 1"></button><button class="carousel-dot" data-slide="1" aria-label="Publicité 2"></button><button class="carousel-dot" data-slide="2" aria-label="Publicité 3"></button></div></section>`;
+ const slides=ads.map((a,i)=>{const content='<img src="'+esc(a.image_url)+'" alt="'+esc(a.title)+'" width="1280" height="400" '+(i?'loading="lazy"':'fetchpriority="high"')+'><div class="ad-overlay"><span class="ad-kicker">Partenaire · '+String(i+1).padStart(2,'0')+'</span><strong>'+esc(a.title)+'</strong>'+(a.subtitle?'<small>'+esc(a.subtitle)+'</small>':'')+'</div>';return a.target_url?'<a class="hero-slide'+(i===0?' active':'')+'" href="'+esc(a.target_url)+'" target="_blank" rel="noopener noreferrer" aria-label="'+esc(a.title)+'">'+content+'</a>':'<div class="hero-slide'+(i===0?' active':'')+'" aria-label="'+esc(a.title)+'">'+content+'</div>';}).join('');
+ const dots=ads.map((a,i)=>'<button class="carousel-dot'+(i===0?' active':'')+'" type="button" data-slide="'+i+'" aria-label="Publicité '+(i+1)+'" aria-pressed="'+(i===0)+'"></button>').join('');
+ return '<section class="home-carousel" aria-label="Publicités partenaires">'+slides+'<div class="carousel-dots" role="group" aria-label="Choisir une publicité">'+dots+'</div></section>';
+}
+
 function pageHome(){
   const albums = CATALOG.filter(p => p.type === 'album');
   const singles = CATALOG.filter(p => p.type === 'single');
   return `
-    <section class="home-carousel" aria-label="Espaces publicitaires partenaires">
-      <div class="hero-slide active" aria-label="Espace publicitaire partenaire 1">
-        <img src="./assets/hero-worship.jpg" alt="Visuel de fond pour publicité partenaire" width="1280" height="400" fetchpriority="high">
-        <div class="ad-overlay"><span class="ad-kicker">Espace partenaire 01</span><strong>Votre publicité ici</strong><small>Présentez votre marque à notre communauté</small></div>
-      </div>
-      <div class="hero-slide" aria-label="Espace publicitaire partenaire 2">
-        <img src="./assets/cover-louange.jpg" alt="Visuel de fond pour publicité partenaire" width="1280" height="400" loading="lazy">
-        <div class="ad-overlay"><span class="ad-kicker">Espace partenaire 02</span><strong>Devenez partenaire</strong><small>Faites connaître vos produits et événements</small></div>
-      </div>
-      <div class="hero-slide" aria-label="Espace publicitaire partenaire 3">
-        <img src="./assets/cover-fidele.jpg" alt="Visuel de fond pour publicité partenaire" width="1280" height="400" loading="lazy">
-        <div class="ad-overlay"><span class="ad-kicker">Espace partenaire 03</span><strong>Réservez votre bannière</strong><small>Votre campagne peut apparaître ici</small></div>
-      </div>
-      <div class="carousel-dots" role="group" aria-label="Choisir un espace publicitaire">
-        <button class="carousel-dot active" type="button" data-slide="0" aria-label="Espace publicitaire 1" aria-pressed="true"></button>
-        <button class="carousel-dot" type="button" data-slide="1" aria-label="Espace publicitaire 2" aria-pressed="false"></button>
-        <button class="carousel-dot" type="button" data-slide="2" aria-label="Espace publicitaire 3" aria-pressed="false"></button>
-      </div>
-    </section>
+    ${renderPartnerCarousel()}
     ${searchMarkup()}
     <section class="section">
       <div class="head"><h2>Albums</h2><a class="link" href="#boutique">Voir tout</a></div>
@@ -605,18 +600,18 @@ async function syncDpcSession(){
 }
 async function loadDpcCatalog(){
   if(!DPC) return;
-  const [catalogResult,promoResult]=await Promise.all([DPC.from('products').select('id,product_type,title,artist_name,description,price_xof,cover_path,is_published,sales_count').eq('is_published',true).order('sales_count',{ascending:false}),DPC.from('promotions').select('id,product_id,title,discount_type,discount_value,starts_at,ends_at,popup_enabled,popup_message,popup_frequency').eq('is_active',true).lte('starts_at',new Date().toISOString()).gt('ends_at',new Date().toISOString())]);
+  const [catalogResult,promoResult,adsResult]=await Promise.all([DPC.from('products').select('id,product_type,title,artist_name,description,price_xof,cover_path,is_published,sales_count').eq('is_published',true).order('sales_count',{ascending:false}),DPC.from('promotions').select('id,product_id,title,discount_type,discount_value,starts_at,ends_at,popup_enabled,popup_message,popup_frequency').eq('is_active',true).lte('starts_at',new Date().toISOString()).gt('ends_at',new Date().toISOString()),DPC.from('dpc_advertisements').select('id,title,subtitle,image_path,target_url,sort_order').eq('is_active',true).or('starts_at.is.null,starts_at.lte.'+new Date().toISOString()).or('ends_at.is.null,ends_at.gt.'+new Date().toISOString()).order('sort_order',{ascending:true})]);
   const {data,error}=catalogResult;
-  if(error){console.warn('Catalogue Supabase:',error.message);return;}
+  if(error){console.warn('Catalogue Supabase:',error.message);return;}window.DPC_ADVERTISEMENTS=(adsResult.data||[]).map(a=>{const target=String(a.target_url||'').trim();let safe='';if(target){try{const u=new URL(target);if(['https:','http:'].includes(u.protocol))safe=u.href;}catch{}}return {...a,target_url:safe,image_url:DPC.storage.from('dpc-ads').getPublicUrl(a.image_path).data.publicUrl};});
   if(data){
     const promoByProduct=new Map((promoResult.data||[]).map(x=>[String(x.product_id),x]));
     const trackResult=data.length?await DPC.from('tracks').select('product_id,title,track_number').in('product_id',data.map(x=>x.id)).order('track_number',{ascending:true}):{data:[]};
     const tracksByProduct=new Map();(trackResult.data||[]).forEach(t=>{const key=String(t.product_id);if(!tracksByProduct.has(key))tracksByProduct.set(key,[]);tracksByProduct.get(key).push({title:t.title,number:t.track_number});});
     const next=data.map(p=>{const base=Number(p.price_xof)||0,pr=promoByProduct.get(String(p.id));let discounted=base;if(pr){discounted=pr.discount_type==='percentage'?Math.max(1,Math.round(base*(100-Number(pr.discount_value))/100)):Math.max(1,base-Number(pr.discount_value));}const trackList=tracksByProduct.get(String(p.id))||[];return {id:p.id,type:p.product_type,title:p.title,artist:p.artist_name,price:discounted,basePrice:base,promoPrice:discounted<base?discounted:null,promoTitle:pr?.title||'',tracks:trackList.length||1,trackList,art:p.cover_path||'cover-adoration.jpg',desc:p.description||'',salesCount:p.sales_count||0,remote:true};});
     window.DPC_ACTIVE_POPUPS=(promoResult.data||[]).filter(x=>x.popup_enabled);maybeShowDpcPopup();
-    const changed=JSON.stringify(next)!==JSON.stringify(CATALOG);
+    const changed=JSON.stringify(next)!==JSON.stringify(CATALOG),adsChanged=JSON.stringify(window.DPC_ADVERTISEMENTS)!==window.DPC_ADVERTISEMENTS_SNAPSHOT;window.DPC_ADVERTISEMENTS_SNAPSHOT=JSON.stringify(window.DPC_ADVERTISEMENTS);
     CATALOG=next;
-    if(changed && ['accueil','boutique'].includes(currentRoute().name)){
+    if((changed||adsChanged) && ['accueil','boutique'].includes(currentRoute().name)){
       const y=window.scrollY, activeId=document.activeElement?.id;
       const selectionStart=document.activeElement?.selectionStart, selectionEnd=document.activeElement?.selectionEnd;
       render();window.scrollTo({top:y,behavior:'instant'});
