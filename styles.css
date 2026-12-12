@@ -597,3 +597,11 @@ body:has(.persistent-player.is-minimized:not([hidden])){padding-bottom:calc(var(
 .shelf .product-controls .card-main-action{max-width:none}
 @media(max-width:380px){.product-favorite{top:7px;right:7px;width:34px;height:34px;min-width:34px;min-height:34px}}
 @media(min-width:768px){.card-main-action{min-height:46px}}
+
+.library-section{margin:22px 0 30px;min-width:0}
+.library-section>.head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.library-section .row{min-width:0}
+.library-section .favorite-btn{width:42px;height:42px;min-width:42px;flex:0 0 42px}
+.library-empty{margin:10px 0}
+.notification-settings .lead{line-height:1.55;margin:8px 0 16px}
+.notification-status{display:block;color:var(--muted);margin-top:10px;line-height:1.45}
