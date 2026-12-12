@@ -151,8 +151,8 @@ function pageDetail(id){
     : state.cart.includes(p.id)
       ? `<a class="btn btn-ghost" href="#panier">Voir le panier</a>`
       : `<button class="btn btn-primary" data-add="${p.id}">Ajouter au panier</button>`;
-  const tracks = Array.from({length: p.tracks}, (_, i) =>
-    `<div class="track"><span class="n">${i+1}</span><span>${p.tracks === 1 ? esc(p.title) : 'Titre ' + (i+1)}</span></div>`).join('');
+  const trackRows=p.trackList?.length?p.trackList:[{title:p.title,number:1}];
+  const tracks = trackRows.map((t,i)=>`<div class="track"><span class="n">${Number(t.number)||i+1}</span><span>${esc(t.title||('Piste '+(i+1)))}</span></div>`).join('');
   return `
     <section class="detail">
       <div>${cover(p)}</div>
@@ -580,7 +580,9 @@ async function loadDpcCatalog(){
   if(error){console.warn('Catalogue Supabase:',error.message);return;}
   if(data){
     const promoByProduct=new Map((promoResult.data||[]).map(x=>[String(x.product_id),x]));
-    const next=data.map(p=>{const base=Number(p.price_xof)||0,pr=promoByProduct.get(String(p.id));let discounted=base;if(pr){discounted=pr.discount_type==='percentage'?Math.max(1,Math.round(base*(100-Number(pr.discount_value))/100)):Math.max(1,base-Number(pr.discount_value));}return {id:p.id,type:p.product_type,title:p.title,artist:p.artist_name,price:discounted,basePrice:base,promoPrice:discounted<base?discounted:null,promoTitle:pr?.title||'',tracks:1,art:p.cover_path||'cover-adoration.jpg',desc:p.description||'',salesCount:p.sales_count||0,remote:true};});
+    const trackResult=data.length?await DPC.from('tracks').select('product_id,title,track_number').in('product_id',data.map(x=>x.id)).order('track_number',{ascending:true}):{data:[]};
+    const tracksByProduct=new Map();(trackResult.data||[]).forEach(t=>{const key=String(t.product_id);if(!tracksByProduct.has(key))tracksByProduct.set(key,[]);tracksByProduct.get(key).push({title:t.title,number:t.track_number});});
+    const next=data.map(p=>{const base=Number(p.price_xof)||0,pr=promoByProduct.get(String(p.id));let discounted=base;if(pr){discounted=pr.discount_type==='percentage'?Math.max(1,Math.round(base*(100-Number(pr.discount_value))/100)):Math.max(1,base-Number(pr.discount_value));}const trackList=tracksByProduct.get(String(p.id))||[];return {id:p.id,type:p.product_type,title:p.title,artist:p.artist_name,price:discounted,basePrice:base,promoPrice:discounted<base?discounted:null,promoTitle:pr?.title||'',tracks:trackList.length||1,trackList,art:p.cover_path||'cover-adoration.jpg',desc:p.description||'',salesCount:p.sales_count||0,remote:true};});
     const changed=JSON.stringify(next)!==JSON.stringify(CATALOG);
     CATALOG=next;
     if(changed && ['accueil','boutique'].includes(currentRoute().name)){
