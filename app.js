@@ -97,13 +97,21 @@ function renderPartnerCarousel(){
 }
 
 function artistStripMarkup(compact=false){
-  const artists=[...new Set(CATALOG.map(p=>p.artist).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fr'));
+  // Classe les artistes selon le cumul des ventes de leurs albums et singles publiés.
+  const totals=new Map();
+  CATALOG.forEach(p=>{
+    if(!p.artist)return;
+    totals.set(p.artist,(totals.get(p.artist)||0)+Math.max(0,Number(p.salesCount)||0));
+  });
+  const artists=[...totals.keys()].sort((a,b)=>
+    (totals.get(b)-totals.get(a)) || a.localeCompare(b,'fr')
+  );
   if(!artists.length)return '';
-  return `<section class="artist-strip${compact?' artist-strip-compact':''}" aria-label="Découvrir les artistes">
-    <div class="artist-strip-head"><h2>Artistes</h2><span>Découvrir leurs titres</span></div>
+  return `<section class="artist-strip${compact?' artist-strip-compact':''}" aria-label="Artistes classés par ventes">
+    <div class="artist-strip-head"><h2>Artistes populaires</h2><span>Les plus écoutés par achat</span></div>
     <div class="artist-list">
       <button type="button" class="artist-circle ${!selectedArtist?'active':''}" data-artist="" aria-pressed="${!selectedArtist}"><span class="artist-avatar artist-all">♫</span><span class="artist-name">Tous</span></button>
-      ${artists.map(name=>{const p=CATALOG.find(x=>x.artist===name);return `<button type="button" class="artist-circle ${selectedArtist===name?'active':''}" data-artist="${esc(name)}" aria-pressed="${selectedArtist===name}"><span class="artist-avatar" style="background-image:linear-gradient(180deg,transparent 35%,rgba(0,0,0,.3)),url('${esc(artworkUrl(p))}')"></span><span class="artist-name">${esc(name)}</span></button>`;}).join('')}
+      ${artists.map(name=>{const p=CATALOG.filter(x=>x.artist===name).sort((a,b)=>(Number(b.salesCount)||0)-(Number(a.salesCount)||0))[0];return `<button type="button" class="artist-circle ${selectedArtist===name?'active':''}" data-artist="${esc(name)}" aria-pressed="${selectedArtist===name}"><span class="artist-avatar" style="background-image:linear-gradient(180deg,transparent 35%,rgba(0,0,0,.3)),url('${esc(artworkUrl(p))}')"></span><span class="artist-name">${esc(name)}</span></button>`;}).join('')}
     </div>
   </section>`;
 }
