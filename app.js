@@ -79,55 +79,35 @@ function renderPartnerCarousel(){
  return '<section class="home-carousel" aria-label="Publicités partenaires">'+slides+'<div class="carousel-dots" role="group" aria-label="Choisir une publicité">'+dots+'</div></section>';
 }
 
+function artistStripMarkup(){
+  const artists=[...new Set(CATALOG.map(p=>p.artist).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fr'));
+  if(!artists.length)return '';
+  return `<section class="artist-strip" aria-label="Découvrir les artistes">
+    <div class="artist-strip-head"><h2>Artistes</h2><span>Découvrir leurs titres</span></div>
+    <div class="artist-list">
+      <button type="button" class="artist-circle ${!selectedArtist?'active':''}" data-artist="" aria-pressed="${!selectedArtist}"><span class="artist-avatar artist-all">♫</span><span class="artist-name">Tous</span></button>
+      ${artists.map(name=>{const p=CATALOG.find(x=>x.artist===name);return `<button type="button" class="artist-circle ${selectedArtist===name?'active':''}" data-artist="${esc(name)}" aria-pressed="${selectedArtist===name}"><span class="artist-avatar" style="background-image:linear-gradient(180deg,transparent 35%,rgba(0,0,0,.3)),url('${esc(artworkUrl(p))}')"></span><span class="artist-name">${esc(name)}</span></button>`;}).join('')}
+    </div>
+  </section>`;
+}
 function pageHome(){
-  const albums = CATALOG.filter(p => p.type === 'album');
-  const singles = CATALOG.filter(p => p.type === 'single');
   return `
     ${renderPartnerCarousel()}
     ${searchMarkup()}
-    <section class="section">
-      <div class="head"><h2>Albums</h2><a class="link" href="#boutique">Voir tout</a></div>
-      <div class="shelf">${albums.length ? albums.map(card).join('') : '<p class="lead">Aucun album publié pour le moment.</p>'}</div>
-    </section>
-    <section class="section">
-      <div class="head"><h2>Singles</h2><a class="link" href="#boutique">Voir tout</a></div>
-      <div class="shelf">${singles.length ? singles.map(card).join('') : '<p class="lead">Aucun single publié pour le moment.</p>'}</div>
+    ${artistStripMarkup()}
+    <section class="section home-music-section">
+      <div class="head"><h2>${selectedArtist?esc(selectedArtist):'Toute la musique'}</h2><span class="home-count">${filteredList().length} publication(s)</span></div>
+      <div id="homeGrid">${gridHTML()}</div>
     </section>`;
 }
-function filteredList(){
-  return CATALOG.filter(p =>
-    (filter === 'all' || p.type === filter) &&
-    (!selectedArtist || p.artist === selectedArtist) &&
-    (!query || `${p.title} ${p.artist}`.toLowerCase().includes(query)));
-}
-function gridHTML(){
-  const list = filteredList();
-  if (!list.length) return CATALOG.length ? `<div class="empty"><div class="ico">⌕</div><h2>Aucun résultat</h2><p>Essayez un autre titre ou un autre nom d’artiste.</p><button class="btn btn-ghost" data-clear>Effacer la recherche</button></div>` : `<div class="empty"><div class="ico">♫</div><h2>Aucun titre publié pour le moment</h2><p>Les singles et albums apparaîtront ici dès leur publication.</p></div>`;
-  return `<div class="grid">${list.map(card).join('')}</div>`;
-}
 function pageShop(){
-  const f = [['all','Tout'],['album','Albums'],['single','Singles']]
-    .map(([k,l]) => `<button class="filter" data-filter="${k}" aria-pressed="${filter===k}">${l}</button>`).join('');
-  const artists = [...new Set(CATALOG.map(p => p.artist).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fr'));
-  const artistMarkup = artists.length ? `<section class="artist-strip" aria-label="Découvrir les artistes">
-    <div class="artist-strip-head"><h2>Artistes</h2><span>Découvrir leurs titres</span></div>
-    <div class="artist-list">
-      <button type="button" class="artist-circle ${!selectedArtist?'active':''}" data-artist="" aria-pressed="${!selectedArtist}">
-        <span class="artist-avatar artist-all">♫</span><span class="artist-name">Tous</span>
-      </button>
-      ${artists.map(name=>{const p=CATALOG.find(x=>x.artist===name);return `<button type="button" class="artist-circle ${selectedArtist===name?'active':''}" data-artist="${esc(name)}" aria-pressed="${selectedArtist===name}">
-        <span class="artist-avatar" style="background-image:linear-gradient(180deg,transparent 35%,rgba(0,0,0,.3)),url('${esc(artworkUrl(p))}')"></span><span class="artist-name">${esc(name)}</span>
-      </button>`;}).join('')}
-    </div>
-  </section>` : '';
+  const f=[['all','Tout'],['album','Albums'],['single','Singles']].map(([k,l])=>`<button class="filter" data-filter="${k}" aria-pressed="${filter===k}">${l}</button>`).join('');
   return `
-    ${artistMarkup}
+    ${artistStripMarkup()}
     ${searchMarkup()}
     <div class="filters" role="group" aria-label="Filtrer">${f}</div>
-    <div id="grid">${gridHTML()}</div>
-`;
+    <div id="grid">${gridHTML()}</div>`;
 }
-
 function pageLibrary(){
   const owned = CATALOG.filter(p => isOwned(p.id));
   const favs = state.favorites.map(pid).filter(Boolean);
@@ -521,8 +501,13 @@ document.addEventListener('click', async e => {
 document.addEventListener('input', e => {
   if (e.target.id !== 'q') return;
   query = e.target.value.trim().toLowerCase();
-  if (currentRoute().name !== 'boutique'){ location.hash = '#boutique'; return; }
-  $('#grid').innerHTML = gridHTML();
+  const route=currentRoute().name;
+  if(route==='accueil'){
+    const grid=$('#homeGrid');if(grid)grid.innerHTML=gridHTML();
+    const count=$('.home-count');if(count)count.textContent=filteredList().length+' publication(s)';
+    return;
+  }
+  if(route==='boutique'){const grid=$('#grid');if(grid)grid.innerHTML=gridHTML();}
 });
 
 window.addEventListener('hashchange', render);
