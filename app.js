@@ -71,7 +71,7 @@ function filteredList(){
 function gridHTML(){
   const items=filteredList();
   if(!items.length)return '<div class="empty"><div class="ico">♫</div><h2>Aucun résultat</h2><p>Essayez un autre artiste ou une autre recherche.</p></div>';
-  return '<div class="product-grid">'+items.map(card).join('')+'</div>';
+  return '<div class="grid">'+items.map(card).join('')+'</div>';
 }
 
 function notFound(){
