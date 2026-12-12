@@ -379,7 +379,7 @@ async function loadPlayerTracks(productId, automatic=false){
   const productIds=[...new Set((owned.data||[]).map(x=>String(x.product_id)))];
   if(!productIds.includes(String(productId))){if(host)host.innerHTML='<div class="empty"><h2>Achat non vérifié</h2><p>Ce contenu ne figure pas dans votre bibliothèque.</p></div>';return;}
   const result=await DPC.from('tracks').select('id,title,track_number,product_id').in('product_id',productIds).order('track_number',{ascending:true});
-  if(result.error){if(host)host.innerHTML='<div class="empty"><h2>Lecture indisponible</h2><p>Impossible de charger les pistes audio.</p></div>';return;}
+  if(result.error){const offlineLoaded=await loadOfflinePlayerTracks(productId,host);if(!offlineLoaded&&host)host.innerHTML='<div class="empty"><h2>Lecture indisponible</h2><p>Impossible de charger les pistes audio. Vérifiez votre connexion ou téléchargez ce titre à l’avance.</p></div>';return;}
   const allTracks=(result.data||[]).sort((x,y)=>{
     const px=CATALOG.findIndex(p=>String(p.id)===String(x.product_id));
     const py=CATALOG.findIndex(p=>String(p.id)===String(y.product_id));
@@ -535,7 +535,7 @@ async function refreshDpcPlayback(){
       try{audio.currentTime=at;}catch{}
       if(wasPlaying)try{await audio.play();}catch{}
     },{once:true});
-  }catch(e){console.warn('Renouvellement de lecture impossible',e);toast('La session de lecture a expiré. Relancez le titre.');}
+  }catch(e){console.warn('Renouvellement de lecture impossible',e);const offlineLoaded=await loadOfflinePlayerTracks(track.productId,$('#playerContent'));if(!offlineLoaded)toast('Connexion perdue. Ce titre n’est pas téléchargé sur cet appareil.');}
   finally{dpcRefreshing=false;}
 }
 function setupPersistentPlayer(){
