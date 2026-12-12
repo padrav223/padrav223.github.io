@@ -645,3 +645,7 @@ body:has(.persistent-player.is-minimized:not([hidden])){padding-bottom:calc(var(
 .auth-family-visual{height:clamp(220px,38vh,350px);border-radius:22px;overflow:hidden;background:#17100c}
 .auth-family-visual>img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 42%}
 .auth-family-shade,.auth-family-copy,.auth-welcome{display:none!important}
+
+
+/* Suppression du visuel familial des écrans d'authentification et de lancement */
+.auth-family-visual,.launch-family{display:none!important}
