@@ -300,7 +300,7 @@ function renderPlayerQueue(host){
 function showPersistentPlayer(){
   const dock=$('#persistentPlayer'),audio=$('#dpcAudio');
   if(!dock||!audio||!dpcQueue.length)return;
-  dock.hidden=false;
+  dock.hidden=currentRoute().name==='lecteur';
   dock.classList.toggle('is-minimized',dpcPlayerMinimized);
   updatePersistentPlayer();
 }
@@ -312,7 +312,7 @@ function formatPlayerTime(value){
 function updatePersistentPlayer(){
   const dock=$('#persistentPlayer'),audio=$('#dpcAudio'),track=dpcQueue[dpcQueueIndex],p=pid(track?.productId||dpcCurrentProductId);
   if(!dock||!audio||!track||!p)return;
-  dock.hidden=false;
+  dock.hidden=currentRoute().name==='lecteur';
   dock.classList.toggle('is-minimized',dpcPlayerMinimized);
   dpcCurrentProductId=String(track.productId||dpcCurrentProductId);
   $('#persistentPlayerTitle').textContent=(track.productTitle?track.productTitle+' — ':'')+(track.title||p.title);
@@ -626,6 +626,7 @@ function render(){
   else if (name === 'lecteur') html = pagePlayer(id);
   else html = (ROUTES[name] || pageHome)();
   $('#app').innerHTML = html;
+  if(dpcQueue.length)updatePersistentPlayer();
   if(window.DPC_CLEAR_ERROR) window.DPC_CLEAR_ERROR();
   const key = NAV_FOR[name] || 'accueil';
   document.querySelectorAll('.mobile-nav [data-route]').forEach(a => {
