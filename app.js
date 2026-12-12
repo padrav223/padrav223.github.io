@@ -301,6 +301,13 @@ function setupPersistentPlayer(){
     Object.entries(actions).forEach(([name,handler])=>{try{navigator.mediaSession.setActionHandler(name,handler);}catch{}});
   }
 }
+function clearPersistentPlayer(){
+  const audio=$('#dpcAudio'),dock=$('#persistentPlayer');
+  if(audio){audio.pause();audio.removeAttribute('src');audio.load();}
+  dpcQueue=[];dpcQueueIndex=0;dpcCurrentProductId=null;
+  if(dock)dock.hidden=true;
+  if(navigator.mediaSession){navigator.mediaSession.metadata=null;navigator.mediaSession.playbackState='none';}
+}
 function pTitle(productId){return pid(productId)?.title||'Audio';}
 
 function pageCart(){
@@ -458,7 +465,7 @@ document.addEventListener('input', e => {
 window.addEventListener('hashchange', render);
 
 // Account actions use delegated events so they survive re-rendering.
-document.addEventListener('click',async e=>{const b=e.target.closest('#logoutBtn');if(!b)return;e.preventDefault();b.disabled=true;b.textContent='Déconnexion…';try{const {error}=await DPC.auth.signOut({scope:'local'});if(error)throw error;window.DPC_USER=null;state.profile=null;state.favorites=[];state.owned=[];authMode='login';render();toast('Vous êtes déconnecté.');}catch(err){b.disabled=false;b.textContent='Se déconnecter';toast(err.message||'Déconnexion impossible.');}});
+document.addEventListener('click',async e=>{const b=e.target.closest('#logoutBtn');if(!b)return;e.preventDefault();b.disabled=true;b.textContent='Déconnexion…';try{const {error}=await DPC.auth.signOut({scope:'local'});if(error)throw error;window.DPC_USER=null;clearPersistentPlayer();state.profile=null;state.favorites=[];state.owned=[];authMode='login';render();toast('Vous êtes déconnecté.');}catch(err){b.disabled=false;b.textContent='Se déconnecter';toast(err.message||'Déconnexion impossible.');}});
 document.addEventListener('submit',async e=>{
   if(e.target.id!=='reviewForm')return;
   e.preventDefault();
@@ -511,7 +518,7 @@ async function syncDpcSession(){
   window.DPC_USER = session?.user || null;
   dpcAuthReady = true;
   if(!window.DPC_USER && currentRoute().name !== 'compte') location.hash = '#compte';
-  if(window.DPC_USER){const uid=window.DPC_USER.id;const [pr,pu,fa]=await Promise.all([DPC.from('profiles').select('full_name,phone,avatar_url').eq('id',uid).maybeSingle(),DPC.from('purchases').select('product_id').eq('user_id',uid),DPC.from('favorite_products').select('product_id').eq('user_id',uid)]);state.profile=pr.data||null;state.owned=(pu.data||[]).map(x=>x.product_id);state.favorites=[...new Set([...(fa.data||[]).map(x=>String(x.product_id)),...store.get('dpc_favorites',[]).map(String)])];}else{state.profile=null;state.owned=[];state.favorites=[];}render();
+  if(window.DPC_USER){const uid=window.DPC_USER.id;const [pr,pu,fa]=await Promise.all([DPC.from('profiles').select('full_name,phone,avatar_url').eq('id',uid).maybeSingle(),DPC.from('purchases').select('product_id').eq('user_id',uid),DPC.from('favorite_products').select('product_id').eq('user_id',uid)]);state.profile=pr.data||null;state.owned=(pu.data||[]).map(x=>x.product_id);state.favorites=[...new Set([...(fa.data||[]).map(x=>String(x.product_id)),...store.get('dpc_favorites',[]).map(String)])];}else{clearPersistentPlayer();state.profile=null;state.owned=[];state.favorites=[];}render();
 }
 async function loadDpcCatalog(){
   if(!DPC) return;
