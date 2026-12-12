@@ -1070,3 +1070,23 @@ body:has(#persistentPlayer:not([hidden])){padding-bottom:calc(var(--nav) + env(s
   color:#20e66f!important;font-size:10px!important;font-weight:800!important;
   line-height:1.15!important;letter-spacing:.01em!important;white-space:nowrap!important;
 }
+
+
+/* Bibliothèque : présentation musicale épurée */
+.library-hero{padding:24px 0 8px}
+.library-hero h1{margin:5px 0 7px;letter-spacing:-.035em}
+.library-summary{display:inline-flex;align-items:center;gap:11px;margin-top:10px;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.library-summary>span{display:grid;place-items:center;width:38px;height:38px;border-radius:11px;background:var(--orange-soft);color:var(--orange);font-size:22px}
+.library-summary div{display:flex;flex-direction:column;gap:2px}
+.library-summary b{font-size:13px}
+.library-summary small,.library-section>.head small{font-size:11px;color:var(--muted)}
+.library-section>.head>div{display:flex;flex-direction:column;gap:2px}
+.library-section>.head h2{margin:0;font-size:18px}
+.library-list{gap:9px}
+.library-row{padding:9px;gap:11px}
+.library-row .thumb{width:58px;height:58px;flex-basis:58px;border-radius:10px}
+.library-play{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:0 11px;border-radius:10px;background:var(--orange);color:#fff;font-size:12px;font-weight:800;white-space:nowrap}
+.library-play span{font-size:10px}
+.library-empty-inline{padding:16px;border-radius:13px;background:var(--panel);color:var(--muted);font-size:13px;text-align:center}
+.library-empty{padding:34px 18px}
+@media(max-width:380px){.library-row{gap:8px;padding:8px}.library-row .thumb{width:48px;height:48px;flex-basis:48px}.library-play{min-height:34px;padding:0 8px;font-size:11px}}
