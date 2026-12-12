@@ -471,11 +471,6 @@ document.addEventListener('click', async e => {
   if (t.dataset.track !== undefined){ trackIdx = Number(t.dataset.track); pos = 0; return render(); }
 });
 
-$('#searchBtn').addEventListener('click', () => {
-  const field = $('#q');
-  if (field) { field.focus(); return; }
-  location.hash = '#boutique';
-});
 document.addEventListener('input', e => {
   if (e.target.id !== 'q') return;
   query = e.target.value.trim().toLowerCase();
