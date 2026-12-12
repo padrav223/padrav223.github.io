@@ -10,7 +10,7 @@ self.addEventListener('install', event => {
   event.waitUntil((async()=>{
     const cache=await caches.open(CACHE);
     await Promise.all(SHELL.map(async path=>{
-      const response=await fetch(new Request(path,{cache:'reload'}));
+      const response=await fetch(new Request(new URL(path,self.location.href),{cache:'reload'}));
       if(response.ok)await cache.put(path,response);
     }));
     await self.skipWaiting();
