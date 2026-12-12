@@ -1,17 +1,6 @@
-/* DELIVREPARCHRIST · Application PWA (préversion).
-   Catalogue de démonstration. Les données (achats, panier) sont dans localStorage
-   en attendant la base de données. Aucun lecteur n'est accessible sans achat. */
-
-let CATALOG = [
-  {id:1,type:'album',title:'Adoration Sans Limite',artist:'Various Artists',price:2000,tracks:12,art:'cover-adoration.jpg',desc:'Album de démonstration. Les informations officielles seront ajoutées par l’équipe.'},
-  {id:2,type:'album',title:'Louange et Gloire',artist:'Frère Moïse',price:3000,tracks:10,art:'cover-louange.jpg',desc:'Album de démonstration. Les informations officielles seront ajoutées par l’équipe.'},
-  {id:3,type:'album',title:'Dieu est Fidèle',artist:'Artiste invité',price:2000,tracks:8,art:'cover-fidele.jpg',desc:'Album de démonstration. Les informations officielles seront ajoutées par l’équipe.'},
-  {id:4,type:'album',title:'Ma Foi en Toi',artist:'Groupe de louange',price:2500,tracks:9,art:'cover-mafoi.jpg',desc:'Album de démonstration. Les informations officielles seront ajoutées par l’équipe.'},
-  {id:5,type:'single',title:'Dieu est Amour',artist:'Groupe Adoration',price:1000,tracks:1,art:'cover-adoration.jpg',desc:'Single de démonstration.'},
-  {id:6,type:'single',title:'Ta Grâce me suffit',artist:'Chorale de la Foi',price:1000,tracks:1,art:'cover-louange.jpg',desc:'Single de démonstration.'},
-  {id:7,type:'single',title:'Je te louerai',artist:'Voix de Sion',price:1000,tracks:1,art:'cover-fidele.jpg',desc:'Single de démonstration.'}
-];
-const DEMO_DURATION = 212; // secondes, aperçu simulé
+/* DELIVREPARCHRIST — catalogue alimenté exclusivement par Supabase. */
+let CATALOG = [];
+const DEMO_DURATION = 212; // conservé pour compatibilité du lecteur historique
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -100,11 +89,11 @@ function pageHome(){
     ${searchMarkup()}
     <section class="section">
       <div class="head"><h2>Albums</h2><a class="link" href="#boutique">Voir tout</a></div>
-      <div class="shelf">${albums.map(card).join('')}</div>
+      <div class="shelf">${albums.length ? albums.map(card).join('') : '<p class="lead">Aucun album publié pour le moment.</p>'}</div>
     </section>
     <section class="section">
       <div class="head"><h2>Singles</h2><a class="link" href="#boutique">Voir tout</a></div>
-      <div class="shelf">${singles.map(card).join('')}</div>
+      <div class="shelf">${singles.length ? singles.map(card).join('') : '<p class="lead">Aucun single publié pour le moment.</p>'}</div>
     </section>`;
 }
 function filteredList(){
@@ -114,7 +103,7 @@ function filteredList(){
 }
 function gridHTML(){
   const list = filteredList();
-  if (!list.length) return `<div class="empty"><div class="ico">⌕</div><h2>Aucun résultat</h2><p>Essayez un autre titre ou un autre nom d’artiste.</p><button class="btn btn-ghost" data-clear>Effacer la recherche</button></div>`;
+  if (!list.length) return CATALOG.length ? `<div class="empty"><div class="ico">⌕</div><h2>Aucun résultat</h2><p>Essayez un autre titre ou un autre nom d’artiste.</p><button class="btn btn-ghost" data-clear>Effacer la recherche</button></div>` : `<div class="empty"><div class="ico">♫</div><h2>Aucun titre publié pour le moment</h2><p>Les singles et albums apparaîtront ici dès leur publication.</p></div>`;
   return `<div class="grid">${list.map(card).join('')}</div>`;
 }
 function pageShop(){
@@ -129,7 +118,7 @@ function pageShop(){
     ${searchMarkup()}
     <div class="filters" role="group" aria-label="Filtrer">${f}</div>
     <div id="grid">${gridHTML()}</div>
-    <div class="notice">Catalogue de démonstration : artistes, pochettes et titres sont fictifs.</div>`;
+`;
 }
 
 function pageLibrary(){
@@ -548,8 +537,8 @@ async function loadDpcCatalog(){
   if(error){console.warn('Catalogue Supabase:',error.message);return;}
   if(data){
     const next=data.map(p=>({id:p.id,type:p.product_type,title:p.title,artist:p.artist_name,price:p.price_xof,tracks:1,art:p.cover_path||'cover-adoration.jpg',desc:p.description||'',salesCount:p.sales_count||0,remote:true}));
-    const changed=JSON.stringify(next)!==JSON.stringify(CATALOG.filter(p=>p.remote));
-    CATALOG=[...CATALOG.filter(p=>!p.remote),...next];
+    const changed=JSON.stringify(next)!==JSON.stringify(CATALOG);
+    CATALOG=next;
     if(changed && ['accueil','boutique'].includes(currentRoute().name)){
       const y=window.scrollY;render();window.scrollTo({top:y,behavior:'instant'});
     }
