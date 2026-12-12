@@ -20,6 +20,7 @@ let state = {
 const persist = () => { store.set('dpc_cart', state.cart); store.set('dpc_owned', state.owned); store.set('dpc_offline', state.offline); };
 const isOwned = id => state.owned.some(x => String(x) === String(id));
 const cartTotal = () => state.cart.map(pid).filter(Boolean).reduce((s, p) => s + p.price, 0);
+const priceHTML = p => p && p.promoPrice && p.promoPrice < p.basePrice ? '<span class="promo-price"><del>'+money(p.basePrice)+'</del><strong>'+money(p.promoPrice)+'</strong></span>' : money(p?.price || 0);
 
 let filter = 'all', query = '', selectedArtist = '', timer = null, pos = 0, playing = false, trackIdx = 0, deferredInstall = null;
 let dpcQueue = [], dpcQueueIndex = 0, dpcCurrentProductId = null, dpcRefreshing = false, dpcRepeatMode = 'off', dpcPlayerMinimized = false;
@@ -49,7 +50,7 @@ function card(p){
     <div class="product-meta">
       <a class="product-title" href="#produit/${p.id}">${esc(p.title)}</a>
       <div class="product-artist">${esc(p.artist)}</div>
-      <div class="product-foot"><span class="price">${money(p.price)}</span><div class="product-controls"><button class="favorite-btn" type="button" data-favorite="${p.id}" aria-label="Favori" aria-pressed="${state.favorites.includes(String(p.id))}">${state.favorites.includes(String(p.id)) ? "♥" : "♡"}</button>${actionFor(p)}</div></div>
+      <div class="product-foot"><span class="price">${priceHTML(p)}</span><div class="product-controls"><button class="favorite-btn" type="button" data-favorite="${p.id}" aria-label="Favori" aria-pressed="${state.favorites.includes(String(p.id))}">${state.favorites.includes(String(p.id)) ? "♥" : "♡"}</button>${actionFor(p)}</div></div>
     </div>
   </article>`;
 }
@@ -159,7 +160,7 @@ function pageDetail(id){
         <span class="kicker">${p.type === 'album' ? 'Album' : 'Single'} · ${p.tracks} ${p.tracks > 1 ? 'titres' : 'titre'}</span>
         <h1>${esc(p.title)}</h1>
         <div class="meta-line">${esc(p.artist)}</div>
-        <div class="price-big">${money(p.price)}</div>
+        <div class="price-big">${priceHTML(p)}</div>
         <div class="product-social-proof"><span>♫ ${Number(p.salesCount||0)} achat(s)</span><span id="reviewSummary">Chargement des avis…</span></div>
         <div class="actions">${actions}<a class="btn btn-ghost" href="#boutique">Retour</a></div>
         <p class="desc">${esc(p.desc)}</p>
@@ -346,7 +347,7 @@ function pageCart(){
     <section class="page-top"><span class="kicker">Votre sélection</span><h1>Panier</h1></section>
     <div class="list">${items.map(p => `
       <div class="row">${thumb(p)}
-        <div class="info"><b>${esc(p.title)}</b><span>${money(p.price)}</span></div>
+        <div class="info"><b>${esc(p.title)}</b><span>${priceHTML(p)}</span></div>
         <button class="remove" data-remove="${p.id}">Retirer</button>
       </div>`).join('')}</div>
     <div class="total"><span>Total</span><span>${money(cartTotal())}</span></div>
@@ -574,10 +575,12 @@ async function syncDpcSession(){
 }
 async function loadDpcCatalog(){
   if(!DPC) return;
-  const {data,error}=await DPC.from('products').select('id,product_type,title,artist_name,description,price_xof,cover_path,is_published,sales_count').eq('is_published',true).order('sales_count',{ascending:false});
+  const [catalogResult,promoResult]=await Promise.all([DPC.from('products').select('id,product_type,title,artist_name,description,price_xof,cover_path,is_published,sales_count').eq('is_published',true).order('sales_count',{ascending:false}),DPC.from('promotions').select('id,product_id,title,discount_type,discount_value,starts_at,ends_at').eq('is_active',true).lte('starts_at',new Date().toISOString()).gt('ends_at',new Date().toISOString())]);
+  const {data,error}=catalogResult;
   if(error){console.warn('Catalogue Supabase:',error.message);return;}
   if(data){
-    const next=data.map(p=>({id:p.id,type:p.product_type,title:p.title,artist:p.artist_name,price:p.price_xof,tracks:1,art:p.cover_path||'cover-adoration.jpg',desc:p.description||'',salesCount:p.sales_count||0,remote:true}));
+    const promoByProduct=new Map((promoResult.data||[]).map(x=>[String(x.product_id),x]));
+    const next=data.map(p=>{const base=Number(p.price_xof)||0,pr=promoByProduct.get(String(p.id));let discounted=base;if(pr){discounted=pr.discount_type==='percentage'?Math.max(1,Math.round(base*(100-Number(pr.discount_value))/100)):Math.max(1,base-Number(pr.discount_value));}return {id:p.id,type:p.product_type,title:p.title,artist:p.artist_name,price:discounted,basePrice:base,promoPrice:discounted<base?discounted:null,promoTitle:pr?.title||'',tracks:1,art:p.cover_path||'cover-adoration.jpg',desc:p.description||'',salesCount:p.sales_count||0,remote:true};});
     const changed=JSON.stringify(next)!==JSON.stringify(CATALOG);
     CATALOG=next;
     if(changed && ['accueil','boutique'].includes(currentRoute().name)){
