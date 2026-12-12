@@ -884,3 +884,29 @@ body.install-modal-open{overflow:hidden}
   #grid .product-title{font-size:15px}
   #grid .product-artist{font-size:13px}
 }
+
+
+/* Boutique : redonner de l'air entre les sections, sans toucher à la grille */
+#app:has(#grid) .artist-strip{
+  margin:18px 0 22px !important;
+  padding:0 0 8px;
+}
+#app:has(#grid) .artist-strip .artist-strip-head{
+  margin-bottom:12px !important;
+}
+#app:has(#grid) .artist-strip .artist-list{
+  padding-top:3px;
+  padding-bottom:9px;
+}
+#app:has(#grid) .home-search{
+  margin:0 0 22px !important;
+  padding:0 !important;
+}
+#app:has(#grid) .filters{
+  margin:0 0 18px !important;
+  padding:0 0 8px !important;
+  gap:9px;
+}
+#app:has(#grid) #grid{
+  margin-top:0;
+}
