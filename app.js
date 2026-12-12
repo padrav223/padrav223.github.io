@@ -82,7 +82,7 @@ function notFound(){
 /* ---------- Pages ---------- */
 
 function searchMarkup(){
-  return `<div class="search home-search"><input id="q" type="search" value="${esc(query)}" placeholder="Rechercher un album, un single ou un artiste" aria-label="Rechercher dans la boutique" autocomplete="off"></div>`;
+  return `<div class="search home-search"><input id="q" type="search" value="${esc(query)}" placeholder="Rechercher un album, un single, un beat ou un artiste" aria-label="Rechercher dans la boutique" autocomplete="off"></div>`;
 }
 
 function renderPartnerCarousel(){
@@ -127,7 +127,7 @@ function pageHome(){
     </section>`;
 }
 function pageShop(){
-  const f=[['all','Tout'],['album','Albums'],['single','Singles']].map(([k,l])=>`<button class="filter" data-filter="${k}" aria-pressed="${filter===k}">${l}</button>`).join('');
+  const f=[['all','Tout'],['album','Albums'],['single','Singles'],['instrumental','Instrumentales / Beats']].map(([k,l])=>`<button class="filter" data-filter="${k}" aria-pressed="${filter===k}">${l}</button>`).join('');
   return `
     ${artistStripMarkup()}
     ${searchMarkup()}
@@ -137,9 +137,10 @@ function pageShop(){
 function pageLibrary(){
   const owned=CATALOG.filter(p=>isOwned(p.id));
   const albums=owned.filter(p=>p.type==='album');
-  const singles=owned.filter(p=>p.type!=='album');
+  const singles=owned.filter(p=>p.type==='single');
+  const instrumentals=owned.filter(p=>p.type==='instrumental');
   const favs=state.favorites.map(pid).filter(Boolean);
-  const head='<section class="page-top library-hero"><span class="kicker">Votre espace musical</span><h1>Ma bibliothèque</h1><p class="lead">Vos achats et vos favoris, toujours à portée de main.</p><div class="library-summary"><span>♫</span><div><b>'+owned.length+' contenu'+(owned.length>1?'s':'')+'</b><small>'+albums.length+' album'+(albums.length>1?'s':'')+' · '+singles.length+' single'+(singles.length>1?'s':'')+'</small></div></div></section>';
+  const head='<section class="page-top library-hero"><span class="kicker">Votre espace musical</span><h1>Ma bibliothèque</h1><p class="lead">Vos achats et vos favoris, toujours à portée de main.</p><div class="library-summary"><span>♫</span><div><b>'+owned.length+' contenu'+(owned.length>1?'s':'')+'</b><small>'+albums.length+' album'+(albums.length>1?'s':'')+' · '+singles.length+' single'+(singles.length>1?'s':'')+' · '+instrumentals.length+' instrumental'+(instrumentals.length>1?'es':'')+'</small></div></div></section>';
   const activeAudio=$('#dpcAudio');
   const renderOwned=items=>items.length?'<div class="list library-list">'+items.map(p=>{
     const current=String(dpcCurrentProductId)===String(p.id)&&!!dpcQueue.length;
@@ -148,9 +149,9 @@ function pageLibrary(){
   }).join('')+'</div>':'<div class="library-empty-inline">Aucun contenu dans cette catégorie pour le moment.</div>';
   const empty='<div class="empty library-empty"><div class="ico">♫</div><h2>Votre bibliothèque vous attend</h2><p>Les albums et singles achetés apparaîtront ici. Découvrez les artistes et vos premières musiques.</p><a class="btn btn-primary" href="#boutique">Découvrir la musique</a></div>';
   const favHtml=favs.length?'<div class="list library-list">'+favs.map(p=>'<div class="row library-row" data-library-item data-library-search="'+esc((p.title+' '+p.artist).toLocaleLowerCase('fr'))+'">'+thumb(p)+'<div class="info"><b>'+esc(p.title)+'</b><span>'+esc(p.artist)+'</span><a class="link" href="#produit/'+p.id+'">Voir le titre</a></div><button class="favorite-btn" type="button" data-favorite="'+p.id+'" aria-pressed="true" aria-label="Retirer des favoris">♥</button></div>').join('')+'</div>':'<div class="library-empty-inline">Ajoutez des titres à vos favoris depuis la boutique pour les retrouver ici.</div>';
-  const filters=[['all','Tout'],['album','Albums'],['single','Singles'],['favorite','Favoris']].map(([k,l],i)=>'<button type="button" class="library-filter" data-library-filter="'+k+'" aria-pressed="'+(i===0?'true':'false')+'">'+l+'</button>').join('');
+  const filters=[['all','Tout'],['album','Albums'],['single','Singles'],['instrumental','Instrumentales'],['favorite','Favoris']].map(([k,l],i)=>'<button type="button" class="library-filter" data-library-filter="'+k+'" aria-pressed="'+(i===0?'true':'false')+'">'+l+'</button>').join('');
   return head+'<section class="library-tools"><label class="library-search"><span aria-hidden="true">⌕</span><input id="librarySearch" type="search" placeholder="Rechercher dans ma bibliothèque" aria-label="Rechercher dans ma bibliothèque"></label><div class="library-filters" role="group" aria-label="Filtrer la bibliothèque">'+filters+'</div></section>'
-    +(owned.length?'<section class="library-section" data-library-section="album"><div class="head"><div><h2>Mes albums</h2><small>Vos albums achetés</small></div><span class="account-count">'+albums.length+'</span></div>'+renderOwned(albums)+'<p class="library-no-results" hidden>Aucun résultat pour cette recherche.</p></section><section class="library-section" data-library-section="single"><div class="head"><div><h2>Mes singles</h2><small>Vos titres achetés</small></div><span class="account-count">'+singles.length+'</span></div>'+renderOwned(singles)+'<p class="library-no-results" hidden>Aucun résultat pour cette recherche.</p></section>':'<section class="library-section">'+empty+'</section>')
+    +(owned.length?'<section class="library-section" data-library-section="album"><div class="head"><div><h2>Mes albums</h2><small>Vos albums achetés</small></div><span class="account-count">'+albums.length+'</span></div>'+renderOwned(albums)+'<p class="library-no-results" hidden>Aucun résultat pour cette recherche.</p></section><section class="library-section" data-library-section="single"><div class="head"><div><h2>Mes singles</h2><small>Vos titres achetés</small></div><span class="account-count">'+singles.length+'</span></div>'+renderOwned(singles)+'<p class="library-no-results" hidden>Aucun résultat pour cette recherche.</p></section><section class="library-section" data-library-section="instrumental"><div class="head"><div><h2>Mes instrumentales</h2><small>Vos beats achetés</small></div><span class="account-count">'+instrumentals.length+'</span></div>'+renderOwned(instrumentals)+'<p class="library-no-results" hidden>Aucun résultat para esta recherche.</p></section>':'<section class="library-section">'+empty+'</section>')
     +'<section class="library-section" data-library-section="favorite"><div class="head"><div><h2>Mes favoris</h2><small>Les titres à retrouver facilement</small></div><span class="account-count">'+favs.length+'</span></div>'+favHtml+'<p class="library-no-results" hidden>Aucun résultat pour cette recherche.</p></section>';
 }
 function pageDetail(id){
