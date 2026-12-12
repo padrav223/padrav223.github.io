@@ -48,7 +48,6 @@ function card(p){
   return `<article class="product">
     <div class="product-cover-wrap">
       <a class="product-link" href="#produit/${p.id}" aria-label="Voir la fiche de ${esc(p.title)}">${cover(p)}</a>
-      <button class="favorite-btn product-favorite" type="button" data-favorite="${p.id}" aria-label="Ajouter aux favoris" aria-pressed="${state.favorites.includes(String(p.id))}">${state.favorites.includes(String(p.id)) ? "♥" : "♡"}</button>
     </div>
     <div class="product-meta">
       <a class="product-title" href="#produit/${p.id}">${esc(p.title)}</a>
@@ -136,14 +135,11 @@ function pageShop(){
 
 function pageLibrary(){
   const owned = CATALOG.filter(p => isOwned(p.id));
-  const head = `<section class="page-top"><span class="kicker">Votre espace</span><h1>Bibliothèque</h1><p class="lead">Les musiques que vous avez achetées.</p></section>`;
-  if (!owned.length) return head + `<div class="empty"><div class="ico">♫</div><h2>Aucune musique pour l’instant</h2><p>Les albums et singles que vous achetez apparaîtront ici, prêts à être écoutés.</p><a class="btn btn-primary" href="#boutique">Explorer la boutique</a></div>`;
-  return head + `<div class="list">${owned.map(p => `
-    <a class="row" href="#lecteur/${p.id}">
-      ${thumb(p)}
-      <div class="info"><b>${esc(p.title)}</b><span>${esc(p.artist)}</span></div>
-      <span class="chev" aria-hidden="true">›</span>
-    </a>`).join('')}</div>`;
+  const favs = state.favorites.map(pid).filter(Boolean);
+  const head = '<section class="page-top"><span class="kicker">Votre espace</span><h1>Bibliothèque</h1><p class="lead">Vos achats et les titres que vous souhaitez retrouver.</p></section>';
+  const ownedHtml = owned.length ? '<div class="list">'+owned.map(p => '<a class="row" href="#lecteur/'+p.id+'">'+thumb(p)+'<div class="info"><b>'+esc(p.title)+'</b><span>'+esc(p.artist)+'</span></div><span class="chev" aria-hidden="true">›</span></a>').join('')+'</div>' : '<div class="empty library-empty"><div class="ico">♫</div><h2>Aucune musique achetée</h2><p>Vos albums et singles achetés apparaîtront ici.</p><a class="btn btn-primary" href="#boutique">Explorer la boutique</a></div>';
+  const favHtml = favs.length ? '<div class="list">'+favs.map(p => '<div class="row">'+thumb(p)+'<div class="info"><b>'+esc(p.title)+'</b><span>'+esc(p.artist)+'</span><a class="link" href="#produit/'+p.id+'">Voir le titre</a></div><button class="favorite-btn" type="button" data-favorite="'+p.id+'" aria-pressed="true" aria-label="Retirer des favoris">♥</button></div>').join('')+'</div>' : '<p class="lead">Vos titres favoris apparaîtront ici. Ajoutez-les depuis la boutique.</p>';
+  return head+'<section class="library-section"><div class="head"><h2>Mes achats</h2><span class="account-count">'+owned.length+'</span></div>'+ownedHtml+'</section><section class="library-section"><div class="head"><h2>Mes favoris</h2><span class="account-count">'+favs.length+'</span></div>'+favHtml+'</section>';
 }
 
 function pageDetail(id){
@@ -375,8 +371,6 @@ function pageAccount(){
   if(!user) return '<section class="auth-shell auth-shell-music"><div class="auth-intro auth-intro-music"><div class="auth-music-symbol" aria-hidden="true"><span>♫</span><i></i><i></i><i></i><i></i><i></i></div><div class="auth-intro-copy"><span class="kicker">VOTRE ESPACE MUSICAL</span><h1>La louange, partout avec vous.</h1><p>Découvrez et écoutez les artistes, albums et singles qui élèvent votre foi.</p></div></div>'+authFormMarkup()+'</section>';
   const p=state.profile||{}, name=p.full_name||user.user_metadata?.full_name||user.email||'Mon compte', phone=p.phone||user.user_metadata?.phone||'', avatar=p.avatar_url||user.user_metadata?.avatar_url||user.user_metadata?.picture||'';
   const initials=name.trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();
-  const favs=state.favorites.map(pid).filter(Boolean);
-  const favHtml=favs.length?favs.map(x=>'<div class="row">'+thumb(x)+'<div class="info"><b>'+esc(x.title)+'</b><span>'+esc(x.artist)+'</span></div><button class="favorite-btn" data-favorite="'+x.id+'" aria-pressed="true">♥ Retirer</button></div>').join(''):'<p class="lead">Aucun favori pour le moment. Ajoutez des titres avec le cœur dans la boutique.</p>';
   return '<section class="account-page">'+
     '<header class="account-hero account-hero-new"><div class="account-avatar">'+(avatar?'<img src="'+esc(avatar)+'" alt="Photo de profil">':'<span>'+esc(initials||'♪')+'</span>')+'</div><div class="account-identity"><span class="kicker">MON ESPACE</span><h1>'+esc(name)+'</h1><p>'+esc(user.email||'')+'</p><p>'+esc(phone||'Téléphone non renseigné')+'</p></div></header>'+
     '<section class="account-shortcuts" aria-label="Accès rapides">'+
@@ -384,7 +378,7 @@ function pageAccount(){
       '<a class="account-shortcut" href="#boutique"><span class="account-shortcut-icon">⌕</span><span><b>Découvrir la boutique</b><small>Albums et singles</small></span><strong>›</strong></a>'+
     '</section>'+
     '<section class="account-panel account-profile-panel"><div class="account-section-title"><div><span class="kicker">INFORMATIONS</span><h2>Mon profil</h2></div></div><form id="profileForm" class="profile-form"><div class="profile-fields"><label>Nom complet<input name="full_name" value="'+esc(p.full_name||user.user_metadata?.full_name||'')+'" placeholder="Votre nom complet" required minlength="2" maxlength="100"></label><label>Téléphone<input name="phone" type="tel" value="'+esc(phone)+'" placeholder="Ex. 70 00 00 00" minlength="6" maxlength="24"></label></div><div class="profile-photo-row"><div class="profile-photo-preview">'+(avatar?'<img src="'+esc(avatar)+'" alt="">':'<span>'+esc(initials||'♪')+'</span>')+'</div><div class="profile-photo-copy"><b>Photo de profil</b><small>JPG, PNG ou WebP · 3 Mo maximum</small><label class="profile-photo-button" for="avatarFile">Choisir une photo</label><input id="avatarFile" type="file" accept="image/jpeg,image/png,image/webp"></div></div><button class="btn btn-primary" type="submit">Enregistrer les modifications</button></form></section>'+
-    '<section class="account-panel account-favorites-panel"><div class="head"><div><span class="kicker">VOTRE SÉLECTION</span><h2>Mes favoris</h2></div><span class="account-count">'+favs.length+'</span></div>'+favHtml+'</section>'+
+    '<a class="account-shortcut" href="#bibliotheque"><span class="account-shortcut-icon">♥</span><span><b>Mes favoris</b><small>Retrouver les titres enregistrés</small></span><strong>›</strong></a>'+
     '<button class="btn btn-ghost btn-block logout-button" id="logoutBtn" type="button">Se déconnecter</button>'+
     '</section>';
 }
