@@ -318,6 +318,8 @@ async function downloadDpcProductOffline(productId,button){
       if(grant.error||!grant.data?.stream_url)throw new Error('Le serveur n’a pas autorisé le téléchargement de '+(track.title||'la piste')+'.');
       const response=await fetch(grant.data.stream_url,{method:'GET',cache:'no-store',credentials:'omit'});
       if(!response.ok)throw new Error('Téléchargement interrompu ('+response.status+'). Réessayez avec une meilleure connexion.');
+      const expectedBytes=Number(response.headers.get('Content-Length')||0),storageNow=await navigator.storage?.estimate?.().catch(()=>null),freeBytes=Number(storageNow?.quota||0)-Number(storageNow?.usage||0);
+      if(expectedBytes&&freeBytes>0&&freeBytes<expectedBytes+5*1024*1024)throw new Error('Espace insuffisant pour enregistrer cette piste. Libérez de la mémoire puis réessayez.');
       const mime=response.headers.get('Content-Type')||'audio/mpeg';
       if(!mime.toLowerCase().startsWith('audio/')&&!mime.toLowerCase().includes('octet-stream'))throw new Error('Le serveur n’a pas renvoyé un fichier audio valide.');
       const bytes=await response.arrayBuffer();
@@ -1141,7 +1143,7 @@ async function loadDpcCatalog(){
   if(!DPC) return;
   const [catalogResult,promoResult,adsResult]=await Promise.all([DPC.from('products').select('id,product_type,title,artist_name,description,price_xof,cover_path,is_published,sales_count,created_at').eq('is_published',true).order('created_at',{ascending:false}),DPC.from('promotions').select('id,product_id,title,discount_type,discount_value,starts_at,ends_at,popup_enabled,popup_message,popup_frequency').eq('is_active',true).lte('starts_at',new Date().toISOString()).gt('ends_at',new Date().toISOString()),DPC.from('dpc_advertisements').select('id,title,subtitle,image_path,target_url,sort_order').eq('is_active',true).or('starts_at.is.null,starts_at.lte.'+new Date().toISOString()).or('ends_at.is.null,ends_at.gt.'+new Date().toISOString()).order('sort_order',{ascending:true})]);
   const {data,error}=catalogResult;
-  if(error){console.warn('Catalogue Supabase:',error.message);const cached=store.get('dpc_catalog_cache',[]);if(cached.length){CATALOG=cached;if(state.owned.length)queueOwnedPlayer();if(['accueil','boutique','bibliotheque'].includes(currentRoute().name))render();}return;}window.DPC_ADVERTISEMENTS=(adsResult.data||[]).map(a=>{const target=String(a.target_url||'').trim();let safe='';if(target){try{const u=new URL(target);if(['https:','http:'].includes(u.protocol))safe=u.href;}catch{}}return {...a,target_url:safe,image_url:DPC.storage.from('dpc-ads').getPublicUrl(a.image_path).data.publicUrl};});
+  if(error){console.warn('Catalogue Supabase:',error.message);const cached=store.get('dpc_catalog_cache',[]);if(cached.length){CATALOG=cached;if(state.owned.length)queueOwnedPlayer();if(['accueil','boutique','bibliotheque','lecteur'].includes(currentRoute().name))render();}return;}window.DPC_ADVERTISEMENTS=(adsResult.data||[]).map(a=>{const target=String(a.target_url||'').trim();let safe='';if(target){try{const u=new URL(target);if(['https:','http:'].includes(u.protocol))safe=u.href;}catch{}}return {...a,target_url:safe,image_url:DPC.storage.from('dpc-ads').getPublicUrl(a.image_path).data.publicUrl};});
   if(data){
     const promoByProduct=new Map((promoResult.data||[]).map(x=>[String(x.product_id),x]));
     const trackResult=data.length?await DPC.from('tracks').select('product_id,title,track_number').in('product_id',data.map(x=>x.id)).order('track_number',{ascending:true}):{data:[]};
@@ -1152,7 +1154,7 @@ async function loadDpcCatalog(){
     CATALOG=next;
     store.set('dpc_catalog_cache',next);
     if(state.owned.length)queueOwnedPlayer();
-    if((changed||adsChanged) && ['accueil','boutique'].includes(currentRoute().name)){
+    if((changed||adsChanged) && ['accueil','boutique','bibliotheque','lecteur'].includes(currentRoute().name)){
       const y=window.scrollY, activeId=document.activeElement?.id;
       const selectionStart=document.activeElement?.selectionStart, selectionEnd=document.activeElement?.selectionEnd;
       render();window.scrollTo({top:y,behavior:'instant'});
