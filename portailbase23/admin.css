@@ -14,3 +14,6 @@ button,input,textarea,select{font:inherit}.shell{max-width:1180px;margin:auto;pa
 .track-number{width:30px;height:38px;display:grid;place-items:center;background:#24170f;border-radius:8px;color:#ffb27c;font-weight:800}
 .track-file-label{min-width:0}
 @media(max-width:760px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.track-upload-row{grid-template-columns:28px minmax(0,1fr) auto}.panel-head{flex-direction:column}}
+
+.track-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;min-width:0}.track-fields label{min-width:0}
+@media(max-width:560px){.track-fields{grid-template-columns:1fr}}
