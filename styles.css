@@ -743,3 +743,33 @@ body:has(.persistent-player:not([hidden])){padding-bottom:calc(var(--nav) + env(
 .install-help strong{color:#fff}
 body.install-modal-open{overflow:hidden}
 @media(min-width:700px){.install-modal{padding:34px 30px 25px}}
+
+
+/* Boutique compacte : articles plus petits et recherche sans grands espaces */
+#app .artist-strip:not(.artist-strip-compact){margin:4px 0 2px}
+#app .artist-strip:not(.artist-strip-compact) .artist-strip-head{margin-bottom:5px}
+#app .artist-strip:not(.artist-strip-compact) .artist-list{gap:10px;padding:1px 1px 4px}
+#app .artist-strip:not(.artist-strip-compact) .artist-circle{flex-basis:62px;gap:4px}
+#app .artist-strip:not(.artist-strip-compact) .artist-avatar{width:50px;height:50px;flex-basis:50px}
+#app .artist-strip:not(.artist-strip-compact) .artist-name{font-size:10px;line-height:1.15;min-height:1.15em}
+#app .artist-strip + .home-search{margin:0;padding:0}
+#app .home-search{margin:0 0 5px;padding:0}
+#app .home-search input{height:40px;padding:0 12px;border-radius:9px;font-size:14px}
+#app .filters{gap:6px;margin:0;padding:0 0 6px}
+#app .filter{min-height:32px;padding:0 12px;font-size:12px}
+#grid>.grid{gap:7px}
+#grid .product{border-radius:10px}
+#grid .cover{aspect-ratio:1/1}
+#grid .product-meta{padding:7px;gap:2px}
+#grid .product-title{font-size:12px;line-height:1.2;min-height:0}
+#grid .product-artist{font-size:10px;line-height:1.15;min-height:0}
+#grid .product-foot{gap:4px;margin-top:3px;padding-top:2px}
+#grid .product-foot>.price{font-size:11px;line-height:1.15}
+#grid .product-controls .card-main-action{min-height:38px;padding:0 7px;font-size:11px;border-radius:9px}
+#grid .product-favorite{width:31px;height:31px;min-width:31px;min-height:31px;font-size:17px}
+@media(min-width:768px){
+ #grid>.grid{gap:10px}
+ #grid .product-meta{padding:9px}
+ #grid .product-title{font-size:13px}
+ #grid .product-artist{font-size:11px}
+}
