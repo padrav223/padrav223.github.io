@@ -50,7 +50,7 @@ function card(p){
     <div class="product-meta">
       <a class="product-title" href="#produit/${p.id}">${esc(p.title)}</a>
       <div class="product-artist">${esc(p.artist)}</div>
-      <div class="product-foot"><span class="price">${priceHTML(p)}</span><div class="product-controls"><button class="favorite-btn" type="button" data-favorite="${p.id}" aria-label="Favori" aria-pressed="${state.favorites.includes(String(p.id))}">${state.favorites.includes(String(p.id)) ? "♥" : "♡"}</button>${actionFor(p)}</div></div>
+      <div class="product-foot"><span class="price">${isOwned(p.id) ? '<span class="owned-label">Déjà acheté</span>' : priceHTML(p)}</span><div class="product-controls"><button class="favorite-btn" type="button" data-favorite="${p.id}" aria-label="Favori" aria-pressed="${state.favorites.includes(String(p.id))}">${state.favorites.includes(String(p.id)) ? "♥" : "♡"}</button>${actionFor(p)}</div></div>
     </div>
   </article>`;
 }
@@ -160,7 +160,7 @@ function pageDetail(id){
         <span class="kicker">${p.type === 'album' ? 'Album' : 'Single'} · ${p.tracks} ${p.tracks > 1 ? 'titres' : 'titre'}</span>
         <h1>${esc(p.title)}</h1>
         <div class="meta-line">${esc(p.artist)}</div>
-        <div class="price-big">${priceHTML(p)}</div>
+        <div class="price-big">${owned ? '<span class="owned-label">Déjà acheté</span>' : priceHTML(p)}</div>
         <div class="product-social-proof"><span>♫ ${Number(p.salesCount||0)} achat(s)</span><span id="reviewSummary">Chargement des avis…</span></div>
         <div class="actions">${actions}<a class="btn btn-ghost" href="#boutique">Retour</a></div>
         <p class="desc">${esc(p.desc)}</p>
@@ -341,7 +341,7 @@ function clearPersistentPlayer(){
 function pTitle(productId){return pid(productId)?.title||'Audio';}
 
 function pageCart(){
-  const items = state.cart.map(pid).filter(Boolean);
+  const items = state.cart.filter(id => !isOwned(id)).map(pid).filter(Boolean);
   if (!items.length) return `<section class="page-top"><span class="kicker">Votre sélection</span><h1>Panier</h1></section><div class="empty"><div class="ico">＋</div><h2>Votre panier est vide</h2><p>Ajoutez un album ou un single pour le retrouver ici.</p><a class="btn btn-primary" href="#boutique">Voir la boutique</a></div>`;
   return `
     <section class="page-top"><span class="kicker">Votre sélection</span><h1>Panier</h1></section>
@@ -463,7 +463,7 @@ document.addEventListener('click', async e => {
   const t = e.target.closest('[data-add],[data-remove],[data-clear-cart],[data-favorite],[data-filter],[data-artist],[data-pay],[data-clear],[data-offline],[data-toggle],[data-prev],[data-next],[data-track],[data-player-track],[data-player-prev],[data-player-next],[data-player-repeat],[data-player-minimize],[data-player-restore],[data-player-close],[data-player-play]');
   if (!t) return;
   if (t.dataset.add !== undefined) return addToCart(t.dataset.add);
-  if (t.dataset.remove !== undefined){ state.cart = state.cart.filter(id => String(id) !== String(t.dataset.remove)); persist(); return render(); }
+  if (t.dataset.remove !== undefined){ state.cart = state.cart.filter(id => String(id) !== String(t.dataset.remove) && !isOwned(id)); persist(); return render(); }
   if (t.dataset.clearCart !== undefined){ state.cart=[]; persist(); toast('Panier vidé.'); return render(); }
   if(t.dataset.favorite!==undefined){if(!window.DPC_USER)return toast('Connectez-vous pour enregistrer vos favoris.');const id=String(t.dataset.favorite),has=state.favorites.includes(id),uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id);if(uuid){const r=has?await DPC.from('favorite_products').delete().eq('user_id',window.DPC_USER.id).eq('product_id',id):await DPC.from('favorite_products').insert({user_id:window.DPC_USER.id,product_id:id});if(r.error)return toast('Erreur lors de la mise à jour des favoris.');}state.favorites=has?state.favorites.filter(x=>x!==id):[...state.favorites,id];store.set('dpc_favorites',state.favorites);return render();}
   if (t.dataset.filter !== undefined){ filter = t.dataset.filter; return render(); }
@@ -571,7 +571,7 @@ async function syncDpcSession(){
   window.DPC_USER = session?.user || null;
   dpcAuthReady = true;
   if(!window.DPC_USER && currentRoute().name !== 'compte') location.hash = '#compte';
-  if(window.DPC_USER){const uid=window.DPC_USER.id;const [pr,pu,fa]=await Promise.all([DPC.from('profiles').select('full_name,phone,avatar_url').eq('id',uid).maybeSingle(),DPC.from('purchases').select('product_id').eq('user_id',uid),DPC.from('favorite_products').select('product_id').eq('user_id',uid)]);state.profile=pr.data||null;state.owned=(pu.data||[]).map(x=>x.product_id);state.favorites=[...new Set([...(fa.data||[]).map(x=>String(x.product_id)),...store.get('dpc_favorites',[]).map(String)])];}else{clearPersistentPlayer();state.profile=null;state.owned=[];state.favorites=[];}render();
+  if(window.DPC_USER){const uid=window.DPC_USER.id;const [pr,pu,fa]=await Promise.all([DPC.from('profiles').select('full_name,phone,avatar_url').eq('id',uid).maybeSingle(),DPC.from('purchases').select('product_id').eq('user_id',uid),DPC.from('favorite_products').select('product_id').eq('user_id',uid)]);state.profile=pr.data||null;state.owned=(pu.data||[]).map(x=>x.product_id);state.cart=state.cart.filter(id=>!isOwned(id));persist();state.favorites=[...new Set([...(fa.data||[]).map(x=>String(x.product_id)),...store.get('dpc_favorites',[]).map(String)])];}else{clearPersistentPlayer();state.profile=null;state.owned=[];state.favorites=[];}render();
 }
 async function loadDpcCatalog(){
   if(!DPC) return;
