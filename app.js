@@ -137,7 +137,7 @@ function pageLibrary(){
   return head + `<div class="list">${owned.map(p => `
     <a class="row" href="#lecteur/${p.id}">
       ${thumb(p)}
-      <div class="info"><b>${esc(p.title)}</b><span>${esc(p.artist)}${state.offline.some(x => String(x) === String(p.id)) ? ' · Hors ligne' : ''}</span></div>
+      <div class="info"><b>${esc(p.title)}</b><span>${esc(p.artist)}</span></div>
       <span class="chev" aria-hidden="true">›</span>
     </a>`).join('')}</div>`;
 }
@@ -254,7 +254,7 @@ function updatePersistentPlayer(){
   dpcCurrentProductId=String(track.productId||dpcCurrentProductId);
   $('#persistentPlayerTitle').textContent=(track.productTitle?track.productTitle+' — ':'')+(track.title||p.title);
   $('#persistentPlayerArtist').textContent=(track.artist||p.artist)+' · DELIVREPARCHRIST';
-  if($('#persistentPlayerStatus'))$('#persistentPlayerStatus').textContent=audio.paused?'En pause':'Lecture en cours';
+  if($('#persistentPlayerStatus'))$('#persistentPlayerStatus').textContent=(audio.paused?'En pause':'Lecture en cours')+' · '+(dpcQueueIndex+1)+'/'+dpcQueue.length;
   const playBtn=$('#persistentPlayerPlay');
   if(playBtn){playBtn.textContent=audio.paused?'▶':'Ⅱ';playBtn.setAttribute('aria-label',audio.paused?'Lecture':'Pause');}
   document.querySelectorAll('[data-player-track]').forEach((b,i)=>b.classList.toggle('active',i===dpcQueueIndex));
@@ -288,7 +288,7 @@ function playNextTrack(){return playDpcTrack(dpcQueueIndex+1,true);}
 function cycleRepeatMode(){
   dpcRepeatMode=dpcRepeatMode==='off'?'all':dpcRepeatMode==='all'?'one':'off';
   updatePersistentPlayer();
-  toast(dpcRepeatMode==='all'?'Lecture en boucle de l’album':dpcRepeatMode==='one'?'Répétition du titre':'Lecture sans boucle');
+  toast(dpcRepeatMode==='all'?'Lecture en boucle de la bibliothèque':dpcRepeatMode==='one'?'Répétition du titre':'Lecture sans boucle');
 }
 async function refreshDpcPlayback(){
   if(dpcRefreshing||!DPC||!window.DPC_USER||!dpcQueue[dpcQueueIndex])return;
