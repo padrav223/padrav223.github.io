@@ -22,7 +22,7 @@ const isOwned = id => state.owned.some(x => String(x) === String(id));
 const cartTotal = () => state.cart.map(pid).filter(Boolean).reduce((s, p) => s + p.price, 0);
 
 let filter = 'all', query = '', selectedArtist = '', timer = null, pos = 0, playing = false, trackIdx = 0, deferredInstall = null;
-let dpcQueue = [], dpcQueueIndex = 0, dpcCurrentProductId = null, dpcRefreshing = false, dpcRepeatMode = 'off';
+let dpcQueue = [], dpcQueueIndex = 0, dpcCurrentProductId = null, dpcRefreshing = false, dpcRepeatMode = 'off', dpcPlayerMinimized = false;
 
 const ICON_CART = '<svg viewBox="0 0 24 24"><path d="M3 4h2l2.2 11.1a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 1.9-1.4L22 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>';
 
@@ -201,29 +201,33 @@ async function loadPlayerTracks(productId){
   const host=$('#playerContent');
   if(!host || host.dataset.productId!==String(productId) || !DPC || !window.DPC_USER)return;
   const uid=window.DPC_USER.id;
-  const owned=await DPC.from('purchases').select('product_id').eq('user_id',uid).eq('product_id',productId).maybeSingle();
-  if(owned.error || !owned.data){host.innerHTML='<div class="empty"><h2>Achat non vérifié</h2><p>Reconnectez-vous pour vérifier votre bibliothèque.</p></div>';return;}
-  if(dpcCurrentProductId===String(productId) && dpcQueue.length){
-    renderPlayerQueue(host);
-    return;
-  }
-  host.innerHTML='<div class="player-loading"><span class="ico">♫</span><p>Préparation de votre écoute sécurisée…</p></div>';
-  const result=await DPC.from('tracks').select('id,title,track_number').eq('product_id',productId).order('track_number',{ascending:true});
-  if(result.error){host.innerHTML='<div class="empty"><h2>Lecture indisponible</h2><p>Impossible de charger les pistes audio. Réessayez dans un instant.</p></div>';return;}
-  const tracks=result.data||[];
-  if(!tracks.length){host.innerHTML='<div class="empty"><h2>Aucun fichier audio</h2><p>Ce titre ne contient pas encore de piste publiée.</p></div>';return;}
+  host.innerHTML='<div class="player-loading"><span class="ico">♫</span><p>Préparation de votre bibliothèque musicale…</p></div>';
+  const owned=await DPC.from('purchases').select('product_id').eq('user_id',uid);
+  if(owned.error){host.innerHTML='<div class="empty"><h2>Bibliothèque indisponible</h2><p>Impossible de vérifier vos achats.</p></div>';return;}
+  const productIds=[...new Set((owned.data||[]).map(x=>String(x.product_id)))];
+  if(!productIds.includes(String(productId))){host.innerHTML='<div class="empty"><h2>Achat non vérifié</h2><p>Ce contenu ne figure pas dans votre bibliothèque.</p></div>';return;}
+  const result=await DPC.from('tracks').select('id,title,track_number,product_id').in('product_id',productIds).order('track_number',{ascending:true});
+  if(result.error){host.innerHTML='<div class="empty"><h2>Lecture indisponible</h2><p>Impossible de charger les pistes audio.</p></div>';return;}
+  const allTracks=(result.data||[]).sort((x,y)=>{
+    const px=CATALOG.findIndex(p=>String(p.id)===String(x.product_id));
+    const py=CATALOG.findIndex(p=>String(p.id)===String(y.product_id));
+    return px-py || Number(x.track_number||0)-Number(y.track_number||0);
+  });
+  if(!allTracks.length){host.innerHTML='<div class="empty"><h2>Aucun fichier audio</h2><p>Votre bibliothèque ne contient pas encore de piste disponible.</p></div>';return;}
   const secured=[];
-  for(const track of tracks){
+  for(const track of allTracks){
     const grant=await DPC.functions.invoke('dpc-audio-stream',{body:{action:'create',track_id:track.id}});
     if(grant.error || !grant.data?.stream_url){console.warn('Accès audio refusé:',grant.error||grant.data);continue;}
-    secured.push({...track,playUrl:grant.data.stream_url});
+    const product=pid(track.product_id);
+    secured.push({...track,productId:String(track.product_id),productTitle:product?.title||'Musique',artist:product?.artist||'',playUrl:grant.data.stream_url});
   }
-  if(!secured.length){host.innerHTML='<div class="empty"><h2>Lecture sécurisée indisponible</h2><p>Votre achat a été vérifié, mais le serveur n’a pas autorisé la lecture. Réessayez dans un instant.</p></div>';return;}
+  if(!secured.length){host.innerHTML='<div class="empty"><h2>Lecture sécurisée indisponible</h2><p>Le serveur n’a autorisé aucune piste. Réessayez dans un instant.</p></div>';return;}
   dpcQueue=secured;
-  dpcQueueIndex=0;
-  dpcCurrentProductId=String(productId);
+  dpcQueueIndex=Math.max(0,dpcQueue.findIndex(t=>String(t.productId)===String(productId)));
+  dpcCurrentProductId=dpcQueue[dpcQueueIndex].productId;
+  dpcPlayerMinimized=false;
   const audio=$('#dpcAudio');
-  if(audio){audio.pause();audio.src=secured[0].playUrl;audio.load();}
+  if(audio){audio.pause();audio.src=dpcQueue[dpcQueueIndex].playUrl;audio.load();}
   renderPlayerQueue(host);
   showPersistentPlayer();
 }
@@ -447,7 +451,7 @@ function tick(){
 /* ---------- Événements ---------- */
 
 document.addEventListener('click', async e => {
-  const t = e.target.closest('[data-add],[data-remove],[data-clear-cart],[data-favorite],[data-filter],[data-artist],[data-pay],[data-clear],[data-offline],[data-toggle],[data-prev],[data-next],[data-track],[data-player-track],[data-player-prev],[data-player-next],[data-player-repeat]');
+  const t = e.target.closest('[data-add],[data-remove],[data-clear-cart],[data-favorite],[data-filter],[data-artist],[data-pay],[data-clear],[data-offline],[data-toggle],[data-prev],[data-next],[data-track],[data-player-track],[data-player-prev],[data-player-next],[data-player-repeat],[data-player-minimize],[data-player-restore],[data-player-close],[data-player-play]');
   if (!t) return;
   if (t.dataset.add !== undefined) return addToCart(t.dataset.add);
   if (t.dataset.remove !== undefined){ state.cart = state.cart.filter(id => String(id) !== String(t.dataset.remove)); persist(); return render(); }
@@ -463,7 +467,7 @@ document.addEventListener('click', async e => {
     persist(); toast(state.offline.includes(id) ? 'Disponible hors ligne.' : 'Retiré du hors ligne.');
     return render();
   }
-  if (t.dataset.playerTrack !== undefined){return playDpcTrack(Number(t.dataset.playerTrack),true);}
+  if(t.dataset.playerMinimize!==undefined){dpcPlayerMinimized=true;updatePersistentPlayer();return;}\n  if(t.dataset.playerRestore!==undefined){dpcPlayerMinimized=false;updatePersistentPlayer();return;}\n  if(t.dataset.playerClose!==undefined){clearPersistentPlayer();toast('Lecteur fermé.');return;}\n  if(t.dataset.playerPlay!==undefined){const audio=$('#dpcAudio');if(audio?.paused)audio.play().catch(()=>{});else audio?.pause();return;}\n  if (t.dataset.playerTrack !== undefined){return playDpcTrack(Number(t.dataset.playerTrack),true);}
   if(t.dataset.playerPrev!==undefined)return playPreviousTrack();
   if(t.dataset.playerNext!==undefined)return playNextTrack();
   if(t.dataset.playerRepeat!==undefined)return cycleRepeatMode();
