@@ -44,7 +44,8 @@ function actionFor(p){
   return `<button class="btn btn-primary card-main-action" data-add="${p.id}" aria-label="Acheter ${esc(p.title)}">Acheter</button>`;
 }
 
-function card(p){
+function card(p, home=false){
+  const sales = Number(p.salesCount||0);
   return `<article class="product">
     <div class="product-cover-wrap">
       <a class="product-link" href="#produit/${p.id}" aria-label="Voir la fiche de ${esc(p.title)}">${cover(p)}</a>
@@ -52,7 +53,7 @@ function card(p){
     <div class="product-meta">
       <a class="product-title" href="#produit/${p.id}">${esc(p.title)}</a>
       <div class="product-artist">${esc(p.artist)}</div>
-      <div class="product-foot"><span class="price">${isOwned(p.id) ? '<span class="chip owned-label">Déjà acheté</span>' : priceHTML(p)}</span><div class="product-controls">${actionFor(p)}</div></div>
+      <div class="product-foot"><span class="price">${isOwned(p.id) ? '<span class="chip owned-label">Déjà acheté</span>' : priceHTML(p)}</span>${home ? '<span class="product-sales">♫ '+sales+' vente(s)</span>' : '<div class="product-controls">'+actionFor(p)+'</div>'}</div>
     </div>
   </article>`;
 }
@@ -68,10 +69,10 @@ function filteredList(){
     return true;
   });
 }
-function gridHTML(){
+function gridHTML(home=false){
   const items=filteredList();
   if(!items.length)return '<div class="empty"><div class="ico">♫</div><h2>Aucun résultat</h2><p>Essayez un autre artiste ou une autre recherche.</p></div>';
-  return '<div class="grid">'+items.map(card).join('')+'</div>';
+  return '<div class="grid">'+items.map(p=>card(p,home)).join('')+'</div>';
 }
 
 function notFound(){
@@ -123,7 +124,7 @@ function pageHome(){
     ${artistStripMarkup(true)}
     <section class="section home-music-section">
       ${selectedArtist?`<div class="head home-selected-artist"><h2>${esc(selectedArtist)}</h2></div>`:''}
-      <div id="homeGrid">${gridHTML()}</div>
+      <div id="homeGrid">${gridHTML(true)}</div>
     </section>`;
 }
 function pageShop(){
@@ -529,7 +530,7 @@ document.addEventListener('input', e => {
   query = e.target.value.trim().toLowerCase();
   const route=currentRoute().name;
   if(route==='accueil'){
-    const grid=$('#homeGrid');if(grid)grid.innerHTML=gridHTML();
+    const grid=$('#homeGrid');if(grid)grid.innerHTML=gridHTML(true);
     const count=$('.home-count');if(count)count.textContent=filteredList().length+' publication(s)';
     return;
   }
