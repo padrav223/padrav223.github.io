@@ -159,6 +159,7 @@ function pageDetail(id){
         <span class="kicker">${p.type === 'album' ? 'Album' : 'Single'} · ${p.tracks} ${p.tracks > 1 ? 'titres' : 'titre'}</span>
         <h1>${esc(p.title)}</h1>
         <div class="meta-line">${esc(p.artist)}</div>
+        <button class="favorite-detail" type="button" data-favorite="${p.id}" aria-pressed="${state.favorites.includes(String(p.id))}">${state.favorites.includes(String(p.id)) ? "♥ Retirer des favoris" : "♡ Ajouter aux favoris"}</button>
         <div class="price-big">${owned ? '<span class="chip owned-label">Déjà acheté</span>' : priceHTML(p)}</div>
         <div class="product-social-proof"><span>♫ ${Number(p.salesCount||0)} achat(s)</span><span id="reviewSummary">Chargement des avis…</span></div>
         <div class="actions">${actions}<a class="btn btn-ghost" href="#boutique">Retour</a></div>
