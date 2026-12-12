@@ -965,3 +965,27 @@ body.install-modal-open{overflow:hidden}
 .invoice-card-actions{display:flex;justify-content:flex-end}
 .invoice-card-actions .btn{min-height:44px}
 @media(max-width:380px){.invoice-card{padding:13px}.invoice-card-head{flex-direction:column}.invoice-amount{font-size:16px}}
+
+
+/* Correctif final prioritaire — lecteur minimal sans image, 48px dans tous les états */
+#persistentPlayer{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;align-items:center!important;
+  height:48px!important;min-height:48px!important;max-height:48px!important;
+  padding:4px 8px!important;gap:0!important;overflow:hidden!important;
+}
+#persistentPlayer[hidden]{display:none!important}
+#persistentPlayer .persistent-player-art{display:none!important}
+#persistentPlayer .persistent-player-main{display:grid!important;grid-template-columns:minmax(0,1fr) 34px!important;align-items:center!important;gap:6px!important;min-width:0!important}
+#persistentPlayer .persistent-player-head{display:contents!important}
+#persistentPlayer .persistent-player-meta{display:flex!important;flex-direction:column!important;gap:1px!important;min-width:0!important}
+#persistentPlayer .persistent-player-meta strong{font-size:11px!important;line-height:1.15!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#persistentPlayer .persistent-player-meta span{font-size:9px!important;line-height:1.1!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+#persistentPlayer .persistent-player-meta small{display:none!important}
+#persistentPlayer .persistent-player-window{display:none!important}
+#persistentPlayer .persistent-player-progress{display:none!important}
+#persistentPlayer .persistent-player-actions{display:flex!important;grid-column:auto!important;justify-content:flex-end!important;gap:0!important;margin:0!important}
+#persistentPlayer .persistent-player-actions button{display:none!important}
+#persistentPlayer .persistent-player-actions button#persistentPlayerPlay{display:grid!important;width:32px!important;height:32px!important;min-height:32px!important;padding:0!important;font-size:13px!important}
+#persistentPlayer audio{display:none!important}
+body:has(#persistentPlayer:not([hidden])){padding-bottom:calc(var(--nav) + env(safe-area-inset-bottom) + 60px)!important}
+@media(min-width:800px){#persistentPlayer{width:min(360px,calc(100% - 36px))!important}body:has(#persistentPlayer:not([hidden])){padding-bottom:110px!important}}
