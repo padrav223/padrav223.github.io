@@ -53,6 +53,10 @@
   <button class="icon-btn" id="installClose" aria-label="Fermer">×</button>
 </div>
 
+<section class="persistent-player" id="persistentPlayer" hidden aria-label="Lecteur audio en cours">
+  <div class="persistent-player-meta"><strong id="persistentPlayerTitle">Aucun titre</strong><span id="persistentPlayerArtist">DELIVREPARCHRIST</span><small id="persistentPlayerStatus">Prêt à écouter</small></div>
+  <audio id="dpcAudio" controls controlsList="nodownload noplaybackrate noremoteplayback" disablepictureinpicture disableremoteplayback preload="metadata" playsinline></audio>
+</section>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 window.DPC_CLEAR_ERROR = function() {
