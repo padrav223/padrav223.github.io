@@ -6,7 +6,7 @@
   "lang": "fr",
   "start_url": "./?source=pwa",
   "scope": "./",
-  "display": "standalone",
+  "display": "fullscreen",
   "background_color": "#070707",
   "theme_color": "#070707",
   "icons": [
@@ -26,5 +26,9 @@
       "type": "image/png",
       "purpose": "maskable"
     }
+  ],
+  "display_override": [
+    "fullscreen",
+    "standalone"
   ]
 }
