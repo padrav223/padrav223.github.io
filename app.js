@@ -361,11 +361,16 @@ function pageAccount(){
   const initials=name.trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();
   const favs=state.favorites.map(pid).filter(Boolean);
   const favHtml=favs.length?favs.map(x=>'<div class="row">'+thumb(x)+'<div class="info"><b>'+esc(x.title)+'</b><span>'+esc(x.artist)+'</span></div><button class="favorite-btn" data-favorite="'+x.id+'" aria-pressed="true">♥ Retirer</button></div>').join(''):'<p class="lead">Aucun favori pour le moment. Ajoutez des titres avec le cœur dans la boutique.</p>';
-  return '<section class="account-hero"><div class="account-avatar">'+(avatar?'<img src="'+esc(avatar)+'" alt="Photo de profil">':'<span>'+esc(initials||'♪')+'</span>')+'</div><div class="account-identity"><span class="kicker">Mon espace personnel</span><h1>'+esc(name)+'</h1><p>'+esc(user.email||'')+'</p><p>'+esc(phone||'Téléphone non renseigné')+'</p></div></section>'+
-  '<section class="account-panel"><h2>Mon profil</h2><form id="profileForm" class="profile-form"><label>Nom complet<input name="full_name" value="'+esc(p.full_name||user.user_metadata?.full_name||'')+'" required minlength="2" maxlength="100"></label><label>Téléphone<input name="phone" value="'+esc(phone)+'" minlength="6" maxlength="24"></label><label>Photo de profil<input id="avatarFile" type="file" accept="image/jpeg,image/png,image/webp"><small>JPG, PNG ou WebP · 3 Mo maximum</small></label><button class="btn btn-primary" type="submit">Enregistrer mon profil</button></form></section>'+
-  '<section class="account-panel"><div class="head"><h2>Mes favoris</h2><span class="account-count">'+favs.length+'</span></div>'+favHtml+'</section>'+
-  '<section class="account-panel"><div class="head"><h2>Ma bibliothèque</h2><a class="link" href="#bibliotheque">Voir tout</a></div><a class="btn btn-ghost" href="#bibliotheque">Ouvrir ma bibliothèque</a></section>'+
-  '<button class="btn btn-ghost btn-block logout-button" id="logoutBtn" type="button">Se déconnecter</button>';
+  return '<section class="account-page">'+
+    '<header class="account-hero account-hero-new"><div class="account-avatar">'+(avatar?'<img src="'+esc(avatar)+'" alt="Photo de profil">':'<span>'+esc(initials||'♪')+'</span>')+'</div><div class="account-identity"><span class="kicker">MON ESPACE</span><h1>'+esc(name)+'</h1><p>'+esc(user.email||'')+'</p><p>'+esc(phone||'Téléphone non renseigné')+'</p></div></header>'+
+    '<section class="account-shortcuts" aria-label="Accès rapides">'+
+      '<a class="account-shortcut" href="#bibliotheque"><span class="account-shortcut-icon">♫</span><span><b>Ma bibliothèque</b><small>Retrouver mes achats et écouter</small></span><strong>›</strong></a>'+
+      '<a class="account-shortcut" href="#boutique"><span class="account-shortcut-icon">⌕</span><span><b>Découvrir la boutique</b><small>Albums et singles</small></span><strong>›</strong></a>'+
+    '</section>'+
+    '<section class="account-panel account-profile-panel"><div class="account-section-title"><div><span class="kicker">INFORMATIONS</span><h2>Mon profil</h2></div></div><form id="profileForm" class="profile-form"><label>Nom complet<input name="full_name" value="'+esc(p.full_name||user.user_metadata?.full_name||'')+'" required minlength="2" maxlength="100"></label><label>Téléphone<input name="phone" value="'+esc(phone)+'" minlength="6" maxlength="24"></label><label class="avatar-upload">Photo de profil<input id="avatarFile" type="file" accept="image/jpeg,image/png,image/webp"><small>JPG, PNG ou WebP · 3 Mo maximum</small></label><button class="btn btn-primary" type="submit">Enregistrer les modifications</button></form></section>'+
+    '<section class="account-panel account-favorites-panel"><div class="head"><div><span class="kicker">VOTRE SÉLECTION</span><h2>Mes favoris</h2></div><span class="account-count">'+favs.length+'</span></div>'+favHtml+'</section>'+
+    '<button class="btn btn-ghost btn-block logout-button" id="logoutBtn" type="button">Se déconnecter</button>'+
+    '</section>';
 }
 
 const ROUTES = {accueil: pageHome, boutique: pageShop, bibliotheque: pageLibrary, panier: pageCart, compte: pageAccount};
