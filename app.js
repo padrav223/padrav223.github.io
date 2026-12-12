@@ -136,11 +136,21 @@ function pageShop(){
 }
 function pageLibrary(){
   const owned = CATALOG.filter(p => isOwned(p.id));
+  const albums = owned.filter(p => p.type === 'album');
+  const singles = owned.filter(p => p.type !== 'album');
   const favs = state.favorites.map(pid).filter(Boolean);
-  const head = '<section class="page-top"><span class="kicker">Votre espace</span><h1>Bibliothèque</h1><p class="lead">Vos achats et les titres que vous souhaitez retrouver.</p></section>';
-  const ownedHtml = owned.length ? '<div class="list">'+owned.map(p => '<a class="row" href="#lecteur/'+p.id+'">'+thumb(p)+'<div class="info"><b>'+esc(p.title)+'</b><span>'+esc(p.artist)+'</span></div><span class="chev" aria-hidden="true">›</span></a>').join('')+'</div>' : '<div class="empty library-empty"><div class="ico">♫</div><h2>Aucune musique achetée</h2><p>Vos albums et singles achetés apparaîtront ici.</p><a class="btn btn-primary" href="#boutique">Explorer la boutique</a></div>';
-  const favHtml = favs.length ? '<div class="list">'+favs.map(p => '<div class="row">'+thumb(p)+'<div class="info"><b>'+esc(p.title)+'</b><span>'+esc(p.artist)+'</span><a class="link" href="#produit/'+p.id+'">Voir le titre</a></div><button class="favorite-btn" type="button" data-favorite="'+p.id+'" aria-pressed="true" aria-label="Retirer des favoris">♥</button></div>').join('')+'</div>' : '<p class="lead">Vos titres favoris apparaîtront ici. Ajoutez-les depuis la boutique.</p>';
-  return head+'<section class="library-section"><div class="head"><h2>Mes achats</h2><span class="account-count">'+owned.length+'</span></div>'+ownedHtml+'</section><section class="library-section"><div class="head"><h2>Mes favoris</h2><span class="account-count">'+favs.length+'</span></div>'+favHtml+'</section>';
+  const head = '<section class="page-top library-hero"><span class="kicker">Votre musique</span><h1>Ma bibliothèque</h1><p class="lead">Toute votre musique, réunie au même endroit.</p><div class="library-summary"><span>♫</span><div><b>'+owned.length+' contenu'+(owned.length>1?'s':'')+'</b><small>dans votre collection</small></div></div></section>';
+  const renderOwned = items => items.length
+    ? '<div class="list library-list">'+items.map(p => '<div class="row library-row">'+thumb(p)+'<div class="info"><b>'+esc(p.title)+'</b><span>'+esc(p.artist)+'</span></div><a class="library-play" href="#lecteur/'+p.id+'" aria-label="Écouter '+esc(p.title)+'"><span aria-hidden="true">▶</span> Écouter</a></div>').join('')+'</div>'
+    : '<div class="library-empty-inline">Aucun contenu dans cette catégorie pour le moment.</div>';
+  const empty = '<div class="empty library-empty"><div class="ico">♫</div><h2>Votre bibliothèque vous attend</h2><p>Retrouvez ici les albums et singles que vous achetez. Découvrez les artistes et ajoutez vos premières musiques.</p><a class="btn btn-primary" href="#boutique">Découvrir la musique</a></div>';
+  const favHtml = favs.length
+    ? '<div class="list library-list">'+favs.map(p => '<div class="row library-row">'+thumb(p)+'<div class="info"><b>'+esc(p.title)+'</b><span>'+esc(p.artist)+'</span><a class="link" href="#produit/'+p.id+'">Voir le titre</a></div><button class="favorite-btn" type="button" data-favorite="'+p.id+'" aria-pressed="true" aria-label="Retirer des favoris">♥</button></div>').join('')+'</div>'
+    : '<div class="library-empty-inline">Ajoutez des titres à vos favoris depuis la boutique pour les retrouver ici.</div>';
+  return head+(owned.length
+    ? '<section class="library-section"><div class="head"><div><h2>Mes albums</h2><small>Vos albums achetés</small></div><span class="account-count">'+albums.length+'</span></div>'+renderOwned(albums)+'</section><section class="library-section"><div class="head"><div><h2>Mes singles</h2><small>Vos titres achetés</small></div><span class="account-count">'+singles.length+'</span></div>'+renderOwned(singles)+'</section>'
+    : '<section class="library-section">'+empty+'</section>')
+    +'<section class="library-section"><div class="head"><div><h2>Mes favoris</h2><small>Les titres à retrouver facilement</small></div><span class="account-count">'+favs.length+'</span></div>'+favHtml+'</section>';
 }
 
 function pageDetail(id){
