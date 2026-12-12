@@ -886,7 +886,8 @@ function setupInstall(){
   const later = $('#installClose');
   const laterText = $('#installCloseText');
   const help = $('#installHelp');
-  if (!modal || isStandalone) return;
+  if (isStandalone) localStorage.setItem('dpc_pwa_installed','1');
+  if (!modal || isStandalone || localStorage.getItem('dpc_pwa_installed') === '1') return;
 
   const show = () => { modal.hidden = false; document.body.classList.add('install-modal-open'); };
   const hide = () => { modal.hidden = true; document.body.classList.remove('install-modal-open'); };
@@ -908,7 +909,7 @@ function setupInstall(){
         deferredInstall = null;
         await promptEvent.prompt();
         const choice = await promptEvent.userChoice;
-        if (choice && choice.outcome === 'accepted') hide();
+        if (choice && choice.outcome === 'accepted') { hide(); localStorage.setItem('dpc_pwa_installed','1'); }
       } else {
         help.hidden = false;
       }
