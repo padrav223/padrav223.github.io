@@ -140,8 +140,13 @@ function pageLibrary(){
   const singles = owned.filter(p => p.type !== 'album');
   const favs = state.favorites.map(pid).filter(Boolean);
   const head = '<section class="page-top library-hero"><span class="kicker">Votre musique</span><h1>Ma bibliothèque</h1><p class="lead">Toute votre musique, réunie au même endroit.</p><div class="library-summary"><span>♫</span><div><b>'+owned.length+' contenu'+(owned.length>1?'s':'')+'</b><small>dans votre collection</small></div></div></section>';
+  const activeAudio=$('#dpcAudio');
   const renderOwned = items => items.length
-    ? '<div class="list library-list">'+items.map(p => '<div class="row library-row">'+thumb(p)+'<div class="info"><b>'+esc(p.title)+'</b><span>'+esc(p.artist)+'</span></div><a class="library-play" href="#lecteur/'+p.id+'" aria-label="Écouter '+esc(p.title)+'"><span aria-hidden="true">▶</span> Écouter</a></div>').join('')+'</div>'
+    ? '<div class="list library-list">'+items.map(p => {
+        const isCurrent=String(dpcCurrentProductId)===String(p.id)&&!!dpcQueue.length;
+        const isPlaying=isCurrent&&activeAudio&&!activeAudio.paused;
+        return '<div class="row library-row">'+thumb(p)+'<div class="info"><b>'+esc(p.title)+'</b><span>'+esc(p.artist)+'</span></div><a class="library-play'+(isPlaying?' is-playing':'')+'" href="#lecteur/'+p.id+'" aria-label="'+(isPlaying?'En écoute : ':'Écouter ')+esc(p.title)+'"><span aria-hidden="true">'+(isPlaying?'♫':'▶')+'</span> '+(isPlaying?'En écoute':'Écouter')+'</a></div>';
+      }).join('')+'</div>'
     : '<div class="library-empty-inline">Aucun contenu dans cette catégorie pour le moment.</div>';
   const empty = '<div class="empty library-empty"><div class="ico">♫</div><h2>Votre bibliothèque vous attend</h2><p>Retrouvez ici les albums et singles que vous achetez. Découvrez les artistes et ajoutez vos premières musiques.</p><a class="btn btn-primary" href="#boutique">Découvrir la musique</a></div>';
   const favHtml = favs.length
@@ -229,6 +234,15 @@ async function loadPlayerTracks(productId, automatic=false){
   const host=$('#playerContent');
   if((!automatic && (!host || host.dataset.productId!==String(productId))) || !DPC || !window.DPC_USER)return;
   const uid=window.DPC_USER.id;
+  const activeElement=$('#dpcAudio');
+  // Réutilise la file active : ne recharge jamais une piste déjà en cours de lecture.
+  const existingIndex=dpcQueue.findIndex(t=>String(t.productId)===String(productId));
+  if(existingIndex>=0&&activeElement&&activeElement.src&&dpcQueue.length){
+    if(String(dpcQueue[dpcQueueIndex]?.productId)!==String(productId))await playDpcTrack(existingIndex,true);
+    if(host)renderPlayerQueue(host);
+    showPersistentPlayer();
+    return;
+  }
   if(host)host.innerHTML='<div class="player-loading"><span class="ico">♫</span><p>Préparation de votre bibliothèque musicale…</p></div>';
   const owned=await DPC.from('purchases').select('product_id').eq('user_id',uid);
   if(owned.error){if(host)host.innerHTML='<div class="empty"><h2>Bibliothèque indisponible</h2><p>Impossible de vérifier vos achats.</p></div>';return;}
