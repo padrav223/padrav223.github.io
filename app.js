@@ -632,19 +632,45 @@ setupPersistentPlayer();
 render();
 if(DPC){syncDpcSession();loadDpcCatalog();setInterval(loadDpcCatalog,10000);}
 
+/* Actualisation automatique : cache de l'application + page toutes les 10 secondes.
+   Le lecteur et une transaction de paiement ont toujours la priorité. */
+window.DPC_SET_PAYMENT_STATE = function(active){
+  window.DPC_PAYMENT_IN_PROGRESS = Boolean(active);
+};
+function dpcIsPaymentInProgress(){
+  return window.DPC_PAYMENT_IN_PROGRESS === true ||
+    Boolean(document.querySelector('[data-payment-status="processing"], [data-payment-in-progress="true"], [aria-busy="true"][data-payment]'));
+}
+function dpcCanRefresh(){
+  const audio=document.getElementById('dpcAudio');
+  return (!audio || audio.paused || audio.ended) && !dpcIsPaymentInProgress();
+}
+async function dpcClearAppCacheAndRefresh(){
+  if(!dpcCanRefresh() || document.visibilityState === 'hidden') return;
+  try{
+    if('caches' in window){
+      const keys=await caches.keys();
+      await Promise.all(keys.filter(key=>key.startsWith('dpc-')).map(key=>caches.delete(key)));
+    }
+  }catch(error){console.warn('DELIVREPARCHRIST: nettoyage du cache différé.',error);}
+  if(dpcCanRefresh()) location.reload();
+}
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')){
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./service-worker.js').then(reg=>{
       reg.update().catch(()=>{});
-      setInterval(()=>reg.update().catch(()=>{}),10000);
+      setInterval(()=>{
+        reg.update().catch(()=>{});
+        dpcClearAppCacheAndRefresh();
+      },10000);
     }).catch(()=>{});
-    let reloadPending=false;
-    const audio=document.getElementById('dpcAudio');
-    const safeReload=()=>{if(!audio || audio.paused){if(reloadPending){reloadPending=false;location.reload();}}};
     navigator.serviceWorker.addEventListener('controllerchange',()=>{
-      reloadPending=true;
-      if(!audio || audio.paused)location.reload();
-      else {audio.addEventListener('pause',safeReload,{once:true});audio.addEventListener('ended',safeReload,{once:true});}
+      if(dpcCanRefresh()) location.reload();
+    });
+    document.addEventListener('visibilitychange',()=>{
+      if(document.visibilityState==='visible' && dpcCanRefresh()){
+        // Le prochain cycle reprend le rafraîchissement normal de 10 secondes.
+      }
     });
   });
 }
