@@ -142,6 +142,9 @@ h2{font-size:clamp(19px,4.5vw,24px);letter-spacing:-.01em;line-height:1.2;margin
 .empty p{color:var(--muted);max-width:420px;margin:0 auto 20px}
 .footer{text-align:center;color:#6f6f6f;font-size:13px;padding:40px var(--gutter) 24px;border-top:1px solid #161616;margin-top:40px}
 .footer p{margin:4px 0}
+.footer-links{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:10px 22px;margin:0 auto 14px}
+.footer-links a{color:#b9a28b;text-decoration:none;font-size:13px;transition:color .2s}
+.footer-links a:hover,.footer-links a:focus-visible{color:#fff;text-decoration:underline}
 
 /* Navigation basse */
 .mobile-nav{
