@@ -554,31 +554,61 @@ document.addEventListener('submit',async e=>{
   toast('Merci pour votre avis !');await loadProductReviews(productId);
 });
 document.addEventListener('submit',async e=>{if(e.target.id!=='profileForm')return;e.preventDefault();const form=e.target,btn=form.querySelector('[type=submit]'),fd=new FormData(form),full_name=String(fd.get('full_name')||'').trim(),phone=String(fd.get('phone')||'').trim(),file=form.querySelector('#avatarFile').files[0];btn.disabled=true;btn.textContent='Enregistrement…';try{let avatar_url=state.profile?.avatar_url||null;if(file){if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>3145728)throw new Error('Photo invalide (JPG, PNG ou WebP, 3 Mo max).');const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg',path=window.DPC_USER.id+'/profile.'+ext;const up=await DPC.storage.from('dpc-avatars').upload(path,file,{upsert:true,contentType:file.type});if(up.error)throw up.error;avatar_url=DPC.storage.from('dpc-avatars').getPublicUrl(path).data.publicUrl+'?v='+Date.now();}const r=await DPC.from('profiles').upsert({id:window.DPC_USER.id,full_name,phone,avatar_url,updated_at:new Date().toISOString()},{onConflict:'id'});if(r.error)throw r.error;state.profile={full_name,phone,avatar_url};render();toast('Profil mis à jour.');}catch(err){btn.disabled=false;btn.textContent='Enregistrer mon profil';toast(err.message||'Erreur profil.');}});
-/* ---------- Installation (PWA) ---------- */
-
-const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) && !window.MSStream;
+/* ---------- Installation PWA : invitation à chaque visite ---------- */
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const isStandalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+let installPromptAvailable = false;
 
 function setupInstall(){
-  const box = $('#installBox');
-  if (isStandalone || store.get('dpc_install_dismissed', false)) return;
+  const modal = $('#installBox');
+  const title = $('#installTitle');
   const text = $('#installText');
-  if (isIOS){
-    text.textContent = 'Installer : touchez Partager, puis « Sur l’écran d’accueil ».';
-    box.hidden = false;
+  const action = $('#installBtn');
+  const later = $('#installClose');
+  const laterText = $('#installCloseText');
+  const help = $('#installHelp');
+  if (!modal || isStandalone) return;
+
+  const show = () => { modal.hidden = false; document.body.classList.add('install-modal-open'); };
+  const hide = () => { modal.hidden = true; document.body.classList.remove('install-modal-open'); };
+
+  if (isIOS) {
+    title.textContent = 'Installez l’application';
+    text.textContent = 'Profitez de DELIVREPARCHRIST directement depuis l’écran d’accueil de votre iPhone.';
+    action.textContent = 'Voir comment installer';
+    help.innerHTML = '<ol><li>Ouvrez ce site dans <strong>Safari</strong>.</li><li>Touchez le bouton <strong>Partager</strong> (le carré avec la flèche).</li><li>Choisissez <strong>Sur l’écran d’accueil</strong>, puis touchez <strong>Ajouter</strong>.</li></ol>';
+    action.addEventListener('click', () => { help.hidden = false; action.hidden = true; });
+  } else {
+    title.textContent = 'Emportez DELIVREPARCHRIST partout';
+    text.textContent = 'Installez l’application sur votre téléphone pour la retrouver facilement, comme vos autres applications.';
+    action.textContent = 'Installer maintenant';
+    help.innerHTML = '<p>Si le bouton d’installation n’apparaît pas, ouvrez le menu de votre navigateur puis choisissez <strong>Installer l’application</strong> ou <strong>Ajouter à l’écran d’accueil</strong>.</p>';
+    action.addEventListener('click', async () => {
+      if (deferredInstall) {
+        const promptEvent = deferredInstall;
+        deferredInstall = null;
+        await promptEvent.prompt();
+        const choice = await promptEvent.userChoice;
+        if (choice && choice.outcome === 'accepted') hide();
+      } else {
+        help.hidden = false;
+      }
+    });
   }
+
+  later.addEventListener('click', hide);
+  laterText.addEventListener('click', hide);
+  modal.addEventListener('click', e => { if (e.target === modal) hide(); });
   window.addEventListener('beforeinstallprompt', e => {
-    e.preventDefault(); deferredInstall = e;
-    text.textContent = 'Installez DELIVREPARCHRIST sur votre téléphone.';
-    $('#installBtn').hidden = false; box.hidden = false;
+    e.preventDefault();
+    deferredInstall = e;
+    installPromptAvailable = true;
+    action.textContent = 'Installer maintenant';
+    action.hidden = false;
+    help.hidden = true;
   });
-  $('#installBtn').addEventListener('click', async () => {
-    if (!deferredInstall) return;
-    deferredInstall.prompt();
-    await deferredInstall.userChoice;
-    deferredInstall = null; box.hidden = true;
-  });
-  $('#installClose').addEventListener('click', () => { box.hidden = true; store.set('dpc_install_dismissed', true); });
+  window.addEventListener('appinstalled', hide);
+  show();
 }
 
 /* ---------- Supabase : authentification et catalogue ---------- */
