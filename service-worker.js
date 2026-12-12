@@ -1,4 +1,4 @@
-const CACHE = 'dpc-v6.27-20261212';
+const CACHE = 'dpc-v6.28-20261212';
 const SHELL = [
   './', './index.html', './styles.css', './app.js', './supabase-config.js', './manifest.webmanifest',
   './assets/logo-delivreparchrist.jpg', './assets/hero-worship.jpg',
@@ -13,7 +13,6 @@ self.addEventListener('install', event => {
       const response=await fetch(new Request(new URL(path,self.location.href),{cache:'reload'}));
       if(response.ok)await cache.put(path,response);
     }));
-    await self.skipWaiting();
   })());
 });
 
