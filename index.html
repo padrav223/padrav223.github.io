@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="./styles.css?v=20261212-21">
+<link rel="stylesheet" href="./styles.css?v=20261212-22">
 </head>
 <body>
 <div id="dpc-launch-screen" aria-label="DELIVREPARCHRIST, la musique chrétienne qui rassemble">
@@ -51,10 +51,17 @@
     <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21c.7-3.7 3.2-5.5 7.5-5.5s6.8 1.8 7.5 5.5"/></svg><span>Compte</span></a>
 </nav>
 
-<div class="install" id="installBox" hidden>
-  <p id="installText"></p>
-  <button class="btn btn-primary" id="installBtn" hidden>Installer</button>
-  <button class="icon-btn" id="installClose" aria-label="Fermer">×</button>
+<div class="install-overlay" id="installBox" role="dialog" aria-modal="true" aria-labelledby="installTitle" hidden>
+  <section class="install-modal">
+    <button class="install-dismiss" id="installClose" type="button" aria-label="Continuer sans installer">×</button>
+    <div class="install-brand-mark" aria-hidden="true">♪</div>
+    <span class="install-kicker">VOTRE MUSIQUE, PARTOUT</span>
+    <h2 id="installTitle">Installez DELIVREPARCHRIST</h2>
+    <p id="installText">Retrouvez votre application directement sur votre téléphone.</p>
+    <div class="install-help" id="installHelp" hidden></div>
+    <button class="btn btn-primary install-action" id="installBtn" type="button">Installer maintenant</button>
+    <button class="install-later" id="installCloseText" type="button">Continuer sans installer</button>
+  </section>
 </div>
 
 <section class="persistent-player" id="persistentPlayer" hidden aria-label="Lecteur audio en cours">
@@ -108,7 +115,7 @@ window.addEventListener('unhandledrejection', function(e) {
 </script>
 <script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./supabase-config.js"></script>
-<script src="./app.js?v=20261212-28" defer></script>
+<script src="./app.js?v=20261212-29" defer></script>
 <script>window.addEventListener('load',function(){var s=document.getElementById('dpc-launch-screen');if(s)setTimeout(function(){s.classList.add('is-hidden');setTimeout(function(){s.remove();},500);},900);});</script>
 </body>
 </html>
