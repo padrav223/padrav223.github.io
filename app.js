@@ -91,6 +91,7 @@ function artistStripMarkup(){
   </section>`;
 }
 function pageHome(){
+  filter='all';
   return `
     ${renderPartnerCarousel()}
     ${searchMarkup()}
