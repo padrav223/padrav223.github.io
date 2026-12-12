@@ -33,7 +33,7 @@ const isOwned = id => state.owned.some(x => String(x) === String(id));
 const cartTotal = () => state.cart.map(pid).filter(Boolean).reduce((s, p) => s + p.price, 0);
 
 let filter = 'all', query = '', timer = null, pos = 0, playing = false, trackIdx = 0, deferredInstall = null;
-let dpcQueue = [], dpcQueueIndex = 0, dpcCurrentProductId = null, dpcRefreshing = false;
+let dpcQueue = [], dpcQueueIndex = 0, dpcCurrentProductId = null, dpcRefreshing = false, dpcRepeatMode = 'off';
 
 const ICON_CART = '<svg viewBox="0 0 24 24"><path d="M3 4h2l2.2 11.1a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 1.9-1.4L22 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>';
 
@@ -247,23 +247,38 @@ function updatePersistentPlayer(){
   dock.hidden=false;
   $('#persistentPlayerTitle').textContent=track.title||p.title;
   $('#persistentPlayerArtist').textContent=p.artist+' · DELIVREPARCHRIST';
-  if($('#persistentPlayerStatus'))$('#persistentPlayerStatus').textContent=audio.paused?'Prêt à écouter':'Lecture en cours';
+  if($('#persistentPlayerStatus'))$('#persistentPlayerStatus').textContent=audio.paused?'En pause':'Lecture en cours';
   document.querySelectorAll('[data-player-track]').forEach((b,i)=>b.classList.toggle('active',i===dpcQueueIndex));
   if($('#playerTrackTitle'))$('#playerTrackTitle').textContent=track.title||p.title;
+  const repeat=$('#playerRepeat');
+  if(repeat){repeat.textContent=dpcRepeatMode==='one'?'Répéter : titre':dpcRepeatMode==='all'?'Répéter : album':'Répéter : désactivé';repeat.setAttribute('aria-pressed',String(dpcRepeatMode!=='off'));}
   if(navigator.mediaSession && typeof MediaMetadata!=='undefined'){
     navigator.mediaSession.metadata=new MediaMetadata({title:track.title||p.title,artist:p.artist,album:'DELIVREPARCHRIST',artwork:[{src:artworkUrl(p),sizes:'512x512',type:'image/jpeg'}]});
     navigator.mediaSession.playbackState=audio.paused?'paused':'playing';
   }
 }
 async function playDpcTrack(index,autoplay=true){
-  const audio=$('#dpcAudio'),track=dpcQueue[index];
-  if(!audio||!track)return;
-  dpcQueueIndex=index;
+  const audio=$('#dpcAudio');
+  if(!audio||!dpcQueue.length)return;
+  dpcQueueIndex=(index+dpcQueue.length)%dpcQueue.length;
+  const track=dpcQueue[dpcQueueIndex];
   audio.pause();
   audio.src=track.playUrl;
   audio.load();
   updatePersistentPlayer();
   if(autoplay){try{await audio.play();}catch(e){toast('Touchez Lecture pour démarrer le titre.');}}
+}
+function playPreviousTrack(){
+  const audio=$('#dpcAudio');
+  if(!audio||!dpcQueue.length)return;
+  if(audio.currentTime>3){audio.currentTime=0;return;}
+  return playDpcTrack(dpcQueueIndex-1,true);
+}
+function playNextTrack(){return playDpcTrack(dpcQueueIndex+1,true);}
+function cycleRepeatMode(){
+  dpcRepeatMode=dpcRepeatMode==='off'?'all':dpcRepeatMode==='all'?'one':'off';
+  updatePersistentPlayer();
+  toast(dpcRepeatMode==='all'?'Lecture en boucle de l’album':dpcRepeatMode==='one'?'Répétition du titre':'Lecture sans boucle');
 }
 async function refreshDpcPlayback(){
   if(dpcRefreshing||!DPC||!window.DPC_USER||!dpcQueue[dpcQueueIndex])return;
@@ -289,7 +304,11 @@ function setupPersistentPlayer(){
   audio.dataset.bound='1';
   audio.addEventListener('play',updatePersistentPlayer);
   audio.addEventListener('pause',updatePersistentPlayer);
-  audio.addEventListener('ended',()=>{if(dpcQueueIndex<dpcQueue.length-1)playDpcTrack(dpcQueueIndex+1,true);else updatePersistentPlayer();});
+  audio.addEventListener('ended',()=>{
+    if(dpcRepeatMode==='one'){audio.currentTime=0;audio.play().catch(()=>{});return;}
+    if(dpcQueueIndex<dpcQueue.length-1 || dpcRepeatMode==='all')playNextTrack();
+    else updatePersistentPlayer();
+  });
   audio.addEventListener('error',()=>{if(dpcQueue.length)refreshDpcPlayback();});
   audio.addEventListener('timeupdate',()=>{
     if(navigator.mediaSession?.setPositionState && Number.isFinite(audio.duration) && audio.duration>0){
@@ -297,7 +316,7 @@ function setupPersistentPlayer(){
     }
   });
   if(navigator.mediaSession){
-    const actions={play:()=>audio.play().catch(()=>{}),pause:()=>audio.pause(),previoustrack:()=>playDpcTrack(Math.max(0,dpcQueueIndex-1),true),nexttrack:()=>playDpcTrack(Math.min(dpcQueue.length-1,dpcQueueIndex+1),true)};
+    const actions={play:()=>audio.play().catch(()=>{}),pause:()=>audio.pause(),previoustrack:playPreviousTrack,nexttrack:playNextTrack};
     Object.entries(actions).forEach(([name,handler])=>{try{navigator.mediaSession.setActionHandler(name,handler);}catch{}});
   }
 }
@@ -425,7 +444,7 @@ function tick(){
 /* ---------- Événements ---------- */
 
 document.addEventListener('click', async e => {
-  const t = e.target.closest('[data-add],[data-remove],[data-clear-cart],[data-favorite],[data-filter],[data-pay],[data-clear],[data-offline],[data-toggle],[data-prev],[data-next],[data-track],[data-player-track]');
+  const t = e.target.closest('[data-add],[data-remove],[data-clear-cart],[data-favorite],[data-filter],[data-pay],[data-clear],[data-offline],[data-toggle],[data-prev],[data-next],[data-track],[data-player-track],[data-player-prev],[data-player-next],[data-player-repeat]');
   if (!t) return;
   if (t.dataset.add !== undefined) return addToCart(t.dataset.add);
   if (t.dataset.remove !== undefined){ state.cart = state.cart.filter(id => String(id) !== String(t.dataset.remove)); persist(); return render(); }
@@ -441,6 +460,9 @@ document.addEventListener('click', async e => {
     return render();
   }
   if (t.dataset.playerTrack !== undefined){return playDpcTrack(Number(t.dataset.playerTrack),true);}
+  if(t.dataset.playerPrev!==undefined)return playPreviousTrack();
+  if(t.dataset.playerNext!==undefined)return playNextTrack();
+  if(t.dataset.playerRepeat!==undefined)return cycleRepeatMode();
    if (t.dataset.toggle !== undefined) return togglePlay();
   if (t.dataset.prev !== undefined || t.dataset.next !== undefined){
     const p = pid(currentRoute().id); const n = p ? p.tracks : 1;
@@ -524,9 +546,13 @@ async function loadDpcCatalog(){
   if(!DPC) return;
   const {data,error}=await DPC.from('products').select('id,product_type,title,artist_name,description,price_xof,cover_path,is_published,sales_count').eq('is_published',true).order('sales_count',{ascending:false});
   if(error){console.warn('Catalogue Supabase:',error.message);return;}
-  if(data && data.length){
-    CATALOG=data.map(p=>({id:p.id,type:p.product_type,title:p.title,artist:p.artist_name,price:p.price_xof,tracks:1,art:p.cover_path||'cover-adoration.jpg',desc:p.description||'',salesCount:p.sales_count||0,remote:true}));
-    render();
+  if(data){
+    const next=data.map(p=>({id:p.id,type:p.product_type,title:p.title,artist:p.artist_name,price:p.price_xof,tracks:1,art:p.cover_path||'cover-adoration.jpg',desc:p.description||'',salesCount:p.sales_count||0,remote:true}));
+    const changed=JSON.stringify(next)!==JSON.stringify(CATALOG.filter(p=>p.remote));
+    CATALOG=[...CATALOG.filter(p=>!p.remote),...next];
+    if(changed && ['accueil','boutique'].includes(currentRoute().name)){
+      const y=window.scrollY;render();window.scrollTo({top:y,behavior:'instant'});
+    }
   }
 }
 function setupHomeCarousel(){
@@ -589,8 +615,21 @@ if (!location.hash) location.hash = '#compte';
 setupInstall();
 setupPersistentPlayer();
 render();
-if(DPC){syncDpcSession();loadDpcCatalog();}
+if(DPC){syncDpcSession();loadDpcCatalog();setInterval(loadDpcCatalog,10000);}
 
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')){
-  window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(() => {}));
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js').then(reg=>{
+      reg.update().catch(()=>{});
+      setInterval(()=>reg.update().catch(()=>{}),10000);
+    }).catch(()=>{});
+    let reloadPending=false;
+    const audio=document.getElementById('dpcAudio');
+    const safeReload=()=>{if(!audio || audio.paused){if(reloadPending){reloadPending=false;location.reload();}}};
+    navigator.serviceWorker.addEventListener('controllerchange',()=>{
+      reloadPending=true;
+      if(!audio || audio.paused)location.reload();
+      else {audio.addEventListener('pause',safeReload,{once:true});audio.addEventListener('ended',safeReload,{once:true});}
+    });
+  });
 }
