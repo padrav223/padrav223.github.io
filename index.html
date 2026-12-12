@@ -83,6 +83,10 @@ function showDpcError(message) {
   window.DPC_ERROR_TIMER = setTimeout(function(){ if (banner && banner.isConnected) banner.remove(); }, 6000);
 }
 window.addEventListener('error', function(e) {
+  if (e.message === 'Script error.' && !e.filename && !e.error) {
+    console.warn('DELIVREPARCHRIST: erreur masquée par une ressource ou un script tiers; aucun détail exploitable fourni par le navigateur.');
+    return;
+  }
   var detail = e.message || (e.target && e.target.src ? 'Impossible de charger ' + e.target.src : 'Erreur JavaScript');
   if (e.filename) detail += ' — ' + e.filename + ':' + e.lineno;
   console.error('DELIVREPARCHRIST:', detail, e.error || '');
