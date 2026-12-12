@@ -368,7 +368,7 @@ const DPC_OAUTH_READY = {google:false,facebook:false};
 function authFormMarkup(){ const remember=localStorage.getItem('dpc_remember_session')!=='false'; return '<div class="auth-card"><div class="auth-tabs"><button class="auth-tab '+(authMode==='login'?'active':'')+'" data-auth-mode="login" type="button">Se connecter</button><button class="auth-tab '+(authMode==='signup'?'active':'')+'" data-auth-mode="signup" type="button">Créer un compte</button></div>'+(authMode==='login'?'<form id="loginForm" class="auth-form"><label>E-mail<input name="email" type="email" autocomplete="username" required></label><label>Mot de passe<input name="password" type="password" autocomplete="current-password" required></label><label class="remember-session"><input name="remember" type="checkbox" '+(remember?'checked':'')+'><span>Rester connecté sur cet appareil</span></label><button class="btn btn-primary btn-block" type="submit">Se connecter</button></form>':'<form id="signupForm" class="auth-form"><label>Nom<input name="full_name" autocomplete="name" required></label><label>Téléphone<input name="phone" type="tel" autocomplete="tel" required></label><label>E-mail<input name="email" type="email" autocomplete="email" required></label><label>Mot de passe<input name="password" type="password" autocomplete="new-password" minlength="8" required></label><button class="btn btn-primary btn-block" type="submit">Créer mon compte</button></form>')+'<div class="auth-divider"><span>ou continuer avec</span></div><div class="social-auth"><button class="social-btn google-btn" type="button" data-oauth="google"><span class="google-mark" aria-hidden="true">G</span>Continuer avec Google</button><button class="social-btn facebook-btn" type="button" data-oauth="facebook"><span class="facebook-mark" aria-hidden="true">f</span>Continuer avec Facebook</button></div><p class="auth-note">Vos identifiants ne sont pas enregistrés en clair. La session est conservée de façon sécurisée par le navigateur.</p></div>'; }
 function pageAccount(){
   const user=window.DPC_USER;
-  if(!user) return '<section class="auth-shell"><div class="auth-intro"><span class="kicker">Bienvenue</span><h1>La musique qui nourrit votre foi.</h1><p class="lead">Connectez-vous pour retrouver vos achats.</p></div>'+authFormMarkup()+'</section>';
+  if(!user) return '<section class="auth-shell auth-shell-music"><div class="auth-intro auth-intro-music"><div class="auth-music-symbol" aria-hidden="true"><span>♫</span><i></i><i></i><i></i><i></i><i></i></div><div class="auth-intro-copy"><span class="kicker">VOTRE ESPACE MUSICAL</span><h1>La louange, partout avec vous.</h1><p>Découvrez et écoutez les artistes, albums et singles qui élèvent votre foi.</p></div></div>'+authFormMarkup()+'</section>';
   const p=state.profile||{}, name=p.full_name||user.user_metadata?.full_name||user.email||'Mon compte', phone=p.phone||user.user_metadata?.phone||'', avatar=p.avatar_url||user.user_metadata?.avatar_url||user.user_metadata?.picture||'';
   const initials=name.trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();
   const favs=state.favorites.map(pid).filter(Boolean);
@@ -657,6 +657,9 @@ function dpcIsPaymentInProgress(){
     Boolean(document.querySelector('[data-payment-status="processing"], [data-payment-in-progress="true"], [aria-busy="true"][data-payment]'));
 }
 function dpcCanRefresh(){
+  // Ne jamais recharger l’écran de connexion ou d’inscription :
+  // l’utilisateur peut être en train de saisir ses informations.
+  if(!window.DPC_USER) return false;
   const audio=document.getElementById('dpcAudio');
   return (!audio || audio.paused || audio.ended) && !dpcIsPaymentInProgress();
 }
