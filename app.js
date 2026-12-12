@@ -704,9 +704,24 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{
  if(e.target.id!=='avatarFile')return;
- const file=e.target.files&&e.target.files[0],preview=document.querySelector('[data-avatar-preview]');if(!preview||!file)return;
- if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>3145728){e.target.value='';toast('Photo invalide : JPG, PNG ou WebP, 3 Mo maximum.');return;}
- const reader=new FileReader();reader.onload=()=>{preview.innerHTML='<img src="'+esc(String(reader.result))+'" alt="Aperçu de la nouvelle photo">';};reader.readAsDataURL(file);
+ const input=e.target,file=input.files&&input.files[0],form=input.closest('#profileForm'),preview=form?.querySelector('[data-avatar-preview]'),status=form?.querySelector('#profileFormStatus');
+ if(!file||!preview)return;
+ if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>3145728){
+  input.value='';
+  if(status)status.textContent='Photo invalide : choisissez un fichier JPG, PNG ou WebP de 3 Mo maximum.';
+  toast('Photo invalide : JPG, PNG ou WebP, 3 Mo maximum.');
+  return;
+ }
+ try{
+  const localUrl=URL.createObjectURL(file),img=document.createElement('img');
+  img.alt='Aperçu de la nouvelle photo';
+  img.onload=()=>{preview.replaceChildren(img);if(status)status.textContent='Photo prête. Appuyez sur « Enregistrer les modifications » pour la sauvegarder.';};
+  img.onerror=()=>{URL.revokeObjectURL(localUrl);if(status)status.textContent='Impossible de lire cette image. Essayez une autre photo.';toast('Impossible de lire cette image.');};
+  img.src=localUrl;
+ }catch(err){
+  console.error('Aperçu de la photo :',err);
+  if(status)status.textContent='Impossible d’afficher cette photo. Essayez une autre image.';
+ }
 });
 // Account actions use delegated events so they survive re-rendering.
 document.addEventListener('click',e=>{const b=e.target.closest('#showProfileEditor');if(!b)return;const form=document.getElementById('profileForm');if(!form)return;const opening=form.hidden;form.hidden=!opening;b.setAttribute('aria-expanded',opening?'true':'false');b.textContent=opening?'Fermer la modification':'Modifier mon profil';if(opening)form.querySelector('input[name="full_name"]')?.focus();});
