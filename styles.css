@@ -403,5 +403,7 @@ body:has(.persistent-player:not([hidden])){padding-bottom:calc(var(--nav) + env(
 @media(min-width:768px){#grid>.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(min-width:1100px){#grid>.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 
-/* Boutique : rapprocher légèrement la recherche des artistes */
-.artist-strip + .home-search{margin-top:-8px}
+/* Boutique : une seule recherche, espacée des artistes et des catégories */
+.artist-strip + .home-search{margin-top:0}
+#app .home-search{margin:10px 0 16px;padding:0}
+#app .filters{margin-top:0;padding-top:0;display:flex;flex-wrap:wrap;gap:8px}
