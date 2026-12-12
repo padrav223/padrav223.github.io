@@ -750,23 +750,22 @@ body:has(.persistent-player:not([hidden])){padding-bottom:calc(var(--nav) + env(
 }
 
 
-/* Invitation d'installation PWA : accueil plein écran, non bloquant */
-.install-overlay{position:fixed;inset:0;z-index:11000;display:grid;place-items:center;padding:22px;background:rgba(0,0,0,.82);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
-.install-modal{position:relative;width:min(100%,430px);max-height:min(88dvh,720px);overflow:auto;padding:30px 24px 22px;border:1px solid rgba(241,90,36,.45);border-radius:24px;background:linear-gradient(155deg,#21140f 0%,#111 48%,#0b0b0b 100%);box-shadow:0 28px 90px #000c;text-align:center}
-.install-dismiss{position:absolute;top:12px;right:12px;width:38px;height:38px;border:1px solid #ffffff22;border-radius:50%;background:#ffffff0b;color:#ddd;font-size:25px;line-height:1}
-.install-brand-mark{display:grid;place-items:center;width:66px;height:66px;margin:0 auto 15px;border:1px solid #71371f;border-radius:20px;background:#2a140d;color:#ff854b;font-size:39px;font-weight:800}
-.install-kicker{display:block;color:#ff9a55;font-size:10px;font-weight:800;letter-spacing:.16em}
-.install-modal h2{margin:9px 0 10px;font-size:clamp(22px,6vw,28px);line-height:1.15}
-.install-modal>p{max-width:330px;margin:0 auto 20px;color:#c5c5c5;font-size:14px;line-height:1.55}
-.install-action{width:100%;min-height:52px;border-radius:13px;font-weight:800}
-.install-later{display:block;width:100%;min-height:44px;margin-top:8px;color:#aaa;font-size:13px;font-weight:600}
-.install-help{margin:0 0 18px;padding:14px 15px;border:1px solid #ffffff1b;border-radius:13px;background:#ffffff08;text-align:left;color:#ddd;font-size:13px;line-height:1.55}
+/* Invitation d'installation PWA : format compact et discret */
+.install-overlay{position:fixed;inset:0;z-index:11000;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.68);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.install-modal{position:relative;width:min(100%,350px);max-height:min(82dvh,560px);overflow:auto;padding:22px 20px 16px;border:1px solid rgba(241,90,36,.28);border-radius:20px;background:linear-gradient(155deg,#1b1512 0%,#111 58%,#0b0b0b 100%);box-shadow:0 18px 54px #0009;text-align:center}
+.install-dismiss{position:absolute;top:9px;right:9px;width:32px;height:32px;border:1px solid #ffffff20;border-radius:50%;background:#ffffff0b;color:#ddd;font-size:22px;line-height:1}
+.install-brand-mark{display:grid;place-items:center;width:46px;height:46px;margin:0 auto 10px;border:1px solid #71371f;border-radius:14px;background:#2a140d;color:#ff854b;font-size:28px;font-weight:800}
+.install-kicker{display:block;color:#ff9a55;font-size:9px;font-weight:800;letter-spacing:.14em}
+.install-modal h2{margin:7px 0;font-size:21px;line-height:1.2}
+.install-modal>p{max-width:290px;margin:0 auto 14px;color:#c5c5c5;font-size:13px;line-height:1.45}
+.install-action{width:100%;min-height:44px;border-radius:11px;font-weight:800}
+.install-later{display:block;width:100%;min-height:36px;margin-top:5px;color:#aaa;font-size:12px;font-weight:600}
+.install-help{margin:0 0 13px;padding:11px 12px;border:1px solid #ffffff1b;border-radius:11px;background:#ffffff08;text-align:left;color:#ddd;font-size:12px;line-height:1.45}
 .install-help ol{margin:0;padding-left:20px}
-.install-help li+li{margin-top:7px}
+.install-help li+li{margin-top:6px}
 .install-help p{margin:0}
 .install-help strong{color:#fff}
 body.install-modal-open{overflow:hidden}
-@media(min-width:700px){.install-modal{padding:34px 30px 25px}}
 
 
 /* Boutique compacte : articles plus petits et recherche sans grands espaces */
@@ -1112,11 +1111,12 @@ body:has(#persistentPlayer:not([hidden])){padding-bottom:calc(var(--nav) + env(s
 @media(max-width:380px){.library-filter{padding:0 12px}.library-search{min-height:43px}}
 
 
-/* Activation simple des notifications après installation */
-.push-onboarding-backdrop{position:fixed;inset:0;z-index:12000;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-.push-onboarding-card{width:min(100%,420px);padding:30px 24px 22px;border:1px solid rgba(241,90,36,.38);border-radius:24px;background:linear-gradient(155deg,#21140f 0%,#111 52%,#090909 100%);box-shadow:0 24px 80px #000b;text-align:center}
-.push-onboarding-icon{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 16px;border-radius:18px;background:rgba(241,90,36,.15);color:#ff8a54;font-size:30px}
-.push-onboarding-card h2{margin:9px 0 10px;font-size:clamp(22px,6vw,28px);line-height:1.15}
-.push-onboarding-card p{margin:0 auto 22px;max-width:330px;color:#c7c7c7;font-size:14px;line-height:1.55}
-.push-onboarding-later{display:block;margin:13px auto 0;padding:8px 16px;border:0;background:transparent;color:#aaa;font:inherit;cursor:pointer}
-#dpcPushOnboardingStatus{display:block;min-height:18px;margin-top:10px;color:#ffb08a;font-size:12px}
+/* Activation des notifications : invitation compacte */
+.push-onboarding-backdrop{position:fixed;inset:0;z-index:12000;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.66);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.push-onboarding-card{width:min(100%,350px);padding:21px 19px 15px;border:1px solid rgba(241,90,36,.28);border-radius:20px;background:linear-gradient(155deg,#1b1512 0%,#111 58%,#090909 100%);box-shadow:0 18px 54px #0009;text-align:center}
+.push-onboarding-icon{display:grid;place-items:center;width:42px;height:42px;margin:0 auto 9px;border-radius:13px;background:rgba(241,90,36,.13);color:#ff8a54;font-size:23px}
+.push-onboarding-kicker{display:block;color:#ff9a55;font-size:9px;font-weight:800;letter-spacing:.14em}
+.push-onboarding-card h2{margin:7px 0;font-size:21px;line-height:1.2}
+.push-onboarding-card p{margin:0 auto 14px;max-width:300px;color:#c7c7c7;font-size:12px;line-height:1.45}
+.push-onboarding-later{display:block;margin:7px auto 0;padding:7px 14px;border:0;background:transparent;color:#aaa;font:inherit;font-size:12px;cursor:pointer}
+#dpcPushOnboardingStatus{display:block;min-height:16px;margin-top:7px;color:#ffb08a;font-size:11px}
