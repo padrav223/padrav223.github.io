@@ -17,3 +17,11 @@ button,input,textarea,select{font:inherit}.shell{max-width:1180px;margin:auto;pa
 
 .track-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;min-width:0}.track-fields label{min-width:0}
 @media(max-width:560px){.track-fields{grid-template-columns:1fr}}
+
+.ad-admin-row{display:flex;align-items:center;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.ad-admin-row>img{width:150px;aspect-ratio:16/5;object-fit:cover;border-radius:9px;background:#171717}
+.ad-admin-info{display:flex;flex:1;min-width:0;flex-direction:column;gap:5px}
+.ad-admin-info small{color:var(--muted);font-size:12px}
+.ad-admin-actions{display:flex;gap:7px;flex-wrap:wrap}
+.action-btn.danger{color:#ff8c82;border-color:#74413c}
+@media(max-width:620px){.ad-admin-row{align-items:flex-start;flex-wrap:wrap}.ad-admin-row>img{width:100%;max-width:100%;aspect-ratio:16/5}.ad-admin-actions{width:100%}}
