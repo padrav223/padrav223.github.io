@@ -123,10 +123,6 @@ function pageShop(){
     </div>
   </section>` : '';
   return `
-    <section class="page-top shop-page-top">
-      <h1>Boutique</h1>
-      <p class="lead">Découvrez les artistes, leurs albums et leurs singles.</p>
-    </section>
     ${artistMarkup}
     ${searchMarkup()}
     <div class="filters" role="group" aria-label="Filtrer">${f}</div>
