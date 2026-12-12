@@ -75,6 +75,8 @@ function showDpcError(message) {
   }
   var detail = document.getElementById('dpc-error-detail');
   if (detail) detail.textContent = message;
+  clearTimeout(window.DPC_ERROR_TIMER);
+  window.DPC_ERROR_TIMER = setTimeout(function(){ if (banner && banner.isConnected) banner.remove(); }, 6000);
 }
 window.addEventListener('error', function(e) {
   var detail = e.message || (e.target && e.target.src ? 'Impossible de charger ' + e.target.src : 'Erreur JavaScript');
