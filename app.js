@@ -96,10 +96,10 @@ function renderPartnerCarousel(){
  return '<section class="home-carousel" aria-label="Publicités partenaires">'+slides+'<div class="carousel-dots" role="group" aria-label="Choisir une publicité">'+dots+'</div></section>';
 }
 
-function artistStripMarkup(){
+function artistStripMarkup(compact=false){
   const artists=[...new Set(CATALOG.map(p=>p.artist).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'fr'));
   if(!artists.length)return '';
-  return `<section class="artist-strip" aria-label="Découvrir les artistes">
+  return `<section class="artist-strip${compact?' artist-strip-compact':''}" aria-label="Découvrir les artistes">
     <div class="artist-strip-head"><h2>Artistes</h2><span>Découvrir leurs titres</span></div>
     <div class="artist-list">
       <button type="button" class="artist-circle ${!selectedArtist?'active':''}" data-artist="" aria-pressed="${!selectedArtist}"><span class="artist-avatar artist-all">♫</span><span class="artist-name">Tous</span></button>
@@ -112,9 +112,9 @@ function pageHome(){
   return `
     ${renderPartnerCarousel()}
     ${searchMarkup()}
-    ${artistStripMarkup()}
+    ${artistStripMarkup(true)}
     <section class="section home-music-section">
-      <div class="head"><h2>${selectedArtist?esc(selectedArtist):'Toute la musique'}</h2><span class="home-count">${filteredList().length} publication(s)</span></div>
+      ${selectedArtist?`<div class="head home-selected-artist"><h2>${esc(selectedArtist)}</h2></div>`:''}
       <div id="homeGrid">${gridHTML()}</div>
     </section>`;
 }
