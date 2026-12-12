@@ -1239,3 +1239,38 @@ body:has(#persistentPlayer:not([hidden])){padding-bottom:calc(var(--nav) + env(s
 .persistent-player-open:focus-visible,.full-player-controls button:focus-visible,.full-player-collapse:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
 @media(min-width:700px){.full-player-page{padding-top:20px}.full-player-art{width:min(42vw,380px)}.full-player-panel{padding:30px 38px}}
 @media(max-width:420px){.full-player-page{padding-top:2px}.full-player-panel{padding:14px 12px;border-radius:18px}.full-player-art{width:min(78vw,300px);margin-bottom:18px}.full-player-controls{gap:8px;margin:13px 0 22px}.full-player-controls button{width:36px;height:36px;font-size:20px}.full-player-controls button#fullPlayerPlay{width:56px;height:56px;min-height:56px}.full-player-info h1{font-size:22px}}
+
+
+/* DELIVREPARCHRIST — adaptation plein écran multi-appareils */
+html,body{width:100%;min-width:320px;min-height:100%;margin:0}
+html{min-height:100%;min-height:100dvh;overscroll-behavior-y:none}
+body{min-height:100vh;min-height:100svh;min-height:100dvh;padding-left:0;padding-right:0;padding-bottom:calc(var(--nav) + env(safe-area-inset-bottom,0px) + 16px);overscroll-behavior-x:none}
+#app{width:100%;max-width:100%;min-height:calc(100svh - 72px - var(--nav) - env(safe-area-inset-bottom,0px));min-height:calc(100dvh - 72px - var(--nav) - env(safe-area-inset-bottom,0px));margin-inline:auto}
+.site-header,.footer{width:100%}
+.site-header{padding-top:env(safe-area-inset-top,0px)}
+.mobile-nav{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+.persistent-player{left:max(10px,env(safe-area-inset-left,0px));right:max(10px,env(safe-area-inset-right,0px));bottom:calc(var(--nav) + env(safe-area-inset-bottom,0px) + 5px)}
+button,a,input,select,textarea{touch-action:manipulation}
+img,video,canvas,svg{max-width:100%}
+@media(max-width:799px){
+  .wrap{width:100%;max-width:100%;margin-inline:0}
+  .site-header .bar{min-height:64px;height:64px}
+  #app{min-height:calc(100dvh - 64px - var(--nav) - env(safe-area-inset-bottom,0px))}
+  .footer{padding-bottom:calc(24px + var(--nav) + env(safe-area-inset-bottom,0px))}
+}
+@media(max-width:360px){
+  :root{--gutter:12px;--nav:62px}
+  .mobile-nav a{font-size:10px}
+  .mobile-nav svg{width:21px;height:21px}
+}
+@media(orientation:landscape) and (max-height:500px){
+  :root{--nav:54px}
+  .site-header .bar{height:52px;min-height:52px}
+  .mobile-nav a{flex-direction:row;gap:5px;font-size:10px}
+  .mobile-nav svg{width:18px;height:18px}
+  #app{min-height:calc(100dvh - 52px - var(--nav) - env(safe-area-inset-bottom,0px))}
+}
+@media(min-width:800px){
+  body{padding-bottom:120px}
+  #app{min-height:calc(100dvh - 72px - 120px)}
+}
