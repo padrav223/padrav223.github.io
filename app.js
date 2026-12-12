@@ -15,7 +15,7 @@ const store = {
 let state = {
   cart: store.get('dpc_cart', []),
   owned: store.get('dpc_owned', []),
-  offline: store.get('dpc_offline', []), favorites: store.get('dpc_favorites', []), profile: null
+  offline: store.get('dpc_offline', []), favorites: store.get('dpc_favorites', []), profile: null, loyaltyPoints: 0
 };
 const persist = () => { store.set('dpc_cart', state.cart); store.set('dpc_owned', state.owned); store.set('dpc_offline', state.offline); };
 const isOwned = id => state.owned.some(x => String(x) === String(id));
@@ -366,6 +366,7 @@ function pageAccount(){
   const p=state.profile||{}, name=p.full_name||user.user_metadata?.full_name||user.email||'Mon compte', phone=p.phone||user.user_metadata?.phone||'', avatar=p.avatar_url||user.user_metadata?.avatar_url||user.user_metadata?.picture||'';
   const initials=name.trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();
   return '<section class="account-page">'+
+    '<section class="account-panel dpc-rewards-panel"><div class="account-section-title"><div><span class="kicker">DPC REWARDS</span><h2>Ma fidélité</h2></div><strong class="rewards-balance">'+Number(state.loyaltyPoints||0)+' pts</strong></div><p class="lead">Gagnez 1 point pour chaque 100 FCFA d’achat confirmé. 100 points donnent droit à 500 FCFA de réduction.</p><small>Vos points sont crédités automatiquement après confirmation du paiement.</small></section>'+
     '<header class="account-hero account-hero-new"><div class="account-avatar">'+(avatar?'<img src="'+esc(avatar)+'" alt="Photo de profil">':'<span>'+esc(initials||'♪')+'</span>')+'</div><div class="account-identity"><span class="kicker">MON ESPACE</span><h1>'+esc(name)+'</h1><p>'+esc(user.email||'')+'</p><p>'+esc(phone||'Téléphone non renseigné')+'</p></div></header>'+
     '<section class="account-shortcuts" aria-label="Accès rapides">'+
       '<a class="account-shortcut" href="#bibliotheque"><span class="account-shortcut-icon">♫</span><span><b>Ma bibliothèque</b><small>Retrouver mes achats et écouter</small></span><strong>›</strong></a>'+
@@ -600,11 +601,11 @@ async function syncDpcSession(){
   window.DPC_USER = session?.user || null;
   dpcAuthReady = true;
   if(!window.DPC_USER && currentRoute().name !== 'compte') location.hash = '#compte';
-  if(window.DPC_USER){const uid=window.DPC_USER.id;const [pr,pu,fa]=await Promise.all([DPC.from('profiles').select('full_name,phone,avatar_url').eq('id',uid).maybeSingle(),DPC.from('purchases').select('product_id').eq('user_id',uid),DPC.from('favorite_products').select('product_id').eq('user_id',uid)]);state.profile=pr.data||null;state.owned=(pu.data||[]).map(x=>x.product_id);state.cart=state.cart.filter(id=>!isOwned(id));persist();state.favorites=[...new Set([...(fa.data||[]).map(x=>String(x.product_id)),...store.get('dpc_favorites',[]).map(String)])];}else{clearPersistentPlayer();state.profile=null;state.owned=[];state.favorites=[];}render();
+  if(window.DPC_USER){const uid=window.DPC_USER.id;const [pr,pu,fa,ll]=await Promise.all([DPC.from('profiles').select('full_name,phone,avatar_url').eq('id',uid).maybeSingle(),DPC.from('purchases').select('product_id').eq('user_id',uid),DPC.from('favorite_products').select('product_id').eq('user_id',uid),DPC.from('dpc_loyalty_ledger').select('points').eq('user_id',uid)]);state.profile=pr.data||null;state.loyaltyPoints=(ll.data||[]).reduce((sum,row)=>sum+Number(row.points||0),0);state.owned=(pu.data||[]).map(x=>x.product_id);state.cart=state.cart.filter(id=>!isOwned(id));persist();state.favorites=[...new Set([...(fa.data||[]).map(x=>String(x.product_id)),...store.get('dpc_favorites',[]).map(String)])];}else{clearPersistentPlayer();state.profile=null;state.owned=[];state.favorites=[];state.loyaltyPoints=0;}render();
 }
 async function loadDpcCatalog(){
   if(!DPC) return;
-  const [catalogResult,promoResult]=await Promise.all([DPC.from('products').select('id,product_type,title,artist_name,description,price_xof,cover_path,is_published,sales_count').eq('is_published',true).order('sales_count',{ascending:false}),DPC.from('promotions').select('id,product_id,title,discount_type,discount_value,starts_at,ends_at').eq('is_active',true).lte('starts_at',new Date().toISOString()).gt('ends_at',new Date().toISOString())]);
+  const [catalogResult,promoResult]=await Promise.all([DPC.from('products').select('id,product_type,title,artist_name,description,price_xof,cover_path,is_published,sales_count').eq('is_published',true).order('sales_count',{ascending:false}),DPC.from('promotions').select('id,product_id,title,discount_type,discount_value,starts_at,ends_at,popup_enabled,popup_message,popup_frequency').eq('is_active',true).lte('starts_at',new Date().toISOString()).gt('ends_at',new Date().toISOString())]);
   const {data,error}=catalogResult;
   if(error){console.warn('Catalogue Supabase:',error.message);return;}
   if(data){
@@ -612,6 +613,7 @@ async function loadDpcCatalog(){
     const trackResult=data.length?await DPC.from('tracks').select('product_id,title,track_number').in('product_id',data.map(x=>x.id)).order('track_number',{ascending:true}):{data:[]};
     const tracksByProduct=new Map();(trackResult.data||[]).forEach(t=>{const key=String(t.product_id);if(!tracksByProduct.has(key))tracksByProduct.set(key,[]);tracksByProduct.get(key).push({title:t.title,number:t.track_number});});
     const next=data.map(p=>{const base=Number(p.price_xof)||0,pr=promoByProduct.get(String(p.id));let discounted=base;if(pr){discounted=pr.discount_type==='percentage'?Math.max(1,Math.round(base*(100-Number(pr.discount_value))/100)):Math.max(1,base-Number(pr.discount_value));}const trackList=tracksByProduct.get(String(p.id))||[];return {id:p.id,type:p.product_type,title:p.title,artist:p.artist_name,price:discounted,basePrice:base,promoPrice:discounted<base?discounted:null,promoTitle:pr?.title||'',tracks:trackList.length||1,trackList,art:p.cover_path||'cover-adoration.jpg',desc:p.description||'',salesCount:p.sales_count||0,remote:true};});
+    window.DPC_ACTIVE_POPUPS=(promoResult.data||[]).filter(x=>x.popup_enabled);maybeShowDpcPopup();
     const changed=JSON.stringify(next)!==JSON.stringify(CATALOG);
     CATALOG=next;
     if(changed && ['accueil','boutique'].includes(currentRoute().name)){
@@ -622,6 +624,26 @@ async function loadDpcCatalog(){
     }
   }
 }
+
+function maybeShowDpcPopup(){
+  const promos=window.DPC_ACTIVE_POPUPS||[];
+  const now=Date.now();
+  const p=promos.find(x=>{
+    const key='dpc_popup_'+x.id,seen=store.get(key,0);
+    return x.is_active!==false && (!seen || (x.popup_frequency==='daily' && now-seen>86400000));
+  });
+  if(!p||document.getElementById('dpcPromoModal'))return;
+  const product=CATALOG.find(x=>String(x.id)===String(p.product_id));
+  const coverUrl=product?artworkUrl(product):'';
+  const modal=document.createElement('div');modal.id='dpcPromoModal';modal.className='dpc-promo-backdrop';
+  modal.innerHTML='<section class="dpc-promo-modal" role="dialog" aria-modal="true" aria-labelledby="dpcPromoTitle"><button class="dpc-promo-close" type="button" aria-label="Fermer" data-promo-close>×</button>'+(coverUrl?'<img class="dpc-promo-cover" src="'+esc(coverUrl)+'" alt="">':'')+'<span class="kicker">OFFRE DPC</span><h2 id="dpcPromoTitle">'+esc(p.title)+'</h2><p>'+esc(p.popup_message||'Découvrez cette offre spéciale dans notre boutique musicale.')+'</p>'+(product?'<a class="btn btn-primary btn-block" href="#produit/'+encodeURIComponent(product.id)+'" data-promo-close>Découvrir l’offre</a>':'<a class="btn btn-primary btn-block" href="#boutique" data-promo-close>Découvrir la boutique</a>')+'<button class="dpc-promo-later" type="button" data-promo-close>Peut-être plus tard</button></section>';
+  document.body.appendChild(modal);
+  const dismiss=()=>{store.set('dpc_popup_'+p.id,Date.now());modal.remove();};
+  modal.querySelectorAll('[data-promo-close]').forEach(b=>b.addEventListener('click',dismiss));
+  modal.addEventListener('click',e=>{if(e.target===modal)dismiss();});
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const m=document.getElementById('dpcPromoModal');if(m){m.remove();}}});
+
 function setupHomeCarousel(){
   const root=$('.home-carousel');
   if(!root || root.dataset.ready) return;
