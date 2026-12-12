@@ -209,23 +209,24 @@ function pagePlayer(id){
   return `<section class="page-top"><span class="kicker">Votre bibliothèque</span><h1>${esc(p.title)}</h1><p class="lead">${esc(p.artist)} · Écoute réservée à votre compte</p></section><section class="player-panel" id="playerContent" data-product-id="${esc(p.id)}"><div class="player-loading"><span class="ico">♫</span><p>Préparation de votre écoute sécurisée…</p></div></section><p class="notice">Les liens audio sont temporaires et réservés aux acheteurs connectés.</p><a class="btn btn-ghost" href="#bibliotheque">← Retour à la bibliothèque</a>`;
 }
 
-async function loadPlayerTracks(productId){
+let dpcAutoPlayerKey=null,dpcAutoPlayerLoading=false;
+async function loadPlayerTracks(productId, automatic=false){
   const host=$('#playerContent');
-  if(!host || host.dataset.productId!==String(productId) || !DPC || !window.DPC_USER)return;
+  if((!automatic && (!host || host.dataset.productId!==String(productId))) || !DPC || !window.DPC_USER)return;
   const uid=window.DPC_USER.id;
   host.innerHTML='<div class="player-loading"><span class="ico">♫</span><p>Préparation de votre bibliothèque musicale…</p></div>';
   const owned=await DPC.from('purchases').select('product_id').eq('user_id',uid);
-  if(owned.error){host.innerHTML='<div class="empty"><h2>Bibliothèque indisponible</h2><p>Impossible de vérifier vos achats.</p></div>';return;}
+  if(owned.error){if(host)host.innerHTML='<div class="empty"><h2>Bibliothèque indisponible</h2><p>Impossible de vérifier vos achats.</p></div>';return;}
   const productIds=[...new Set((owned.data||[]).map(x=>String(x.product_id)))];
-  if(!productIds.includes(String(productId))){host.innerHTML='<div class="empty"><h2>Achat non vérifié</h2><p>Ce contenu ne figure pas dans votre bibliothèque.</p></div>';return;}
+  if(!productIds.includes(String(productId))){if(host)host.innerHTML='<div class="empty"><h2>Achat non vérifié</h2><p>Ce contenu ne figure pas dans votre bibliothèque.</p></div>';return;}
   const result=await DPC.from('tracks').select('id,title,track_number,product_id').in('product_id',productIds).order('track_number',{ascending:true});
-  if(result.error){host.innerHTML='<div class="empty"><h2>Lecture indisponible</h2><p>Impossible de charger les pistes audio.</p></div>';return;}
+  if(result.error){if(host)host.innerHTML='<div class="empty"><h2>Lecture indisponible</h2><p>Impossible de charger les pistes audio.</p></div>';return;}
   const allTracks=(result.data||[]).sort((x,y)=>{
     const px=CATALOG.findIndex(p=>String(p.id)===String(x.product_id));
     const py=CATALOG.findIndex(p=>String(p.id)===String(y.product_id));
     return px-py || Number(x.track_number||0)-Number(y.track_number||0);
   });
-  if(!allTracks.length){host.innerHTML='<div class="empty"><h2>Aucun fichier audio</h2><p>Votre bibliothèque ne contient pas encore de piste disponible.</p></div>';return;}
+  if(!allTracks.length){if(host)host.innerHTML='<div class="empty"><h2>Aucun fichier audio</h2><p>Votre bibliothèque ne contient pas encore de piste disponible.</p></div>';return;}
   const secured=[];
   for(const track of allTracks){
     const grant=await DPC.functions.invoke('dpc-audio-stream',{body:{action:'create',track_id:track.id}});
@@ -233,14 +234,14 @@ async function loadPlayerTracks(productId){
     const product=pid(track.product_id);
     secured.push({...track,productId:String(track.product_id),productTitle:product?.title||'Musique',artist:product?.artist||'',playUrl:grant.data.stream_url});
   }
-  if(!secured.length){host.innerHTML='<div class="empty"><h2>Lecture sécurisée indisponible</h2><p>Le serveur n’a autorisé aucune piste. Réessayez dans un instant.</p></div>';return;}
+  if(!secured.length){if(host)host.innerHTML='<div class="empty"><h2>Lecture sécurisée indisponible</h2><p>Le serveur n’a autorisé aucune piste. Réessayez dans un instant.</p></div>';return;}
   dpcQueue=secured;
   dpcQueueIndex=Math.max(0,dpcQueue.findIndex(t=>String(t.productId)===String(productId)));
   dpcCurrentProductId=dpcQueue[dpcQueueIndex].productId;
   dpcPlayerMinimized=false;
   const audio=$('#dpcAudio');
   if(audio){audio.pause();audio.src=dpcQueue[dpcQueueIndex].playUrl;audio.load();}
-  renderPlayerQueue(host);
+  if(host)renderPlayerQueue(host);
   showPersistentPlayer();
 }
 function renderPlayerQueue(host){
@@ -651,7 +652,7 @@ document.addEventListener('change',e=>{
 });
 // Account actions use delegated events so they survive re-rendering.
 document.addEventListener('click',e=>{const b=e.target.closest('#showProfileEditor');if(!b)return;const form=document.getElementById('profileForm');if(!form)return;const opening=form.hidden;form.hidden=!opening;b.setAttribute('aria-expanded',opening?'true':'false');b.textContent=opening?'Fermer la modification':'Modifier mon profil';if(opening)form.querySelector('input[name="full_name"]')?.focus();});
-document.addEventListener('click',async e=>{const b=e.target.closest('#logoutBtn');if(!b)return;e.preventDefault();b.disabled=true;b.textContent='Déconnexion…';try{const {error}=await DPC.auth.signOut({scope:'local'});if(error)throw error;window.DPC_USER=null;clearPersistentPlayer();state.profile=null;state.favorites=[];state.owned=[];authMode='login';render();toast('Vous êtes déconnecté.');}catch(err){b.disabled=false;b.textContent='Se déconnecter';toast(err.message||'Déconnexion impossible.');}});
+document.addEventListener('click',async e=>{const b=e.target.closest('#logoutBtn');if(!b)return;e.preventDefault();b.disabled=true;b.textContent='Déconnexion…';try{const {error}=await DPC.auth.signOut({scope:'local'});if(error)throw error;window.DPC_USER=null;clearPersistentPlayer();dpcAutoPlayerKey=null;state.profile=null;state.favorites=[];state.owned=[];authMode='login';render();toast('Vous êtes déconnecté.');}catch(err){b.disabled=false;b.textContent='Se déconnecter';toast(err.message||'Déconnexion impossible.');}});
 document.addEventListener('submit',async e=>{
   if(e.target.id!=='reviewForm')return;
   e.preventDefault();
@@ -769,13 +770,21 @@ const DPC = window.supabase && window.DPC_SUPABASE_URL && window.DPC_SUPABASE_KE
   ? window.supabase.createClient(window.DPC_SUPABASE_URL, window.DPC_SUPABASE_KEY,{auth:{storage:dpcAuthStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}) : null;
 window.DPC_USER = null;
 let dpcAuthReady = !DPC;
+async function queueOwnedPlayer(){
+  if(!DPC||!window.DPC_USER||!state.owned.length||!CATALOG.length||dpcAutoPlayerLoading)return;
+  const ids=state.owned.map(String).sort(),key=window.DPC_USER.id+':'+ids.join(',');
+  if(dpcAutoPlayerKey===key&&dpcQueue.length)return;
+  dpcAutoPlayerLoading=true;
+  try{await loadPlayerTracks(ids[0],true);if(dpcQueue.length)dpcAutoPlayerKey=key;}
+  finally{dpcAutoPlayerLoading=false;}
+}
 async function syncDpcSession(){
   if(!DPC){dpcAuthReady=true;return;}
   const {data:{session}} = await DPC.auth.getSession();
   window.DPC_USER = session?.user || null;
   dpcAuthReady = true;
   if(!window.DPC_USER && currentRoute().name !== 'compte') location.hash = '#compte';
-  if(window.DPC_USER){const uid=window.DPC_USER.id;const [pr,pu,fa,ll]=await Promise.all([DPC.from('profiles').select('full_name,phone,avatar_url').eq('id',uid).maybeSingle(),DPC.from('purchases').select('product_id').eq('user_id',uid),DPC.from('favorite_products').select('product_id').eq('user_id',uid),DPC.from('dpc_loyalty_ledger').select('points').eq('user_id',uid)]);state.profile=pr.data||null;state.loyaltyPoints=(ll.data||[]).reduce((sum,row)=>sum+Number(row.points||0),0);state.owned=(pu.data||[]).map(x=>x.product_id);state.cart=state.cart.filter(id=>!isOwned(id));persist();state.favorites=[...new Set([...(fa.data||[]).map(x=>String(x.product_id)),...store.get('dpc_favorites',[]).map(String)])];}else{clearPersistentPlayer();state.profile=null;state.owned=[];state.favorites=[];state.loyaltyPoints=0;}render();
+  if(window.DPC_USER){const uid=window.DPC_USER.id;const [pr,pu,fa,ll]=await Promise.all([DPC.from('profiles').select('full_name,phone,avatar_url').eq('id',uid).maybeSingle(),DPC.from('purchases').select('product_id').eq('user_id',uid),DPC.from('favorite_products').select('product_id').eq('user_id',uid),DPC.from('dpc_loyalty_ledger').select('points').eq('user_id',uid)]);state.profile=pr.data||null;state.loyaltyPoints=(ll.data||[]).reduce((sum,row)=>sum+Number(row.points||0),0);state.owned=(pu.data||[]).map(x=>x.product_id);state.cart=state.cart.filter(id=>!isOwned(id));persist();state.favorites=[...new Set([...(fa.data||[]).map(x=>String(x.product_id)),...store.get('dpc_favorites',[]).map(String)])];if(!state.owned.length){clearPersistentPlayer();dpcAutoPlayerKey=null;}else queueOwnedPlayer();}else{clearPersistentPlayer();dpcAutoPlayerKey=null;state.profile=null;state.owned=[];state.favorites=[];state.loyaltyPoints=0;}render();
 }
 async function loadDpcCatalog(){
   if(!DPC) return;
@@ -790,6 +799,7 @@ async function loadDpcCatalog(){
     window.DPC_ACTIVE_POPUPS=(promoResult.data||[]).filter(x=>x.popup_enabled);maybeShowDpcPopup();
     const changed=JSON.stringify(next)!==JSON.stringify(CATALOG),adsChanged=JSON.stringify(window.DPC_ADVERTISEMENTS)!==window.DPC_ADVERTISEMENTS_SNAPSHOT;window.DPC_ADVERTISEMENTS_SNAPSHOT=JSON.stringify(window.DPC_ADVERTISEMENTS);
     CATALOG=next;
+    if(state.owned.length)queueOwnedPlayer();
     if((changed||adsChanged) && ['accueil','boutique'].includes(currentRoute().name)){
       const y=window.scrollY, activeId=document.activeElement?.id;
       const selectionStart=document.activeElement?.selectionStart, selectionEnd=document.activeElement?.selectionEnd;
