@@ -1201,3 +1201,41 @@ body:has(#persistentPlayer:not([hidden])){padding-bottom:calc(var(--nav) + env(s
     line-height: 1.2 !important;
   }
 }
+
+
+/* Grand lecteur musical DELIVREPARCHRIST */
+.full-player-page{max-width:850px;margin:0 auto;padding:8px 0 24px}
+.full-player-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 2px 18px;color:#a99a91;font-size:10px;font-weight:800;letter-spacing:.16em}
+.full-player-back,.full-player-collapse{display:inline-flex;align-items:center;gap:7px;color:#cfc3bc;text-decoration:none;letter-spacing:0;font-size:13px}
+.full-player-collapse{justify-content:center;width:34px;height:34px;border:1px solid var(--line);border-radius:50%;background:#171311;color:#fff;font-size:20px}
+.full-player-panel{display:flex;flex-direction:column;align-items:center;gap:0;margin:0;padding:clamp(16px,4vw,30px);border-radius:24px;background:radial-gradient(ellipse at 50% 0%,rgba(241,90,36,.12),transparent 48%),linear-gradient(160deg,#191513,#0d0d0d 62%);border-color:rgba(255,151,91,.17);box-shadow:0 18px 55px #0005}
+.full-player-art{width:min(100%,360px);aspect-ratio:1;margin:0 auto 23px;overflow:hidden;border-radius:20px;box-shadow:0 18px 45px #0009}
+.full-player-art .cover{width:100%;height:100%;aspect-ratio:1;border-radius:inherit;background-size:cover;background-position:center}
+.full-player-info{width:100%;max-width:620px;min-width:0}
+.full-player-kicker{display:block;color:#ff9b64;font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.full-player-info h1{margin:8px 0 4px;text-align:center;font-size:clamp(21px,4.5vw,30px);line-height:1.18;overflow-wrap:anywhere}
+.full-player-info>p{text-align:center;margin:0;color:#b9aaa2;font-size:14px}
+.full-player-progress{margin:24px 0 10px}
+.full-player-progress input{display:block;width:100%;height:18px;margin:0;accent-color:var(--orange);cursor:pointer}
+.full-player-times{display:flex;justify-content:space-between;color:#b9aaa2;font-size:11px;font-variant-numeric:tabular-nums}
+.full-player-controls{display:flex;align-items:center;justify-content:center;gap:clamp(10px,3vw,24px);margin:17px 0 28px}
+.full-player-controls button{display:grid;place-items:center;width:40px;height:40px;min-height:40px;padding:0;border:0;border-radius:50%;background:transparent;color:#e7dcd5;font-size:22px;cursor:pointer}
+.full-player-controls button.is-active{color:#ff9b64}
+.full-player-controls button#fullPlayerPlay{width:62px;height:62px;min-height:62px;background:var(--orange);color:#fff;font-size:25px;box-shadow:0 8px 25px rgba(241,90,36,.3)}
+.full-player-queue-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 0 10px;border-top:1px solid rgba(255,255,255,.09)}
+.full-player-queue-head>div{display:flex;flex-direction:column;gap:3px}
+.full-player-queue-head strong{font-size:15px}
+.full-player-queue-head span{font-size:11px;color:#a99a91}
+.full-player-queue-count{font-variant-numeric:tabular-nums}
+.full-player-panel .player-track-list{width:100%;margin-top:0;gap:7px}
+.full-player-panel .player-track{padding:12px 13px;border-radius:12px;background:rgba(255,255,255,.035);border-color:rgba(255,255,255,.07)}
+.full-player-panel .player-track.active{background:rgba(241,90,36,.13);border-color:rgba(241,90,36,.55)}
+.full-player-panel .player-track span:nth-child(2){display:flex;flex-direction:column;gap:3px}
+.full-player-panel .player-track b{font-size:12px;font-weight:700}
+.full-player-panel .player-track small{font-size:10px;color:#a99a91}
+.full-player-security{text-align:center;color:#85776f;font-size:10px;margin:12px 0 0}
+.persistent-player-open{display:block;min-width:0;padding:0;border:0;background:transparent;text-align:left;cursor:pointer}
+.persistent-player-open .persistent-player-meta{display:flex}
+.persistent-player-open:focus-visible,.full-player-controls button:focus-visible,.full-player-collapse:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
+@media(min-width:700px){.full-player-page{padding-top:20px}.full-player-art{width:min(42vw,380px)}.full-player-panel{padding:30px 38px}}
+@media(max-width:420px){.full-player-page{padding-top:2px}.full-player-panel{padding:14px 12px;border-radius:18px}.full-player-art{width:min(78vw,300px);margin-bottom:18px}.full-player-controls{gap:8px;margin:13px 0 22px}.full-player-controls button{width:36px;height:36px;font-size:20px}.full-player-controls button#fullPlayerPlay{width:56px;height:56px;min-height:56px}.full-player-info h1{font-size:22px}}
