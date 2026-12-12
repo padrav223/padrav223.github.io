@@ -145,7 +145,8 @@ function pageLibrary(){
   const renderOwned=items=>items.length?'<div class="list library-list">'+items.map(p=>{
     const current=String(dpcCurrentProductId)===String(p.id)&&!!dpcQueue.length;
     const isPlaying=current&&activeAudio&&!activeAudio.paused;
-    return '<div class="row library-row" data-library-item data-library-search="'+esc((p.title+' '+p.artist).toLocaleLowerCase('fr'))+'">'+thumb(p)+'<div class="info"><b>'+esc(p.title)+'</b><span>'+esc(p.artist)+'</span></div><a class="library-play'+(isPlaying?' is-playing':'')+'" href="#lecteur/'+p.id+'" aria-label="'+(isPlaying?'En écoute : ':'Écouter ')+esc(p.title)+'"><span aria-hidden="true">'+(isPlaying?'♫':'▶')+'</span> '+(isPlaying?'En écoute':'Écouter')+'</a></div>';
+    const downloaded=state.offline.some(x=>String(x)===String(p.id));
+    return '<div class="row library-row" data-library-item data-library-search="'+esc((p.title+' '+p.artist).toLocaleLowerCase('fr'))+'">'+thumb(p)+'<div class="info"><b>'+esc(p.title)+'</b><span>'+esc(p.artist)+'</span><small class="offline-state">'+(downloaded?'Disponible sur cet appareil':'Écoute en ligne')+'</small></div><div class="library-actions"><a class="library-play'+(isPlaying?' is-playing':'')+'" href="#lecteur/'+p.id+'" aria-label="'+(isPlaying?'En écoute : ':'Écouter ')+esc(p.title)+'"><span aria-hidden="true">'+(isPlaying?'♫':'▶')+'</span> Écouter</a><button class="library-offline-btn" type="button" data-offline="'+p.id+'">'+(downloaded?'Retirer':'Télécharger')+'</button></div></div>';
   }).join('')+'</div>':'<div class="library-empty-inline">Aucun contenu dans cette catégorie pour le moment.</div>';
   const empty='<div class="empty library-empty"><div class="ico">♫</div><h2>Votre bibliothèque vous attend</h2><p>Les albums et singles achetés apparaîtront ici. Découvrez les artistes et vos premières musiques.</p><a class="btn btn-primary" href="#boutique">Découvrir la musique</a></div>';
   const favHtml=favs.length?'<div class="list library-list">'+favs.map(p=>'<div class="row library-row" data-library-item data-library-search="'+esc((p.title+' '+p.artist).toLocaleLowerCase('fr'))+'">'+thumb(p)+'<div class="info"><b>'+esc(p.title)+'</b><span>'+esc(p.artist)+'</span><a class="link" href="#produit/'+p.id+'">Voir le titre</a></div><button class="favorite-btn" type="button" data-favorite="'+p.id+'" aria-pressed="true" aria-label="Retirer des favoris">♥</button></div>').join('')+'</div>':'<div class="library-empty-inline">Ajoutez des titres à vos favoris depuis la boutique pour les retrouver ici.</div>';
@@ -226,11 +227,146 @@ function saveDpcPlayback(force=false){
     savedAt:now
   });
 }
+
+/* ---------- Téléchargement hors connexion chiffré ---------- */
+const DPC_OFFLINE_DB='dpc-offline-v1';
+function openDpcOfflineDB(){
+  return new Promise((resolve,reject)=>{
+    if(!('indexedDB' in window))return reject(new Error('Le stockage privé hors connexion n’est pas pris en charge.'));
+    const request=indexedDB.open(DPC_OFFLINE_DB,1);
+    request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains('tracks'))db.createObjectStore('tracks',{keyPath:'key'});if(!db.objectStoreNames.contains('keys'))db.createObjectStore('keys',{keyPath:'key'});};
+    request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error||new Error('Stockage indisponible.'));
+  });
+}
+async function dpcOfflineRequest(storeName,mode,operation){
+  const db=await openDpcOfflineDB();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction(storeName,mode),store=tx.objectStore(storeName);
+    let request;try{request=operation(store);}catch(error){db.close();reject(error);return;}
+    request.onsuccess=()=>resolve(request.result);
+    request.onerror=()=>reject(request.error||new Error('Erreur de stockage.'));
+    tx.oncomplete=()=>db.close();tx.onerror=()=>{db.close();reject(tx.error||new Error('Erreur de stockage.'));};
+  });
+}
+const dpcOfflineGet=(name,key)=>dpcOfflineRequest(name,'readonly',s=>s.get(key));
+const dpcOfflinePut=(name,value)=>dpcOfflineRequest(name,'readwrite',s=>s.put(value));
+const dpcOfflineAll=name=>dpcOfflineRequest(name,'readonly',s=>s.getAll());
+const dpcOfflineDelete=(name,key)=>dpcOfflineRequest(name,'readwrite',s=>s.delete(key));
+async function getDpcOfflineKey(uid){
+  const keyId='user:'+uid;let saved=await dpcOfflineGet('keys',keyId);
+  if(saved?.cryptoKey)return saved.cryptoKey;
+  const cryptoKey=await crypto.subtle.generateKey({name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+  await dpcOfflinePut('keys',{key:keyId,cryptoKey});
+  return cryptoKey;
+}
+async function getDpcOfflineRecords(uid,productId){
+  const rows=await dpcOfflineAll('tracks');
+  return rows.filter(x=>x.userId===uid&&(!productId||String(x.productId)===String(productId)));
+}
+async function dpcOfflineProductIds(uid){
+  const rows=await getDpcOfflineRecords(uid);
+  return [...new Set(rows.map(x=>String(x.productId)))];
+}
+async function dpcOfflineObjectUrl(track){
+  if(track._offlineUrl)return track._offlineUrl;
+  const uid=window.DPC_USER?.id;if(!uid)throw new Error('Reconnectez-vous au compte acheteur.');
+  const record=await dpcOfflineGet('tracks',uid+':'+track.id);
+  if(!record)throw new Error('Ce titre n’est pas téléchargé sur cet appareil.');
+  const key=await getDpcOfflineKey(uid);
+  const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv:record.iv},key,record.cipher);
+  track._offlineUrl=URL.createObjectURL(new Blob([clear],{type:record.mime||'audio/mpeg'}));
+  track.offline=true;return track._offlineUrl;
+}
+async function refreshDpcOfflineProducts(){
+  if(!window.DPC_USER)return;
+  try{state.offline=await dpcOfflineProductIds(window.DPC_USER.id);persist();}catch(error){console.warn('Bibliothèque hors connexion :',error);}
+}
+async function removeDpcOfflineProduct(productId,button){
+  if(!window.DPC_USER)return toast('Connectez-vous au compte acheteur.');
+  if(button)button.disabled=true;
+  try{
+    const uid=window.DPC_USER.id,records=await getDpcOfflineRecords(uid,productId);
+    for(const record of records)await dpcOfflineDelete('tracks',record.key);
+    state.offline=await dpcOfflineProductIds(uid);persist();
+    toast('Téléchargement retiré de cet appareil.');render();
+  }catch(error){if(button)button.disabled=false;toast(error.message||'Suppression impossible.');}
+}
+async function downloadDpcProductOffline(productId,button){
+  if(!DPC||!window.DPC_USER)return toast('Connectez-vous pour télécharger vos achats.');
+  if(!isOwned(productId))return toast('Ce téléchargement est réservé aux acheteurs.');
+  if(!navigator.onLine)return toast('Connectez-vous à Internet pour télécharger cette musique.');
+  if(button){button.disabled=true;button.textContent='Préparation…';}
+  try{
+    const uid=window.DPC_USER.id;
+    const purchase=await DPC.from('purchases').select('id').eq('user_id',uid).eq('product_id',productId).maybeSingle();
+    if(purchase.error||!purchase.data)throw new Error('Achat non vérifié. Reconnectez-vous à Internet.');
+    const result=await DPC.from('tracks').select('id,title,track_number,product_id').eq('product_id',productId).order('track_number',{ascending:true});
+    if(result.error||!result.data?.length)throw new Error('Aucun fichier audio disponible pour ce contenu.');
+    if(navigator.storage?.persist)await navigator.storage.persist().catch(()=>false);
+    const estimate=await navigator.storage?.estimate?.().catch(()=>null);
+    const existing=await getDpcOfflineRecords(uid,productId);
+    const already=new Set(existing.map(x=>String(x.trackId)));
+    const tracks=result.data.filter(x=>!already.has(String(x.id)));
+    if(!tracks.length){state.offline=await dpcOfflineProductIds(uid);persist();toast('Cette musique est déjà disponible hors connexion.');if(button){button.disabled=false;}render();return;}
+    const expected=Number(estimate?.quota||0)-Number(estimate?.usage||0);
+    if(expected>0&&expected<8*1024*1024)throw new Error('Espace de stockage insuffisant sur le téléphone.');
+    const key=await getDpcOfflineKey(uid),product=pid(productId);let saved=0;
+    for(let i=0;i<tracks.length;i++){
+      const track=tracks[i];
+      if(button)button.textContent='Téléchargement '+(i+1)+'/'+tracks.length+'…';
+      const grant=await DPC.functions.invoke('dpc-audio-stream',{body:{action:'create',track_id:track.id}});
+      if(grant.error||!grant.data?.stream_url)throw new Error('Le serveur n’a pas autorisé le téléchargement de '+(track.title||'la piste')+'.');
+      const response=await fetch(grant.data.stream_url,{method:'GET',cache:'no-store',credentials:'omit'});
+      if(!response.ok)throw new Error('Téléchargement interrompu ('+response.status+'). Réessayez avec une meilleure connexion.');
+      const expectedBytes=Number(response.headers.get('Content-Length')||0),storageNow=await navigator.storage?.estimate?.().catch(()=>null),freeBytes=Number(storageNow?.quota||0)-Number(storageNow?.usage||0);
+      if(expectedBytes&&freeBytes>0&&freeBytes<expectedBytes+5*1024*1024)throw new Error('Espace insuffisant pour enregistrer cette piste. Libérez de la mémoire puis réessayez.');
+      const mime=response.headers.get('Content-Type')||'audio/mpeg';
+      if(!mime.toLowerCase().startsWith('audio/')&&!mime.toLowerCase().includes('octet-stream'))throw new Error('Le serveur n’a pas renvoyé un fichier audio valide.');
+      const bytes=await response.arrayBuffer();
+      if(!bytes.byteLength)throw new Error('Le fichier audio reçu est vide.');
+      const iv=crypto.getRandomValues(new Uint8Array(12));
+      const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,bytes);
+      await dpcOfflinePut('tracks',{key:uid+':'+track.id,userId:uid,trackId:String(track.id),productId:String(productId),title:track.title||product?.title||'Musique',productTitle:product?.title||'Musique',artist:product?.artist||'',trackNumber:Number(track.track_number)||1,mime,iv,cipher,size:bytes.byteLength,savedAt:Date.now()});
+      saved++;
+    }
+    state.offline=await dpcOfflineProductIds(uid);persist();
+    toast(saved+' piste(s) enregistrée(s) dans cet appareil. Écoute hors connexion activée.');
+    render();
+  }catch(error){console.error('Téléchargement hors connexion :',error);toast(error.message||'Téléchargement impossible.');if(button){button.disabled=false;button.textContent=state.offline.includes(String(productId))?'Retirer du téléphone':'Télécharger';}}
+}
+async function loadOfflinePlayerTracks(productId,host){
+  const uid=window.DPC_USER?.id;if(!uid)return false;
+  try{
+    const records=await getDpcOfflineRecords(uid);
+    const allowed=records.filter(x=>isOwned(x.productId));
+    if(!allowed.length|| (productId&&!allowed.some(x=>String(x.productId)===String(productId)))){
+      if(host)host.innerHTML='<div class="empty"><h2>Aucune musique disponible hors connexion</h2><p>Téléchargez d’abord cette musique depuis votre bibliothèque lorsque vous avez Internet.</p></div>';
+      return false;
+    }
+    const order=new Map(CATALOG.map((p,i)=>[String(p.id),i]));
+    allowed.sort((a,b)=>(order.get(String(a.productId))??999999)-(order.get(String(b.productId))??999999)||Number(a.trackNumber)-Number(b.trackNumber));
+    const queue=[];
+    for(const record of allowed){
+      const track={id:record.trackId,productId:String(record.productId),productTitle:record.productTitle,artist:record.artist,title:record.title,track_number:record.trackNumber,offline:true};
+      track.playUrl=await dpcOfflineObjectUrl(track);queue.push(track);
+    }
+    if(!queue.length)return false;
+    const audio=$('#dpcAudio');if(audio){saveDpcPlayback(true);audio.pause();}
+    const saved=store.get(dpcPlaybackStorageKey(),null);dpcQueue=queue;
+    const savedIndex=saved?.trackId?dpcQueue.findIndex(t=>String(t.id)===String(saved.trackId)):-1;
+    dpcQueueIndex=savedIndex>=0?savedIndex:Math.max(0,dpcQueue.findIndex(t=>String(t.productId)===String(productId)));
+    dpcCurrentProductId=dpcQueue[dpcQueueIndex].productId;dpcPlayerMinimized=true;
+    if(audio){audio.src=dpcQueue[dpcQueueIndex].playUrl;audio.load();const resumeAt=savedIndex>=0?Math.max(0,Number(saved?.currentTime)||0):0;audio.addEventListener('loadedmetadata',function restoreOfflinePosition(){audio.removeEventListener('loadedmetadata',restoreOfflinePosition);if(resumeAt>0&&Number.isFinite(audio.duration))audio.currentTime=Math.min(resumeAt,Math.max(0,audio.duration-0.5));updatePersistentPlayer();},{once:true});}
+    if(host)renderPlayerQueue(host);showPersistentPlayer();return true;
+  }catch(error){console.error('Lecture hors connexion :',error);if(host)host.innerHTML='<div class="empty"><h2>Lecture hors connexion impossible</h2><p>Reconnectez-vous puis réessayez de télécharger ce titre.</p></div>';return false;}
+}
+
 async function loadPlayerTracks(productId, automatic=false){
   const host=$('#playerContent');
   if((!automatic && (!host || host.dataset.productId!==String(productId))) || !DPC || !window.DPC_USER)return;
   const uid=window.DPC_USER.id;
   const activeElement=$('#dpcAudio');
+  if(!navigator.onLine)return loadOfflinePlayerTracks(productId,host);
   // Réutilise la file active : ne recharge jamais une piste déjà en cours de lecture.
   const existingIndex=dpcQueue.findIndex(t=>String(t.productId)===String(productId));
   if(existingIndex>=0&&activeElement&&activeElement.src&&dpcQueue.length){
@@ -241,11 +377,11 @@ async function loadPlayerTracks(productId, automatic=false){
   }
   if(host)host.innerHTML='<div class="player-loading"><span class="ico">♫</span><p>Préparation de votre bibliothèque musicale…</p></div>';
   const owned=await DPC.from('purchases').select('product_id').eq('user_id',uid);
-  if(owned.error){if(host)host.innerHTML='<div class="empty"><h2>Bibliothèque indisponible</h2><p>Impossible de vérifier vos achats.</p></div>';return;}
+  if(owned.error){const offlineLoaded=await loadOfflinePlayerTracks(productId,host);if(!offlineLoaded&&host)host.innerHTML='<div class="empty"><h2>Bibliothèque indisponible</h2><p>Impossible de vérifier vos achats. Téléchargez vos titres lorsque vous avez une connexion.</p></div>';return;}
   const productIds=[...new Set((owned.data||[]).map(x=>String(x.product_id)))];
   if(!productIds.includes(String(productId))){if(host)host.innerHTML='<div class="empty"><h2>Achat non vérifié</h2><p>Ce contenu ne figure pas dans votre bibliothèque.</p></div>';return;}
   const result=await DPC.from('tracks').select('id,title,track_number,product_id').in('product_id',productIds).order('track_number',{ascending:true});
-  if(result.error){if(host)host.innerHTML='<div class="empty"><h2>Lecture indisponible</h2><p>Impossible de charger les pistes audio.</p></div>';return;}
+  if(result.error){const offlineLoaded=await loadOfflinePlayerTracks(productId,host);if(!offlineLoaded&&host)host.innerHTML='<div class="empty"><h2>Lecture indisponible</h2><p>Impossible de charger les pistes audio. Vérifiez votre connexion ou téléchargez ce titre à l’avance.</p></div>';return;}
   const allTracks=(result.data||[]).sort((x,y)=>{
     const px=CATALOG.findIndex(p=>String(p.id)===String(x.product_id));
     const py=CATALOG.findIndex(p=>String(p.id)===String(y.product_id));
@@ -254,12 +390,14 @@ async function loadPlayerTracks(productId, automatic=false){
   if(!allTracks.length){if(host)host.innerHTML='<div class="empty"><h2>Aucun fichier audio</h2><p>Votre bibliothèque ne contient pas encore de piste disponible.</p></div>';return;}
   const secured=[];
   for(const track of allTracks){
-    const grant=await DPC.functions.invoke('dpc-audio-stream',{body:{action:'create',track_id:track.id}});
-    if(grant.error || !grant.data?.stream_url){console.warn('Accès audio refusé:',grant.error||grant.data);continue;}
     const product=pid(track.product_id);
+    const localRecord=await dpcOfflineGet('tracks',uid+':'+track.id).catch(()=>null);
+    if(!navigator.onLine&&localRecord){const localTrack={...track,productId:String(track.product_id),productTitle:product?.title||localRecord.productTitle||'Musique',artist:product?.artist||localRecord.artist||'',offline:true};try{localTrack.playUrl=await dpcOfflineObjectUrl(localTrack);secured.push(localTrack);}catch(error){console.warn('Piste hors connexion illisible:',error);}continue;}
+    const grant=await DPC.functions.invoke('dpc-audio-stream',{body:{action:'create',track_id:track.id}});
+    if(grant.error || !grant.data?.stream_url){console.warn('Accès audio refusé:',grant.error||grant.data);if(localRecord){const localTrack={...track,productId:String(track.product_id),productTitle:product?.title||localRecord.productTitle||'Musique',artist:product?.artist||localRecord.artist||'',offline:true};try{localTrack.playUrl=await dpcOfflineObjectUrl(localTrack);secured.push(localTrack);}catch{}}continue;}
     secured.push({...track,productId:String(track.product_id),productTitle:product?.title||'Musique',artist:product?.artist||'',playUrl:grant.data.stream_url});
   }
-  if(!secured.length){if(host)host.innerHTML='<div class="empty"><h2>Lecture sécurisée indisponible</h2><p>Le serveur n’a autorisé aucune piste. Réessayez dans un instant.</p></div>';return;}
+  if(!secured.length){const offlineLoaded=await loadOfflinePlayerTracks(productId,host);if(!offlineLoaded&&host)host.innerHTML='<div class="empty"><h2>Lecture sécurisée indisponible</h2><p>Le serveur n’a autorisé aucune piste. Réessayez dans un instant.</p></div>';return;}
   const audio=$('#dpcAudio');
   // Sauvegarde l'ancien lecteur avant de remplacer sa file (notamment après un retour navigateur).
   if(audio){saveDpcPlayback(true);audio.pause();}
@@ -384,6 +522,7 @@ function cycleRepeatMode(){
   toast(dpcRepeatMode==='all'?'Lecture en boucle de la bibliothèque':dpcRepeatMode==='one'?'Répétition du titre':'Lecture sans boucle');
 }
 async function refreshDpcPlayback(){
+  if(dpcQueue[dpcQueueIndex]?.offline){toast('Lecture hors connexion.');return;}
   if(dpcRefreshing||!DPC||!window.DPC_USER||!dpcQueue[dpcQueueIndex])return;
   dpcRefreshing=true;
   const audio=$('#dpcAudio'),track=dpcQueue[dpcQueueIndex],wasPlaying=!audio.paused,at=audio.currentTime||0;
@@ -398,7 +537,7 @@ async function refreshDpcPlayback(){
       try{audio.currentTime=at;}catch{}
       if(wasPlaying)try{await audio.play();}catch{}
     },{once:true});
-  }catch(e){console.warn('Renouvellement de lecture impossible',e);toast('La session de lecture a expiré. Relancez le titre.');}
+  }catch(e){console.warn('Renouvellement de lecture impossible',e);const offlineLoaded=await loadOfflinePlayerTracks(track.productId,$('#playerContent'));if(!offlineLoaded)toast('Connexion perdue. Ce titre n’est pas téléchargé sur cet appareil.');}
   finally{dpcRefreshing=false;}
 }
 function setupPersistentPlayer(){
@@ -412,7 +551,7 @@ function setupPersistentPlayer(){
     if(dpcQueueIndex<dpcQueue.length-1 || dpcRepeatMode==='all')playNextTrack();
     else updatePersistentPlayer();
   });
-  audio.addEventListener('error',()=>{if(dpcQueue.length)refreshDpcPlayback();});
+  audio.addEventListener('error',()=>{if(dpcQueue.length&&!dpcQueue[dpcQueueIndex]?.offline)refreshDpcPlayback();});
   audio.addEventListener('timeupdate',()=>{
     saveDpcPlayback(false);
     updatePersistentPlayer();
@@ -430,6 +569,7 @@ function setupPersistentPlayer(){
 function clearPersistentPlayer(){
   const audio=$('#dpcAudio'),dock=$('#persistentPlayer');
   if(audio){audio.pause();audio.removeAttribute('src');audio.load();}
+  dpcQueue.forEach(track=>{if(track?._offlineUrl)URL.revokeObjectURL(track._offlineUrl);});
   if(window.DPC_USER)try{localStorage.removeItem(dpcPlaybackStorageKey());}catch{}
   dpcQueue=[];dpcQueueIndex=0;dpcCurrentProductId=null;dpcPlayerMinimized=false;
   if(dock){dock.hidden=true;dock.classList.remove('is-minimized');}
@@ -776,10 +916,9 @@ document.addEventListener('click', async e => {
   if (t.dataset.pay !== undefined) return toast('Le paiement sécurisé sera activé après intégration du prestataire. Aucun débit effectué.');
   if (t.dataset.clear !== undefined){ query = ''; $('#q').value = ''; return render(); }
   if (t.dataset.offline !== undefined){
-    const id = String(t.dataset.offline);
-    state.offline = state.offline.some(x => String(x) === String(id)) ? state.offline.filter(x => String(x) !== String(id)) : [...state.offline, id];
-    persist(); toast(state.offline.includes(id) ? 'Disponible hors ligne.' : 'Retiré du hors ligne.');
-    return render();
+    const id=String(t.dataset.offline);
+    if(state.offline.some(x=>String(x)===id))return removeDpcOfflineProduct(id,t);
+    return downloadDpcProductOffline(id,t);
   }
   if(t.dataset.playerOpen!==undefined){const productId=dpcQueue[dpcQueueIndex]?.productId||dpcCurrentProductId;if(productId)location.hash='#lecteur/'+productId;return;}
   if(t.dataset.playerShuffle!==undefined)return toggleDpcShuffle();
@@ -998,13 +1137,13 @@ async function syncDpcSession(){
   window.DPC_USER = session?.user || null;
   dpcAuthReady = true;
   if(!window.DPC_USER && currentRoute().name !== 'compte') location.hash = '#compte';
-  if(window.DPC_USER){const uid=window.DPC_USER.id;const [pr,pu,fa,ll]=await Promise.all([DPC.from('profiles').select('full_name,phone,avatar_url').eq('id',uid).maybeSingle(),DPC.from('purchases').select('product_id').eq('user_id',uid),DPC.from('favorite_products').select('product_id').eq('user_id',uid),DPC.from('dpc_loyalty_ledger').select('points').eq('user_id',uid)]);state.profile=pr.data||null;state.loyaltyPoints=(ll.data||[]).reduce((sum,row)=>sum+Number(row.points||0),0);state.owned=(pu.data||[]).map(x=>x.product_id);state.cart=state.cart.filter(id=>!isOwned(id));persist();state.favorites=[...new Set([...(fa.data||[]).map(x=>String(x.product_id)),...store.get('dpc_favorites',[]).map(String)])];if(!state.owned.length){clearPersistentPlayer();dpcAutoPlayerKey=null;}else queueOwnedPlayer();}else{clearPersistentPlayer();dpcAutoPlayerKey=null;state.profile=null;state.owned=[];state.favorites=[];state.loyaltyPoints=0;}const profileForm=document.getElementById('profileForm');if(!profileForm||profileForm.hidden)render();if(window.DPC_USER)setTimeout(maybePromptPushOnboarding,900);
+  if(window.DPC_USER){const uid=window.DPC_USER.id;const [pr,pu,fa,ll]=await Promise.all([DPC.from('profiles').select('full_name,phone,avatar_url').eq('id',uid).maybeSingle(),DPC.from('purchases').select('product_id').eq('user_id',uid),DPC.from('favorite_products').select('product_id').eq('user_id',uid),DPC.from('dpc_loyalty_ledger').select('points').eq('user_id',uid)]);state.profile=pr.data||null;state.loyaltyPoints=ll.error?state.loyaltyPoints:(ll.data||[]).reduce((sum,row)=>sum+Number(row.points||0),0);state.owned=pu.error?store.get('dpc_owned',state.owned):(pu.data||[]).map(x=>x.product_id);state.cart=state.cart.filter(id=>!isOwned(id));persist();state.favorites=fa.error?store.get('dpc_favorites',state.favorites):[...new Set([...(fa.data||[]).map(x=>String(x.product_id)),...store.get('dpc_favorites',[]).map(String)])];await refreshDpcOfflineProducts();if(!state.owned.length){clearPersistentPlayer();dpcAutoPlayerKey=null;}else queueOwnedPlayer();}else{clearPersistentPlayer();dpcAutoPlayerKey=null;state.profile=null;state.owned=[];state.favorites=[];state.loyaltyPoints=0;}const profileForm=document.getElementById('profileForm');if(!profileForm||profileForm.hidden)render();if(window.DPC_USER)setTimeout(maybePromptPushOnboarding,900);
 }
 async function loadDpcCatalog(){
   if(!DPC) return;
   const [catalogResult,promoResult,adsResult]=await Promise.all([DPC.from('products').select('id,product_type,title,artist_name,description,price_xof,cover_path,is_published,sales_count,created_at').eq('is_published',true).order('created_at',{ascending:false}),DPC.from('promotions').select('id,product_id,title,discount_type,discount_value,starts_at,ends_at,popup_enabled,popup_message,popup_frequency').eq('is_active',true).lte('starts_at',new Date().toISOString()).gt('ends_at',new Date().toISOString()),DPC.from('dpc_advertisements').select('id,title,subtitle,image_path,target_url,sort_order').eq('is_active',true).or('starts_at.is.null,starts_at.lte.'+new Date().toISOString()).or('ends_at.is.null,ends_at.gt.'+new Date().toISOString()).order('sort_order',{ascending:true})]);
   const {data,error}=catalogResult;
-  if(error){console.warn('Catalogue Supabase:',error.message);return;}window.DPC_ADVERTISEMENTS=(adsResult.data||[]).map(a=>{const target=String(a.target_url||'').trim();let safe='';if(target){try{const u=new URL(target);if(['https:','http:'].includes(u.protocol))safe=u.href;}catch{}}return {...a,target_url:safe,image_url:DPC.storage.from('dpc-ads').getPublicUrl(a.image_path).data.publicUrl};});
+  if(error){console.warn('Catalogue Supabase:',error.message);const cached=store.get('dpc_catalog_cache',[]);if(cached.length){CATALOG=cached;if(state.owned.length)queueOwnedPlayer();if(['accueil','boutique','bibliotheque','lecteur'].includes(currentRoute().name))render();}return;}window.DPC_ADVERTISEMENTS=(adsResult.data||[]).map(a=>{const target=String(a.target_url||'').trim();let safe='';if(target){try{const u=new URL(target);if(['https:','http:'].includes(u.protocol))safe=u.href;}catch{}}return {...a,target_url:safe,image_url:DPC.storage.from('dpc-ads').getPublicUrl(a.image_path).data.publicUrl};});
   if(data){
     const promoByProduct=new Map((promoResult.data||[]).map(x=>[String(x.product_id),x]));
     const trackResult=data.length?await DPC.from('tracks').select('product_id,title,track_number').in('product_id',data.map(x=>x.id)).order('track_number',{ascending:true}):{data:[]};
@@ -1013,8 +1152,9 @@ async function loadDpcCatalog(){
     window.DPC_ACTIVE_POPUPS=(promoResult.data||[]).filter(x=>x.popup_enabled);maybeShowDpcPopup();
     const changed=JSON.stringify(next)!==JSON.stringify(CATALOG),adsChanged=JSON.stringify(window.DPC_ADVERTISEMENTS)!==window.DPC_ADVERTISEMENTS_SNAPSHOT;window.DPC_ADVERTISEMENTS_SNAPSHOT=JSON.stringify(window.DPC_ADVERTISEMENTS);
     CATALOG=next;
+    store.set('dpc_catalog_cache',next);
     if(state.owned.length)queueOwnedPlayer();
-    if((changed||adsChanged) && ['accueil','boutique'].includes(currentRoute().name)){
+    if((changed||adsChanged) && ['accueil','boutique','bibliotheque','lecteur'].includes(currentRoute().name)){
       const y=window.scrollY, activeId=document.activeElement?.id;
       const selectionStart=document.activeElement?.selectionStart, selectionEnd=document.activeElement?.selectionEnd;
       render();window.scrollTo({top:y,behavior:'instant'});
