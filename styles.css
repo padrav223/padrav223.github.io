@@ -605,3 +605,6 @@ body:has(.persistent-player.is-minimized:not([hidden])){padding-bottom:calc(var(
 .library-empty{margin:10px 0}
 .notification-settings .lead{line-height:1.55;margin:8px 0 16px}
 .notification-status{display:block;color:var(--muted);margin-top:10px;line-height:1.45}
+
+.favorite-detail{display:inline-flex;align-items:center;justify-content:center;min-height:40px;margin-top:10px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--panel2);color:#ff9a78;font-weight:700}
+.favorite-detail[aria-pressed="true"]{background:#2a140d;border-color:#633322}
