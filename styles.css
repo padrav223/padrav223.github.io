@@ -550,3 +550,5 @@ body:has(.persistent-player.is-minimized:not([hidden])){padding-bottom:calc(var(
 @media(min-width:1100px){
   #grid>.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
 }
+
+.promo-price{display:inline-flex;flex-direction:column;gap:1px;line-height:1.25}.promo-price del{font-size:.78em;color:var(--muted);font-weight:500}.promo-price strong{color:var(--orange);font-weight:850}
