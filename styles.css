@@ -1022,3 +1022,25 @@ body:has(#persistentPlayer:not([hidden])){padding-bottom:calc(var(--nav) + env(s
 #persistentPlayer .persistent-player-art{display:none!important}
 #persistentPlayer audio{display:none!important}
 body:has(#persistentPlayer:not([hidden])){padding-bottom:calc(var(--nav) + env(safe-area-inset-bottom) + 60px)!important}
+
+/* Compte : onglets responsives */
+.account-page-tabs{display:flex;flex-direction:column;gap:14px}
+.account-page-tabs .account-hero-new{margin-bottom:0}
+.account-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:5px;background:var(--panel,#171717);border:1px solid var(--line,#333);border-radius:13px;position:sticky;top:8px;z-index:5}
+.account-tab{min-width:0;min-height:42px;padding:8px 4px;border:0;border-radius:9px;background:transparent;color:var(--muted,#aaa);font-size:clamp(10px,2.8vw,13px);font-weight:700;line-height:1.15;white-space:normal}
+.account-tab.is-active{background:var(--orange,#ed7134);color:#fff}
+.account-tab-panel{min-width:0;animation:accountPanelIn .18s ease-out}
+.account-tab-panel[hidden]{display:none!important}
+.account-tab-panel>.account-panel{margin-top:0}
+.account-page-tabs .account-shortcuts{margin:0}
+.account-summary-note{padding:15px 16px}
+.account-summary-note p{margin:6px 0 0;color:var(--muted,#aaa);font-size:13px;line-height:1.5}
+.account-page-tabs .profile-form-status{min-height:1.2em;margin:8px 0 0;color:var(--muted,#aaa);font-size:12px}
+.account-page-tabs .profile-photo-preview{overflow:hidden}
+.account-page-tabs .profile-photo-preview img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.account-page-tabs .rewards-info{display:flex;flex-direction:column;gap:8px;margin-top:14px;padding:13px;border:1px solid var(--line,#333);border-radius:12px;background:rgba(255,255,255,.025)}
+.account-page-tabs .rewards-info small{color:var(--muted,#aaa);line-height:1.45}
+.account-page-tabs .logout-button{margin-top:2px}
+@keyframes accountPanelIn{from{opacity:.65;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+@media(min-width:700px){.account-page-tabs{max-width:760px;margin-inline:auto;gap:18px}.account-tabs{position:static}.account-tab{font-size:14px;min-height:46px}}
+@media(max-width:360px){.account-tabs{gap:3px;padding:4px}.account-tab{font-size:10px;min-height:40px;padding-inline:2px}}
