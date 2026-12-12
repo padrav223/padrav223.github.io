@@ -1120,3 +1120,21 @@ body:has(#persistentPlayer:not([hidden])){padding-bottom:calc(var(--nav) + env(s
 .push-onboarding-card p{margin:0 auto 14px;max-width:300px;color:#c7c7c7;font-size:12px;line-height:1.45}
 .push-onboarding-later{display:block;margin:7px auto 0;padding:7px 14px;border:0;background:transparent;color:#aaa;font:inherit;font-size:12px;cursor:pointer}
 #dpcPushOnboardingStatus{display:block;min-height:16px;margin-top:7px;color:#ffb08a;font-size:11px}
+
+
+/* Affichage mobile ultra-compact des invitations */
+#installBox .install-modal{width:min(100%,290px);max-height:72dvh;padding:17px 16px 12px;border-radius:17px}
+#installBox .install-brand-mark{width:36px;height:36px;margin-bottom:7px;border-radius:11px;font-size:22px}
+#installBox .install-kicker{font-size:8px}
+#installBox .install-modal h2{margin:6px 0;font-size:18px}
+#installBox .install-modal>p{margin-bottom:10px;font-size:12px;line-height:1.35}
+#installBox .install-action{min-height:39px;font-size:13px}
+#installBox .install-later{min-height:30px;margin-top:3px;font-size:11px}
+#installBox .install-help{margin-bottom:9px;padding:9px;font-size:11px;line-height:1.35}
+#dpcPushOnboarding .push-onboarding-card{width:min(100%,290px);padding:17px 16px 12px;border-radius:17px}
+#dpcPushOnboarding .push-onboarding-icon{width:34px;height:34px;margin-bottom:7px;border-radius:10px;font-size:19px}
+#dpcPushOnboarding .push-onboarding-kicker{font-size:8px}
+#dpcPushOnboarding .push-onboarding-card h2{margin:6px 0;font-size:18px}
+#dpcPushOnboarding .push-onboarding-card p{margin-bottom:10px;font-size:12px;line-height:1.35}
+#dpcPushOnboarding .btn{min-height:39px;padding-top:8px;padding-bottom:8px;font-size:13px}
+#dpcPushOnboarding .push-onboarding-later{margin-top:3px;padding:6px 12px;font-size:11px}
