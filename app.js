@@ -622,24 +622,66 @@ function updateCartBadge(){
 
 const DPC_VAPID_PUBLIC_KEY='BBu73o35F1qfbn0nJXTtbNYJ92KpRHsFlt8_f-UNy7eAIK5GEhYYyx3YnpTLVLt_fL9nxabevaBF-QFdFlq7dig';
 function pushKeyBytes(value){const pad='='.repeat((4-value.length%4)%4);const raw=atob((value+pad).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(raw,c=>c.charCodeAt(0));}
+async function savePushSubscription(sub){
+ const j=sub.toJSON(),keys=j.keys||{};
+ const saved=await DPC.from('dpc_push_subscriptions').upsert({user_id:window.DPC_USER.id,endpoint:j.endpoint,p256dh:keys.p256dh,auth:keys.auth,updated_at:new Date().toISOString()},{onConflict:'endpoint'});
+ if(saved.error)throw saved.error;
+ return sub;
+}
+async function enablePushSubscription(){
+ if(!window.DPC_USER||!DPC)throw new Error('Connectez-vous pour activer les notifications.');
+ if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))throw new Error('Les notifications ne sont pas prises en charge par ce navigateur.');
+ let permission=Notification.permission;
+ if(permission!=='granted')permission=await Notification.requestPermission();
+ if(permission!=='granted')throw new Error('Autorisation refusée. Autorisez les notifications dans les paramètres du téléphone.');
+ const reg=await navigator.serviceWorker.ready;
+ let sub=await reg.pushManager.getSubscription();
+ if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushKeyBytes(DPC_VAPID_PUBLIC_KEY)});
+ await savePushSubscription(sub);
+ return sub;
+}
 async function setupPushNotifications(){
  const status=$('#pushStatus'),btn=$('#enablePushBtn');if(!status||!btn)return;btn.onclick=togglePushNotifications;
  if(!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window)){status.textContent='Les notifications ne sont pas prises en charge par ce navigateur.';btn.disabled=true;return;}
  if(Notification.permission==='denied'){status.textContent='Notifications bloquées dans les paramètres du navigateur.';btn.textContent='Notifications bloquées';btn.disabled=true;return;}
- try{const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();if(sub){status.textContent='Notifications activées sur cet appareil.';btn.textContent='Désactiver les notifications';btn.dataset.enabled='true';}}
- catch(e){status.textContent='Impossible de vérifier les notifications.';}
+ try{
+  const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();
+  if(sub){await savePushSubscription(sub);status.textContent='Notifications activées et appareil enregistré.';btn.textContent='Désactiver les notifications';btn.dataset.enabled='true';}
+  else if(Notification.permission==='granted'){status.textContent='Autorisation accordée. Terminez l’activation pour enregistrer cet appareil.';btn.textContent='Finaliser l’activation';}
+ }catch(e){console.error('Vérification push :',e);status.textContent='Enregistrement incomplet : '+(e.message||'réessayez.');}
 }
 async function togglePushNotifications(){
  const btn=$('#enablePushBtn'),status=$('#pushStatus');if(!btn||!status||!window.DPC_USER||!DPC)return;btn.disabled=true;
  try{
-  const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
+  const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();
   if(sub){const del=await DPC.from('dpc_push_subscriptions').delete().eq('user_id',window.DPC_USER.id).eq('endpoint',sub.endpoint);if(del.error)throw del.error;await sub.unsubscribe();status.textContent='Notifications désactivées sur cet appareil.';btn.textContent='Activer les notifications';delete btn.dataset.enabled;return;}
-  const permission=await Notification.requestPermission();if(permission!=='granted'){status.textContent='Autorisation refusée. Modifiez-la dans les paramètres du téléphone.';return;}
-  sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pushKeyBytes(DPC_VAPID_PUBLIC_KEY)});
-  const j=sub.toJSON(),keys=j.keys||{};const saved=await DPC.from('dpc_push_subscriptions').upsert({user_id:window.DPC_USER.id,endpoint:j.endpoint,p256dh:keys.p256dh,auth:keys.auth,updated_at:new Date().toISOString()},{onConflict:'endpoint'});
-  if(saved.error)throw saved.error;status.textContent='Notifications activées sur cet appareil.';btn.textContent='Désactiver les notifications';btn.dataset.enabled='true';
+  await enablePushSubscription();status.textContent='Notifications activées et appareil enregistré.';btn.textContent='Désactiver les notifications';btn.dataset.enabled='true';
  }catch(err){console.error(err);status.textContent='Activation impossible : '+(err.message||'réessayez.');}
  finally{btn.disabled=false;}
+}
+function dismissPushOnboarding(){
+ const modal=document.getElementById('dpcPushOnboarding');if(modal)modal.remove();
+ localStorage.setItem('dpc_push_prompt_after',String(Date.now()+7*24*60*60*1000));
+}
+async function maybePromptPushOnboarding(){
+ if(!window.DPC_USER||!DPC||!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))return;
+ if(!(isStandalone||localStorage.getItem('dpc_pwa_installed')==='1'))return;
+ if(Notification.permission==='denied'||document.getElementById('dpcPushOnboarding'))return;
+ if(Number(localStorage.getItem('dpc_push_prompt_after')||0)>Date.now())return;
+ try{
+  const reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();
+  if(sub){await savePushSubscription(sub);localStorage.setItem('dpc_push_prompt_after','0');return;}
+  const modal=document.createElement('div');modal.id='dpcPushOnboarding';modal.className='push-onboarding-backdrop';
+  modal.innerHTML='<section class="push-onboarding-card" role="dialog" aria-modal="true" aria-labelledby="dpcPushTitle"><div class="push-onboarding-icon" aria-hidden="true">♬</div><span class="kicker">RESTEZ INFORMÉ</span><h2 id="dpcPushTitle">Ne manquez aucune nouveauté</h2><p>Recevez une notification dès qu’un nouvel album, un single ou une promotion est publié, même lorsque DELIVREPARCHRIST est fermé.</p><button class="btn btn-primary btn-block" id="dpcPushOnboardingEnable" type="button">Activer les notifications</button><button class="push-onboarding-later" id="dpcPushOnboardingLater" type="button">Plus tard</button><small id="dpcPushOnboardingStatus" role="status" aria-live="polite"></small></section>';
+  document.body.appendChild(modal);
+  modal.querySelector('#dpcPushOnboardingLater').addEventListener('click',dismissPushOnboarding);
+  modal.addEventListener('click',e=>{if(e.target===modal)dismissPushOnboarding();});
+  modal.querySelector('#dpcPushOnboardingEnable').addEventListener('click',async e=>{
+   const button=e.currentTarget,status=modal.querySelector('#dpcPushOnboardingStatus');button.disabled=true;button.textContent='Activation…';
+   try{await enablePushSubscription();localStorage.setItem('dpc_push_prompt_after','0');modal.remove();toast('Notifications activées sur cet appareil.');}
+   catch(err){status.textContent=err.message||'Activation impossible. Réessayez.';button.disabled=false;button.textContent='Réessayer';}
+  });
+ }catch(err){console.warn('Préparation des notifications :',err);}
 }
 
 /* ---------- Actions ---------- */
@@ -884,7 +926,7 @@ function setupInstall(){
     action.hidden = false;
     help.hidden = true;
   });
-  window.addEventListener('appinstalled', hide);
+  window.addEventListener('appinstalled', () => { hide(); localStorage.setItem('dpc_pwa_installed','1'); if(window.DPC_USER)setTimeout(maybePromptPushOnboarding,800); });
   show();
 }
 
@@ -922,7 +964,7 @@ async function syncDpcSession(){
   window.DPC_USER = session?.user || null;
   dpcAuthReady = true;
   if(!window.DPC_USER && currentRoute().name !== 'compte') location.hash = '#compte';
-  if(window.DPC_USER){const uid=window.DPC_USER.id;const [pr,pu,fa,ll]=await Promise.all([DPC.from('profiles').select('full_name,phone,avatar_url').eq('id',uid).maybeSingle(),DPC.from('purchases').select('product_id').eq('user_id',uid),DPC.from('favorite_products').select('product_id').eq('user_id',uid),DPC.from('dpc_loyalty_ledger').select('points').eq('user_id',uid)]);state.profile=pr.data||null;state.loyaltyPoints=(ll.data||[]).reduce((sum,row)=>sum+Number(row.points||0),0);state.owned=(pu.data||[]).map(x=>x.product_id);state.cart=state.cart.filter(id=>!isOwned(id));persist();state.favorites=[...new Set([...(fa.data||[]).map(x=>String(x.product_id)),...store.get('dpc_favorites',[]).map(String)])];if(!state.owned.length){clearPersistentPlayer();dpcAutoPlayerKey=null;}else queueOwnedPlayer();}else{clearPersistentPlayer();dpcAutoPlayerKey=null;state.profile=null;state.owned=[];state.favorites=[];state.loyaltyPoints=0;}const profileForm=document.getElementById('profileForm');if(!profileForm||profileForm.hidden)render();
+  if(window.DPC_USER){const uid=window.DPC_USER.id;const [pr,pu,fa,ll]=await Promise.all([DPC.from('profiles').select('full_name,phone,avatar_url').eq('id',uid).maybeSingle(),DPC.from('purchases').select('product_id').eq('user_id',uid),DPC.from('favorite_products').select('product_id').eq('user_id',uid),DPC.from('dpc_loyalty_ledger').select('points').eq('user_id',uid)]);state.profile=pr.data||null;state.loyaltyPoints=(ll.data||[]).reduce((sum,row)=>sum+Number(row.points||0),0);state.owned=(pu.data||[]).map(x=>x.product_id);state.cart=state.cart.filter(id=>!isOwned(id));persist();state.favorites=[...new Set([...(fa.data||[]).map(x=>String(x.product_id)),...store.get('dpc_favorites',[]).map(String)])];if(!state.owned.length){clearPersistentPlayer();dpcAutoPlayerKey=null;}else queueOwnedPlayer();}else{clearPersistentPlayer();dpcAutoPlayerKey=null;state.profile=null;state.owned=[];state.favorites=[];state.loyaltyPoints=0;}const profileForm=document.getElementById('profileForm');if(!profileForm||profileForm.hidden)render();if(window.DPC_USER)setTimeout(maybePromptPushOnboarding,900);
 }
 async function loadDpcCatalog(){
   if(!DPC) return;
