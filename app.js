@@ -50,7 +50,7 @@ function card(p){
     <div class="product-meta">
       <a class="product-title" href="#produit/${p.id}">${esc(p.title)}</a>
       <div class="product-artist">${esc(p.artist)}</div>
-      <div class="product-foot"><span class="price">${isOwned(p.id) ? '<span class="owned-label">Déjà acheté</span>' : priceHTML(p)}</span><div class="product-controls"><button class="favorite-btn" type="button" data-favorite="${p.id}" aria-label="Favori" aria-pressed="${state.favorites.includes(String(p.id))}">${state.favorites.includes(String(p.id)) ? "♥" : "♡"}</button>${actionFor(p)}</div></div>
+      <div class="product-foot"><span class="price">${isOwned(p.id) ? '<span class="chip owned-label">Déjà acheté</span>' : priceHTML(p)}</span><div class="product-controls"><button class="favorite-btn" type="button" data-favorite="${p.id}" aria-label="Favori" aria-pressed="${state.favorites.includes(String(p.id))}">${state.favorites.includes(String(p.id)) ? "♥" : "♡"}</button>${actionFor(p)}</div></div>
     </div>
   </article>`;
 }
@@ -160,7 +160,7 @@ function pageDetail(id){
         <span class="kicker">${p.type === 'album' ? 'Album' : 'Single'} · ${p.tracks} ${p.tracks > 1 ? 'titres' : 'titre'}</span>
         <h1>${esc(p.title)}</h1>
         <div class="meta-line">${esc(p.artist)}</div>
-        <div class="price-big">${owned ? '<span class="owned-label">Déjà acheté</span>' : priceHTML(p)}</div>
+        <div class="price-big">${owned ? '<span class="chip owned-label">Déjà acheté</span>' : priceHTML(p)}</div>
         <div class="product-social-proof"><span>♫ ${Number(p.salesCount||0)} achat(s)</span><span id="reviewSummary">Chargement des avis…</span></div>
         <div class="actions">${actions}<a class="btn btn-ghost" href="#boutique">Retour</a></div>
         <p class="desc">${esc(p.desc)}</p>
