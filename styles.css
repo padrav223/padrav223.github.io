@@ -439,7 +439,7 @@ body:has(.persistent-player:not([hidden])){padding-bottom:calc(var(--nav) + env(
 .persistent-player-window button{width:30px;height:30px;border:1px solid #514035;border-radius:8px;background:#29201c;color:#fff;font-size:17px;cursor:pointer}
 .persistent-player.is-minimized{grid-template-columns:minmax(0,1fr);gap:5px;padding:8px 10px}
 .persistent-player.is-minimized .persistent-player-meta small,
-.persistent-player.is-minimized .persistent-player audio,
+.persistent-player.is-minimized audio,
 .persistent-player.is-minimized #playerRepeat,
 .persistent-player.is-minimized [data-player-minimize]{display:none!important}
 .persistent-player.is-minimized .persistent-player-actions{justify-content:flex-end}
