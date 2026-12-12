@@ -1304,3 +1304,12 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh;min-h
 @media(min-width:800px){
   #app.wrap{min-height:calc(100dvh - 72px - 120px)}
 }
+
+
+/* Bibliothèque : téléchargement privé des achats pour écoute hors connexion */
+.library-actions{display:flex;align-items:center;gap:7px;flex:0 0 auto}
+.library-actions .library-play{min-height:40px;padding:0 12px;white-space:nowrap}
+.library-offline-btn{min-height:40px;padding:0 11px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:#f5f5f5;font-size:12px;font-weight:700;white-space:nowrap}
+.library-offline-btn:disabled{opacity:.55}
+.offline-state{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+@media(max-width:480px){.library-actions{flex-direction:column;align-items:stretch;gap:5px}.library-actions .library-play,.library-offline-btn{min-height:36px;padding:0 9px;font-size:12px}}
