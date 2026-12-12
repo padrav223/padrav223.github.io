@@ -382,3 +382,23 @@ body:has(.persistent-player:not([hidden])){padding-bottom:calc(var(--nav) + env(
 @media(min-width:768px){#grid>.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}}
 @media(min-width:1100px){#grid>.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}}
 @media(max-width:360px){#grid>.grid{grid-template-columns:minmax(0,1fr)}}
+
+
+/* Boutique — artistes en portraits ronds et grille responsive */
+.shop-page-top{padding-bottom:8px}
+.shop-page-top h1{margin-top:0}
+.artist-strip{margin:12px 0 18px;min-width:0}
+.artist-strip-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 12px}
+.artist-strip-head h2{margin:0;font-size:18px;font-weight:800}
+.artist-strip-head span{font-size:12px;color:var(--muted)}
+.artist-list{display:flex;align-items:flex-start;gap:16px;overflow-x:auto;overflow-y:hidden;padding:3px 2px 10px;scrollbar-width:none;overscroll-behavior-x:contain}
+.artist-list::-webkit-scrollbar{display:none}
+.artist-circle{display:flex;flex:0 0 76px;flex-direction:column;align-items:center;gap:7px;min-width:0;padding:0;border:0;background:transparent;color:var(--white);cursor:pointer}
+.artist-avatar{display:grid;place-items:center;width:68px;height:68px;flex:0 0 68px;border:2px solid #38302c;border-radius:50%;background-color:#21140f;background-position:center;background-size:cover;box-shadow:0 3px 12px #0005;transition:border-color .18s,transform .18s}
+.artist-all{font-size:27px;color:#ff9a55;background:linear-gradient(135deg,#402014,#17100d)}
+.artist-circle.active .artist-avatar,.artist-circle:focus-visible .artist-avatar{border:3px solid var(--orange);transform:scale(1.04)}
+.artist-name{display:block;width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;font-size:11px;font-weight:650;color:#e9e2de}
+.artist-circle.active .artist-name{color:#ff9a55}
+#grid>.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:768px){#grid>.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1100px){#grid>.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
