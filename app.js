@@ -478,7 +478,8 @@ document.addEventListener('click', async e => {
   if(t.dataset.playerMinimize!==undefined){dpcPlayerMinimized=true;updatePersistentPlayer();return;}
   if(t.dataset.playerRestore!==undefined){dpcPlayerMinimized=false;updatePersistentPlayer();return;}
   if(t.dataset.playerClose!==undefined){clearPersistentPlayer();toast('Lecteur fermé.');return;}
-  if(t.dataset.playerPlay!==undefined){const audio=$('#dpcAudio');if(audio?.paused)audio.play().catch(()=>{});else audio?.pause();return;}\n  if (t.dataset.playerTrack !== undefined){return playDpcTrack(Number(t.dataset.playerTrack),true);}
+  if(t.dataset.playerPlay!==undefined){const audio=$('#dpcAudio');if(audio?.paused)audio.play().catch(()=>{});else audio?.pause();return;}
+  if (t.dataset.playerTrack !== undefined){return playDpcTrack(Number(t.dataset.playerTrack),true);}
   if(t.dataset.playerPrev!==undefined)return playPreviousTrack();
   if(t.dataset.playerNext!==undefined)return playNextTrack();
   if(t.dataset.playerRepeat!==undefined)return cycleRepeatMode();
