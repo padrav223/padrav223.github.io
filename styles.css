@@ -370,11 +370,8 @@ body:has(.persistent-player:not([hidden])){padding-bottom:calc(var(--nav) + env(
 
 /* Correctifs robustes de la boutique — cartes sans chevauchement */
 #grid{width:100%;min-width:0}
-#grid>.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;width:100%;min-width:0}
-#grid .product{display:grid;grid-template-columns:108px minmax(0,1fr);min-width:0;width:100%;max-width:100%}
-#grid .product-link{display:block;min-width:0;height:100%}
-#grid .product-link .cover{width:100%;height:100%;min-height:108px;aspect-ratio:1/1}
-#grid .product-meta{align-self:center}
+#grid>.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%;min-width:0}
+#grid .product{min-width:0;width:100%;max-width:100%}
 #grid .product-meta{min-width:0;display:flex;flex-direction:column;gap:5px}
 #grid .product-title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;white-space:normal;overflow-wrap:anywhere;line-height:1.3;min-height:2.6em}
 #grid .product-artist{white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;line-height:1.3;min-height:2.6em}
@@ -382,7 +379,6 @@ body:has(.persistent-player:not([hidden])){padding-bottom:calc(var(--nav) + env(
 #grid .product-foot .price{white-space:normal;overflow-wrap:anywhere;font-size:clamp(11px,3vw,14px);line-height:1.2;min-width:0}
 #grid .favorite-btn{width:38px;min-width:38px;height:38px;min-height:38px;padding:0}
 #grid .add-button{width:40px;min-width:40px;height:40px;min-height:40px}
-@media(min-width:560px){#grid>.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}#grid .product{display:flex;flex-direction:column}#grid .product-link .cover{height:auto;min-height:0;aspect-ratio:1/1}}
-@media(min-width:900px){#grid>.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}}
-@media(min-width:1200px){#grid>.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}}
-@media(max-width:360px){#grid .product{grid-template-columns:92px minmax(0,1fr)}#grid .product-link .cover{min-height:92px}}
+@media(min-width:768px){#grid>.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}}
+@media(min-width:1100px){#grid>.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}}
+@media(max-width:360px){#grid>.grid{grid-template-columns:minmax(0,1fr)}}
