@@ -443,7 +443,8 @@ function pageAccount(){
  '<div class="account-panel account-summary-note"><span class="kicker">VOTRE COMPTE</span><p>Gérez vos informations, votre fidélité et vos notifications depuis les onglets ci-dessus.</p></div></section>'+
  '<section class="account-tab-panel" role="tabpanel" data-account-panel="profile" hidden><section class="account-panel account-profile-panel">'+
  '<div class="account-section-title"><div><span class="kicker">INFORMATIONS PERSONNELLES</span><h2>Mon profil</h2></div></div>'+
- '<form id="profileForm" class="profile-form"><div class="profile-fields">'+
+ '<div class="profile-edit-intro"><p>Consultez vos informations et modifiez-les uniquement lorsque nécessaire.</p><button class="btn btn-secondary" id="showProfileEditor" type="button" aria-expanded="false" aria-controls="profileForm">Modifier mon profil</button></div>'+
+ '<form id="profileForm" class="profile-form" hidden><div class="profile-fields">'+
  '<label>Nom complet<input name="full_name" value="'+esc(p.full_name||user.user_metadata?.full_name||'')+'" placeholder="Votre nom complet" required minlength="2" maxlength="100" autocomplete="name"></label>'+
  '<label>Téléphone<input name="phone" type="tel" value="'+esc(phone)+'" placeholder="Ex. 70 00 00 00" minlength="6" maxlength="24" autocomplete="tel"></label></div>'+
  '<div class="profile-photo-row"><div class="profile-photo-preview" data-avatar-preview>'+(avatar?'<img src="'+esc(avatar)+'" alt="Aperçu de la photo de profil">':'<span>'+esc(initials||'♪')+'</span>')+'</div>'+
@@ -640,6 +641,7 @@ document.addEventListener('change',e=>{
  const reader=new FileReader();reader.onload=()=>{preview.innerHTML='<img src="'+esc(String(reader.result))+'" alt="Aperçu de la nouvelle photo">';};reader.readAsDataURL(file);
 });
 // Account actions use delegated events so they survive re-rendering.
+document.addEventListener('click',e=>{const b=e.target.closest('#showProfileEditor');if(!b)return;const form=document.getElementById('profileForm');if(!form)return;const opening=form.hidden;form.hidden=!opening;b.setAttribute('aria-expanded',opening?'true':'false');b.textContent=opening?'Fermer la modification':'Modifier mon profil';if(opening)form.querySelector('input[name="full_name"]')?.focus();});
 document.addEventListener('click',async e=>{const b=e.target.closest('#logoutBtn');if(!b)return;e.preventDefault();b.disabled=true;b.textContent='Déconnexion…';try{const {error}=await DPC.auth.signOut({scope:'local'});if(error)throw error;window.DPC_USER=null;clearPersistentPlayer();state.profile=null;state.favorites=[];state.owned=[];authMode='login';render();toast('Vous êtes déconnecté.');}catch(err){b.disabled=false;b.textContent='Se déconnecter';toast(err.message||'Déconnexion impossible.');}});
 document.addEventListener('submit',async e=>{
   if(e.target.id!=='reviewForm')return;
