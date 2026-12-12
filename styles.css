@@ -790,104 +790,78 @@ body.install-modal-open{overflow:hidden}
 #homeGrid>.grid{gap:7px;}
 
 
-/* FIX BOUTIQUE — mise en page stable des cartes sur mobile, tablette et ordinateur */
-#grid>.grid{
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  align-items:stretch;
-  gap:12px;
-  width:100%;
-}
-#grid .product{
-  display:flex;
-  flex-direction:column;
-  min-width:0;
-  width:100%;
-  height:100%;
-  overflow:hidden;
-}
+
+/* Boutique : corriger uniquement les textes et les actions — conserver la grille existante */
+#grid .product,
+#grid .product-meta,
+#grid .product-foot,
+#grid .product-controls{min-width:0}
 #grid .product-meta{
   display:flex;
-  flex:1 1 auto;
   flex-direction:column;
   align-items:stretch;
-  min-width:0;
-  padding:9px;
+  flex:1 1 auto;
   gap:5px;
+  padding:10px;
 }
 #grid .product-title{
   display:-webkit-box;
   -webkit-box-orient:vertical;
   -webkit-line-clamp:2;
-  min-width:0;
   min-height:0;
-  max-width:100%;
   margin:0;
   overflow:hidden;
   white-space:normal;
   overflow-wrap:break-word;
   word-break:normal;
   line-height:1.25;
-  font-size:13px;
+  font-size:14px;
 }
 #grid .product-artist{
   display:block;
-  min-width:0;
   min-height:0;
-  max-width:100%;
   margin:0;
   overflow:hidden;
   white-space:nowrap;
   text-overflow:ellipsis;
   overflow-wrap:normal;
   word-break:normal;
-  line-height:1.2;
-  font-size:11px;
+  line-height:1.25;
+  font-size:12px;
 }
 #grid .product-foot{
   display:flex;
   flex-direction:column;
   align-items:stretch;
-  justify-content:flex-start;
-  min-width:0;
-  width:100%;
   gap:7px;
+  width:100%;
   margin-top:auto;
-  padding-top:5px;
+  padding-top:6px;
 }
 #grid .product-foot>.price{
   display:block;
+  width:100%;
   min-width:0;
-  max-width:100%;
   white-space:nowrap;
   overflow:hidden;
   text-overflow:ellipsis;
   overflow-wrap:normal;
   word-break:normal;
   line-height:1.25;
-  font-size:13px;
+  font-size:14px;
 }
-#grid .product-controls{
-  display:flex;
-  align-items:center;
-  justify-content:stretch;
-  min-width:0;
-  width:100%;
-}
+#grid .product-controls{display:flex;width:100%;min-width:0}
 #grid .product-controls .card-main-action{
-  display:flex;
-  align-items:center;
-  justify-content:center;
   width:100%;
   min-width:0;
   max-width:100%;
-  min-height:42px;
-  padding:7px 8px;
+  min-height:44px;
+  padding:8px 10px;
   white-space:normal;
   overflow-wrap:normal;
   word-break:normal;
   line-height:1.2;
-  font-size:12px;
+  font-size:13px;
   text-align:center;
 }
 #grid .product-controls .chip{
@@ -898,15 +872,15 @@ body.install-modal-open{overflow:hidden}
   line-height:1.2;
   text-align:center;
 }
-@media(min-width:600px){
-  #grid>.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-  #grid .product-meta{padding:12px;gap:6px}
-  #grid .product-title{font-size:14px}
-  #grid .product-artist{font-size:12px}
-  #grid .product-foot>.price{font-size:14px}
-  #grid .product-controls .card-main-action{font-size:13px;min-height:44px}
+@media(max-width:380px){
+  #grid .product-meta{padding:8px;gap:4px}
+  #grid .product-title{font-size:13px}
+  #grid .product-artist{font-size:11px}
+  #grid .product-foot>.price{font-size:13px}
+  #grid .product-controls .card-main-action{font-size:12px;min-height:40px}
 }
-@media(min-width:1000px){
-  #grid>.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
-  #grid .product-meta{padding:13px}
+@media(min-width:768px){
+  #grid .product-meta{padding:12px;gap:6px}
+  #grid .product-title{font-size:15px}
+  #grid .product-artist{font-size:13px}
 }
