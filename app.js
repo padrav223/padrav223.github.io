@@ -49,7 +49,7 @@ function card(p){
     <div class="product-meta">
       <a class="product-title" href="#produit/${p.id}">${esc(p.title)}</a>
       <div class="product-artist">${esc(p.artist)}</div>
-      <div class="product-foot"><span class="price">${money(p.price)}</span><button class="favorite-btn" type="button" data-favorite="${p.id}" aria-label="Favori" aria-pressed="${state.favorites.includes(String(p.id))}">${state.favorites.includes(String(p.id)) ? "♥" : "♡"}</button>${actionFor(p)}</div>
+      <div class="product-foot"><span class="price">${money(p.price)}</span><div class="product-controls"><button class="favorite-btn" type="button" data-favorite="${p.id}" aria-label="Favori" aria-pressed="${state.favorites.includes(String(p.id))}">${state.favorites.includes(String(p.id)) ? "♥" : "♡"}</button>${actionFor(p)}</div></div>
     </div>
   </article>`;
 }
@@ -581,7 +581,10 @@ async function loadDpcCatalog(){
     const changed=JSON.stringify(next)!==JSON.stringify(CATALOG);
     CATALOG=next;
     if(changed && ['accueil','boutique'].includes(currentRoute().name)){
-      const y=window.scrollY;render();window.scrollTo({top:y,behavior:'instant'});
+      const y=window.scrollY, activeId=document.activeElement?.id;
+      const selectionStart=document.activeElement?.selectionStart, selectionEnd=document.activeElement?.selectionEnd;
+      render();window.scrollTo({top:y,behavior:'instant'});
+      if(activeId){const next=document.getElementById(activeId);if(next){next.focus({preventScroll:true});if(typeof selectionStart==='number' && typeof next.setSelectionRange==='function')next.setSelectionRange(selectionStart,selectionEnd);}}
     }
   }
 }
@@ -645,50 +648,18 @@ if (!location.hash) location.hash = '#compte';
 setupInstall();
 setupPersistentPlayer();
 render();
-if(DPC){syncDpcSession();loadDpcCatalog();setInterval(loadDpcCatalog,10000);}
+if(DPC){syncDpcSession();loadDpcCatalog();setInterval(loadDpcCatalog,60000);}
 
-/* Actualisation automatique : cache de l'application + page toutes les 10 secondes.
-   Le lecteur et une transaction de paiement ont toujours la priorité. */
-window.DPC_SET_PAYMENT_STATE = function(active){
-  window.DPC_PAYMENT_IN_PROGRESS = Boolean(active);
-};
-function dpcIsPaymentInProgress(){
-  return window.DPC_PAYMENT_IN_PROGRESS === true ||
-    Boolean(document.querySelector('[data-payment-status="processing"], [data-payment-in-progress="true"], [aria-busy="true"][data-payment]'));
-}
-function dpcCanRefresh(){
-  // Ne jamais recharger l’écran de connexion ou d’inscription :
-  // l’utilisateur peut être en train de saisir ses informations.
-  if(!window.DPC_USER) return false;
-  const audio=document.getElementById('dpcAudio');
-  return (!audio || audio.paused || audio.ended) && !dpcIsPaymentInProgress();
-}
-async function dpcClearAppCacheAndRefresh(){
-  if(!dpcCanRefresh() || document.visibilityState === 'hidden') return;
-  try{
-    if('caches' in window){
-      const keys=await caches.keys();
-      await Promise.all(keys.filter(key=>key.startsWith('dpc-')).map(key=>caches.delete(key)));
-    }
-  }catch(error){console.warn('DELIVREPARCHRIST: nettoyage du cache différé.',error);}
-  if(dpcCanRefresh()) location.reload();
-}
+/* Mises à jour de l'application : vérification discrète, sans rechargement forcé.
+   Le nouveau Service Worker reste en attente jusqu'à la fermeture naturelle des
+   onglets ouverts. La nouvelle version est active à la prochaine ouverture. */
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')){
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./service-worker.js').then(reg=>{
       reg.update().catch(()=>{});
       setInterval(()=>{
-        reg.update().catch(()=>{});
-        dpcClearAppCacheAndRefresh();
-      },10000);
-    }).catch(()=>{});
-    navigator.serviceWorker.addEventListener('controllerchange',()=>{
-      if(dpcCanRefresh()) location.reload();
-    });
-    document.addEventListener('visibilitychange',()=>{
-      if(document.visibilityState==='visible' && dpcCanRefresh()){
-        // Le prochain cycle reprend le rafraîchissement normal de 10 secondes.
-      }
-    });
+        if(document.visibilityState==='visible') reg.update().catch(()=>{});
+      },5*60*1000);
+    }).catch(error=>console.warn('DELIVREPARCHRIST : vérification des mises à jour indisponible.',error));
   });
 }
