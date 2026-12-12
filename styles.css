@@ -470,3 +470,8 @@ body:has(.persistent-player.is-minimized:not([hidden])){padding-bottom:calc(var(
 .profile-photo-button{width:max-content;padding:7px 11px;border:1px solid var(--line);border-radius:8px;color:var(--orange);font-size:12px;font-weight:700;cursor:pointer}
 .account-profile-panel .profile-form button{min-height:48px;border-radius:12px;font-weight:700}
 @media(min-width:700px){.profile-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.account-profile-panel .profile-form{grid-template-columns:1fr}.account-profile-panel .profile-form button{grid-column:auto}}
+
+/* Connexion : option de session persistante */
+.auth-form .remember-session{display:flex;align-items:center;gap:10px;margin:2px 0 4px;color:var(--muted);font-size:13px;font-weight:500;cursor:pointer}
+.auth-form .remember-session input{width:18px;height:18px;min-height:18px;flex:0 0 18px;margin:0;accent-color:var(--orange)}
+.auth-form .remember-session span{line-height:1.4}
