@@ -1110,3 +1110,13 @@ body:has(#persistentPlayer:not([hidden])){padding-bottom:calc(var(--nav) + env(s
 .library-row .info b,.library-row .info span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .library-play.is-playing{background:#1f8b59;color:#fff}
 @media(max-width:380px){.library-filter{padding:0 12px}.library-search{min-height:43px}}
+
+
+/* Activation simple des notifications après installation */
+.push-onboarding-backdrop{position:fixed;inset:0;z-index:12000;display:grid;place-items:center;padding:20px;background:rgba(0,0,0,.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.push-onboarding-card{width:min(100%,420px);padding:30px 24px 22px;border:1px solid rgba(241,90,36,.38);border-radius:24px;background:linear-gradient(155deg,#21140f 0%,#111 52%,#090909 100%);box-shadow:0 24px 80px #000b;text-align:center}
+.push-onboarding-icon{display:grid;place-items:center;width:58px;height:58px;margin:0 auto 16px;border-radius:18px;background:rgba(241,90,36,.15);color:#ff8a54;font-size:30px}
+.push-onboarding-card h2{margin:9px 0 10px;font-size:clamp(22px,6vw,28px);line-height:1.15}
+.push-onboarding-card p{margin:0 auto 22px;max-width:330px;color:#c7c7c7;font-size:14px;line-height:1.55}
+.push-onboarding-later{display:block;margin:13px auto 0;padding:8px 16px;border:0;background:transparent;color:#aaa;font:inherit;cursor:pointer}
+#dpcPushOnboardingStatus{display:block;min-height:18px;margin-top:10px;color:#ffb08a;font-size:12px}
