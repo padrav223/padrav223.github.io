@@ -1138,3 +1138,38 @@ body:has(#persistentPlayer:not([hidden])){padding-bottom:calc(var(--nav) + env(s
 #dpcPushOnboarding .push-onboarding-card p{margin-bottom:10px;font-size:12px;line-height:1.35}
 #dpcPushOnboarding .btn{min-height:39px;padding-top:8px;padding-bottom:8px;font-size:13px}
 #dpcPushOnboarding .push-onboarding-later{margin-top:3px;padding:6px 12px;font-size:11px}
+
+
+/* Invitations mobiles : format nettement plus discret */
+@media (max-width: 600px) {
+  #installBox .install-modal {
+    width: min(calc(100vw - 48px), 245px) !important;
+    max-width: 245px !important;
+    max-height: 58dvh !important;
+    overflow-y: auto !important;
+    padding: 12px 12px 9px !important;
+    border-radius: 14px !important;
+  }
+  #installBox .install-brand-mark { width: 28px !important; height: 28px !important; margin-bottom: 4px !important; font-size: 17px !important; }
+  #installBox .install-kicker { font-size: 7px !important; }
+  #installBox .install-modal h2 { margin: 4px 0 !important; font-size: 15px !important; line-height: 1.15 !important; }
+  #installBox .install-modal > p { margin: 0 auto 7px !important; font-size: 10px !important; line-height: 1.25 !important; }
+  #installBox .install-action { min-height: 33px !important; padding: 7px 10px !important; font-size: 11px !important; }
+  #installBox .install-later { min-height: 25px !important; margin-top: 1px !important; padding: 4px 9px !important; font-size: 10px !important; }
+  #installBox .install-help { margin-bottom: 6px !important; padding: 7px !important; font-size: 9px !important; line-height: 1.25 !important; }
+
+  #dpcPushOnboarding .push-onboarding-card {
+    width: min(calc(100vw - 48px), 245px) !important;
+    max-width: 245px !important;
+    max-height: 58dvh !important;
+    overflow-y: auto !important;
+    padding: 12px 12px 9px !important;
+    border-radius: 14px !important;
+  }
+  #dpcPushOnboarding .push-onboarding-icon { width: 28px !important; height: 28px !important; margin-bottom: 4px !important; font-size: 16px !important; }
+  #dpcPushOnboarding .push-onboarding-kicker { font-size: 7px !important; }
+  #dpcPushOnboarding .push-onboarding-card h2 { margin: 4px 0 !important; font-size: 15px !important; line-height: 1.15 !important; }
+  #dpcPushOnboarding .push-onboarding-card p { margin-bottom: 7px !important; font-size: 10px !important; line-height: 1.25 !important; }
+  #dpcPushOnboarding .btn { min-height: 33px !important; padding: 7px 10px !important; font-size: 11px !important; }
+  #dpcPushOnboarding .push-onboarding-later { margin-top: 1px !important; padding: 4px 9px !important; font-size: 10px !important; }
+}
