@@ -649,3 +649,8 @@ body:has(.persistent-player.is-minimized:not([hidden])){padding-bottom:calc(var(
 
 /* Suppression du visuel familial des écrans d'authentification et de lancement */
 .auth-family-visual,.launch-family{display:none!important}
+
+
+/* Logo légèrement agrandi uniquement sur connexion et création de compte */
+.auth-view .brand{width:min(310px,80vw)}
+@media(max-width:480px){.auth-view .brand{width:min(300px,78vw)}}
