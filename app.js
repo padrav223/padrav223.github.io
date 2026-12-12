@@ -424,24 +424,40 @@ let authMode = 'login';
 const DPC_OAUTH_READY = {google:false,facebook:false};
 function authFormMarkup(){ const remember=localStorage.getItem('dpc_remember_session')!=='false'; return '<div class="auth-card"><div class="auth-tabs"><button class="auth-tab '+(authMode==='login'?'active':'')+'" data-auth-mode="login" type="button">Se connecter</button><button class="auth-tab '+(authMode==='signup'?'active':'')+'" data-auth-mode="signup" type="button">Créer un compte</button></div>'+(authMode==='login'?'<form id="loginForm" class="auth-form"><label>E-mail<input name="email" type="email" autocomplete="username" required></label><label>Mot de passe<input name="password" type="password" autocomplete="current-password" required></label><label class="remember-session"><input name="remember" type="checkbox" '+(remember?'checked':'')+'><span>Rester connecté sur cet appareil</span></label><button class="btn btn-primary btn-block" type="submit">Se connecter</button></form>':'<form id="signupForm" class="auth-form"><label>Nom<input name="full_name" autocomplete="name" required></label><label>Téléphone<input name="phone" type="tel" autocomplete="tel" required></label><label>E-mail<input name="email" type="email" autocomplete="email" required></label><label>Mot de passe<input name="password" type="password" autocomplete="new-password" minlength="8" required></label><button class="btn btn-primary btn-block" type="submit">Créer mon compte</button></form>')+'<div class="auth-divider"><span>ou continuer avec</span></div><div class="social-auth"><button class="social-btn google-btn" type="button" data-oauth="google"><span class="google-mark" aria-hidden="true">G</span>Continuer avec Google</button><button class="social-btn facebook-btn" type="button" data-oauth="facebook"><span class="facebook-mark" aria-hidden="true">f</span>Continuer avec Facebook</button></div><p class="auth-note">Vos identifiants ne sont pas enregistrés en clair. La session est conservée de façon sécurisée par le navigateur.</p></div>'; }
 function pageAccount(){
-  const user=window.DPC_USER;
-  if(!user) return '<section class="auth-shell auth-shell-music">'+authFormMarkup()+'</section>';
-  const p=state.profile||{}, name=p.full_name||user.user_metadata?.full_name||user.email||'Mon compte', phone=p.phone||user.user_metadata?.phone||'', avatar=p.avatar_url||user.user_metadata?.avatar_url||user.user_metadata?.picture||'';
-  const initials=name.trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();
-  return '<section class="account-page">'+
-    '<section class="account-panel dpc-rewards-panel"><div class="account-section-title"><div><span class="kicker">DPC REWARDS</span><h2>Ma fidélité</h2></div><strong class="rewards-balance">'+Number(state.loyaltyPoints||0)+' pts</strong></div><p class="lead">Gagnez 1 point pour chaque 100 FCFA d’achat confirmé. Objectif de récompense : 100 points = 500 FCFA de réduction. L’échange sera activé dans une prochaine étape.</p><small>Vos points sont crédités automatiquement après confirmation du paiement.</small></section>'+
-    '<header class="account-hero account-hero-new"><div class="account-avatar">'+(avatar?'<img src="'+esc(avatar)+'" alt="Photo de profil">':'<span>'+esc(initials||'♪')+'</span>')+'</div><div class="account-identity"><span class="kicker">MON ESPACE</span><h1>'+esc(name)+'</h1><p>'+esc(user.email||'')+'</p><p>'+esc(phone||'Téléphone non renseigné')+'</p></div></header>'+
-    '<section class="account-shortcuts" aria-label="Accès rapides">'+
-      '<a class="account-shortcut" href="#bibliotheque"><span class="account-shortcut-icon">♫</span><span><b>Ma bibliothèque</b><small>Retrouver mes achats et écouter</small></span><strong>›</strong></a>'+
-      '<a class="account-shortcut" href="#boutique"><span class="account-shortcut-icon">⌕</span><span><b>Découvrir la boutique</b><small>Albums et singles</small></span><strong>›</strong></a>'+ 
-      '<a class="account-shortcut" href="#factures"><span class="account-shortcut-icon">▤</span><span><b>Mes factures</b><small>Consulter et conserver mes factures PDF</small></span><strong>›</strong></a>'+
-    '</section>'+
-    '<section class="account-panel account-profile-panel"><div class="account-section-title"><div><span class="kicker">INFORMATIONS</span><h2>Mon profil</h2></div></div><form id="profileForm" class="profile-form"><div class="profile-fields"><label>Nom complet<input name="full_name" value="'+esc(p.full_name||user.user_metadata?.full_name||'')+'" placeholder="Votre nom complet" required minlength="2" maxlength="100"></label><label>Téléphone<input name="phone" type="tel" value="'+esc(phone)+'" placeholder="Ex. 70 00 00 00" minlength="6" maxlength="24"></label></div><div class="profile-photo-row"><div class="profile-photo-preview">'+(avatar?'<img src="'+esc(avatar)+'" alt="">':'<span>'+esc(initials||'♪')+'</span>')+'</div><div class="profile-photo-copy"><b>Photo de profil</b><small>JPG, PNG ou WebP · 3 Mo maximum</small><label class="profile-photo-button" for="avatarFile">Choisir une photo</label><input id="avatarFile" type="file" accept="image/jpeg,image/png,image/webp"></div></div><button class="btn btn-primary" type="submit">Enregistrer les modifications</button></form></section>'+
-    '<a class="account-shortcut" href="#bibliotheque"><span class="account-shortcut-icon">♥</span><span><b>Mes favoris</b><small>Retrouver les titres enregistrés</small></span><strong>›</strong></a>'+
-    '<section class="account-panel notification-settings"><div class="account-section-title"><div><span class="kicker">RESTER INFORMÉ</span><h2>Notifications</h2></div></div><p class="lead">Recevez une alerte pour chaque nouvel album, single ou promotion, même lorsque l’application est fermée.</p><button class="btn btn-primary btn-block" id="enablePushBtn" type="button">Activer les notifications</button><small class="notification-status" id="pushStatus">Autorisation à configurer sur cet appareil.</small></section>'+    '<button class="btn btn-ghost btn-block logout-button" id="logoutBtn" type="button">Se déconnecter</button>'+
-    '</section>';
+ const user=window.DPC_USER;
+ if(!user)return '<section class="auth-shell auth-shell-music">'+authFormMarkup()+'</section>';
+ const p=state.profile||{},name=p.full_name||user.user_metadata?.full_name||user.email||'Mon compte',phone=p.phone||user.user_metadata?.phone||'',avatar=p.avatar_url||user.user_metadata?.avatar_url||user.user_metadata?.picture||'';
+ const initials=name.trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();
+ return '<section class="account-page account-page-tabs">'+
+ '<header class="account-hero account-hero-new"><div class="account-avatar">'+(avatar?'<img src="'+esc(avatar)+'" alt="Photo de profil">':'<span>'+esc(initials||'♪')+'</span>')+'</div><div class="account-identity"><span class="kicker">MON ESPACE</span><h1>'+esc(name)+'</h1><p>'+esc(user.email||'')+'</p><p>'+esc(phone||'Téléphone non renseigné')+'</p></div></header>'+
+ '<nav class="account-tabs" role="tablist" aria-label="Rubriques de mon compte">'+
+ '<button class="account-tab is-active" type="button" role="tab" aria-selected="true" data-account-tab="overview">Aperçu</button>'+
+ '<button class="account-tab" type="button" role="tab" aria-selected="false" data-account-tab="profile">Mon profil</button>'+
+ '<button class="account-tab" type="button" role="tab" aria-selected="false" data-account-tab="rewards">Fidélité</button>'+
+ '<button class="account-tab" type="button" role="tab" aria-selected="false" data-account-tab="notifications">Notifications</button></nav>'+
+ '<section class="account-tab-panel is-active" role="tabpanel" data-account-panel="overview">'+
+ '<div class="account-shortcuts" aria-label="Accès rapides">'+
+ '<a class="account-shortcut" href="#bibliotheque"><span class="account-shortcut-icon">♫</span><span><b>Ma bibliothèque et mes favoris</b><small>Retrouver vos achats et titres enregistrés</small></span><strong>›</strong></a>'+
+ '<a class="account-shortcut" href="#boutique"><span class="account-shortcut-icon">⌕</span><span><b>Découvrir la boutique</b><small>Albums et singles</small></span><strong>›</strong></a>'+
+ '<a class="account-shortcut" href="#factures"><span class="account-shortcut-icon">▤</span><span><b>Mes factures</b><small>Consulter et enregistrer vos factures PDF</small></span><strong>›</strong></a></div>'+
+ '<div class="account-panel account-summary-note"><span class="kicker">VOTRE COMPTE</span><p>Gérez vos informations, votre fidélité et vos notifications depuis les onglets ci-dessus.</p></div></section>'+
+ '<section class="account-tab-panel" role="tabpanel" data-account-panel="profile" hidden><section class="account-panel account-profile-panel">'+
+ '<div class="account-section-title"><div><span class="kicker">INFORMATIONS PERSONNELLES</span><h2>Mon profil</h2></div></div>'+
+ '<form id="profileForm" class="profile-form"><div class="profile-fields">'+
+ '<label>Nom complet<input name="full_name" value="'+esc(p.full_name||user.user_metadata?.full_name||'')+'" placeholder="Votre nom complet" required minlength="2" maxlength="100" autocomplete="name"></label>'+
+ '<label>Téléphone<input name="phone" type="tel" value="'+esc(phone)+'" placeholder="Ex. 70 00 00 00" minlength="6" maxlength="24" autocomplete="tel"></label></div>'+
+ '<div class="profile-photo-row"><div class="profile-photo-preview" data-avatar-preview>'+(avatar?'<img src="'+esc(avatar)+'" alt="Aperçu de la photo de profil">':'<span>'+esc(initials||'♪')+'</span>')+'</div>'+
+ '<div class="profile-photo-copy"><b>Photo de profil</b><small>JPG, PNG ou WebP · 3 Mo maximum</small><label class="profile-photo-button" for="avatarFile">Choisir une photo</label><input id="avatarFile" name="avatar" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Choisir une photo de profil"></div></div>'+
+ '<button class="btn btn-primary" type="submit">Enregistrer les modifications</button><p class="profile-form-status" id="profileFormStatus" role="status" aria-live="polite"></p></form></section></section>'+
+ '<section class="account-tab-panel" role="tabpanel" data-account-panel="rewards" hidden><section class="account-panel dpc-rewards-panel">'+
+ '<div class="account-section-title"><div><span class="kicker">DPC REWARDS</span><h2>Ma fidélité</h2></div><strong class="rewards-balance">'+Number(state.loyaltyPoints||0)+' pts</strong></div>'+
+ '<p class="lead">Gagnez 1 point pour chaque 100 FCFA d’achat confirmé.</p><div class="rewards-info"><strong>Objectif : 100 points = 500 FCFA de réduction</strong><small>L’échange des points n’est pas encore activé. Vos points sont crédités après confirmation du paiement.</small></div></section></section>'+
+ '<section class="account-tab-panel" role="tabpanel" data-account-panel="notifications" hidden><section class="account-panel notification-settings">'+
+ '<div class="account-section-title"><div><span class="kicker">RESTER INFORMÉ</span><h2>Notifications</h2></div></div>'+
+ '<p class="lead">Recevez une alerte pour les nouveaux albums, singles et promotions, même lorsque l’application est fermée.</p>'+
+ '<button class="btn btn-primary btn-block" id="enablePushBtn" type="button">Activer les notifications</button><small class="notification-status" id="pushStatus">Vérification de cet appareil…</small></section></section>'+
+ '<button class="btn btn-ghost btn-block logout-button" id="logoutBtn" type="button">Se déconnecter</button></section>';
 }
-
 const ROUTES = {accueil: pageHome, boutique: pageShop, bibliotheque: pageLibrary, panier: pageCart, compte: pageAccount, factures: pageInvoices};
 const NAV_FOR = {accueil:'accueil', boutique:'boutique', produit:'boutique', bibliotheque:'bibliotheque', lecteur:'bibliotheque', panier:'panier', compte:'compte', factures:'compte'};
 
@@ -609,6 +625,20 @@ document.addEventListener('input', e => {
 
 window.addEventListener('hashchange', render);
 
+// Navigation par onglets dans la page Compte.
+document.addEventListener('click',e=>{
+ const tab=e.target.closest('[data-account-tab]');if(!tab)return;
+ const page=tab.closest('.account-page-tabs');if(!page)return;
+ const selected=tab.dataset.accountTab;
+ page.querySelectorAll('[data-account-tab]').forEach(b=>{const active=b===tab;b.classList.toggle('is-active',active);b.setAttribute('aria-selected',active?'true':'false');});
+ page.querySelectorAll('[data-account-panel]').forEach(p=>{const active=p.dataset.accountPanel===selected;p.hidden=!active;p.classList.toggle('is-active',active);});
+});
+document.addEventListener('change',e=>{
+ if(e.target.id!=='avatarFile')return;
+ const file=e.target.files&&e.target.files[0],preview=document.querySelector('[data-avatar-preview]');if(!preview||!file)return;
+ if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>3145728){e.target.value='';toast('Photo invalide : JPG, PNG ou WebP, 3 Mo maximum.');return;}
+ const reader=new FileReader();reader.onload=()=>{preview.innerHTML='<img src="'+esc(String(reader.result))+'" alt="Aperçu de la nouvelle photo">';};reader.readAsDataURL(file);
+});
 // Account actions use delegated events so they survive re-rendering.
 document.addEventListener('click',async e=>{const b=e.target.closest('#logoutBtn');if(!b)return;e.preventDefault();b.disabled=true;b.textContent='Déconnexion…';try{const {error}=await DPC.auth.signOut({scope:'local'});if(error)throw error;window.DPC_USER=null;clearPersistentPlayer();state.profile=null;state.favorites=[];state.owned=[];authMode='login';render();toast('Vous êtes déconnecté.');}catch(err){b.disabled=false;b.textContent='Se déconnecter';toast(err.message||'Déconnexion impossible.');}});
 document.addEventListener('submit',async e=>{
@@ -624,7 +654,33 @@ document.addEventListener('submit',async e=>{
   if(result.error)return toast(result.error.message.includes('row-level security')?'Seuls les acheteurs vérifiés peuvent publier un avis.':result.error.message);
   toast('Merci pour votre avis !');await loadProductReviews(productId);
 });
-document.addEventListener('submit',async e=>{if(e.target.id!=='profileForm')return;e.preventDefault();const form=e.target,btn=form.querySelector('[type=submit]'),fd=new FormData(form),full_name=String(fd.get('full_name')||'').trim(),phone=String(fd.get('phone')||'').trim(),file=form.querySelector('#avatarFile').files[0];btn.disabled=true;btn.textContent='Enregistrement…';try{let avatar_url=state.profile?.avatar_url||null;if(file){if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>3145728)throw new Error('Photo invalide (JPG, PNG ou WebP, 3 Mo max).');const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg',path=window.DPC_USER.id+'/profile.'+ext;const up=await DPC.storage.from('dpc-avatars').upload(path,file,{upsert:true,contentType:file.type});if(up.error)throw up.error;avatar_url=DPC.storage.from('dpc-avatars').getPublicUrl(path).data.publicUrl+'?v='+Date.now();}const r=await DPC.from('profiles').upsert({id:window.DPC_USER.id,full_name,phone,avatar_url,updated_at:new Date().toISOString()},{onConflict:'id'});if(r.error)throw r.error;state.profile={full_name,phone,avatar_url};render();toast('Profil mis à jour.');}catch(err){btn.disabled=false;btn.textContent='Enregistrer mon profil';toast(err.message||'Erreur profil.');}});
+document.addEventListener('submit',async e=>{
+ if(e.target.id!=='profileForm')return;e.preventDefault();
+ if(!DPC||!window.DPC_USER)return toast('Session expirée. Reconnectez-vous.');
+ const form=e.target,btn=form.querySelector('[type=submit]'),status=$('#profileFormStatus'),fd=new FormData(form);
+ const full_name=String(fd.get('full_name')||'').trim(),phone=String(fd.get('phone')||'').trim(),file=form.querySelector('#avatarFile')?.files?.[0];
+ if(full_name.length<2)return toast('Le nom doit contenir au moins 2 caractères.');
+ btn.disabled=true;btn.textContent='Enregistrement…';if(status)status.textContent='';
+ try{
+  let avatar_url=state.profile?.avatar_url||window.DPC_USER.user_metadata?.avatar_url||null;
+  if(file){
+   if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>3145728)throw new Error('Photo invalide (JPG, PNG ou WebP, 3 Mo maximum).');
+   const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg',path=window.DPC_USER.id+'/profile.'+ext;
+   const up=await DPC.storage.from('dpc-avatars').upload(path,file,{upsert:true,contentType:file.type,cacheControl:'3600'});
+   if(up.error)throw up.error;
+   avatar_url=DPC.storage.from('dpc-avatars').getPublicUrl(path).data.publicUrl+'?v='+Date.now();
+  }
+  const r=await DPC.from('profiles').upsert({id:window.DPC_USER.id,full_name,phone,avatar_url,updated_at:new Date().toISOString()},{onConflict:'id'});
+  if(r.error)throw r.error;
+  state.profile={...(state.profile||{}),full_name,phone,avatar_url};
+  window.DPC_USER={...window.DPC_USER,user_metadata:{...(window.DPC_USER.user_metadata||{}),full_name,phone,avatar_url}};
+  render();toast('Profil mis à jour.');
+ }catch(err){
+  console.error('Enregistrement du profil :',err);
+  if(status)status.textContent=err.message||'Impossible d’enregistrer le profil.';
+  btn.disabled=false;btn.textContent='Enregistrer les modifications';
+ }
+});
 /* ---------- Installation PWA : invitation à chaque visite ---------- */
 const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const isStandalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
