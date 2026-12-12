@@ -211,17 +211,17 @@ async function loadPlayerTracks(productId){
   const secured=[];
   for(const track of tracks){
     if(!track.audio_path)continue;
-    const [play,download]=await Promise.all([
-      DPC.storage.from('dpc-audio').createSignedUrl(track.audio_path,3600),
-      DPC.storage.from('dpc-audio').createSignedUrl(track.audio_path,3600,{download:(track.title||pTitle(productId))+'.mp3'})
-    ]);
-    if(play.error || download.error){console.warn('Audio sécurisé:',play.error||download.error);continue;}
-    secured.push({...track,playUrl:play.data.signedUrl,downloadUrl:download.data.signedUrl});
+    // URL de lecture privée uniquement : aucun lien de téléchargement n'est créé.
+    const play=await DPC.storage.from('dpc-audio').createSignedUrl(track.audio_path,300);
+    if(play.error){console.warn('Audio sécurisé:',play.error);continue;}
+    secured.push({...track,playUrl:play.data.signedUrl});
   }
   if(!secured.length){host.innerHTML='<div class="empty"><h2>Fichier audio inaccessible</h2><p>Le stockage sécurisé a refusé la lecture. Contactez l’administration.</p></div>';return;}
-  host.innerHTML='<div class="player-art">'+cover(pid(productId))+'</div><div class="player-main"><div class="player-track-title" id="playerTrackTitle">'+esc(secured[0].title||'Piste 1')+'</div><audio id="dpcAudio" controls preload="metadata" playsinline src="'+esc(secured[0].playUrl)+'"></audio><div class="player-actions"><a class="btn btn-primary" id="playerDownload" href="'+esc(secured[0].downloadUrl)+'" rel="noopener">Télécharger ce titre</a></div><div class="player-track-list">'+secured.map((t,i)=>'<button type="button" class="player-track '+(i===0?'active':'')+'" data-player-track="'+i+'"><span class="player-track-number">'+String(i+1).padStart(2,'0')+'</span><span>'+esc(t.title||('Piste '+(i+1)))+'</span><span>▶</span></button>').join('')+'</div></div>';
+  host.innerHTML='<div class="player-art">'+cover(pid(productId))+'</div><div class="player-main"><div class="player-track-title" id="playerTrackTitle">'+esc(secured[0].title||'Piste 1')+'</div><audio id="dpcAudio" controls controlsList="nodownload noplaybackrate noremoteplayback" disablepictureinpicture disableremoteplayback preload="metadata" playsinline src="'+esc(secured[0].playUrl)+'"></audio><p class="player-protection-note">Écoute en ligne réservée à votre compte. Le téléchargement n’est pas proposé.</p><div class="player-track-list">'+secured.map((t,i)=>'<button type="button" class="player-track '+(i===0?'active':'')+'" data-player-track="'+i+'"><span class="player-track-number">'+String(i+1).padStart(2,'0')+'</span><span>'+esc(t.title||('Piste '+(i+1)))+'</span><span>▶</span></button>').join('')+'</div></div>';
   host.dataset.ready='1';
   host._tracks=secured;
+  const audio=$('#dpcAudio');
+  if(audio) audio.addEventListener('contextmenu',e=>e.preventDefault());
 }
 function pTitle(productId){return pid(productId)?.title||'Audio';}
 
@@ -288,6 +288,7 @@ function render(){
   else html = (ROUTES[name] || pageHome)();
   if (name !== 'lecteur'){ trackIdx = 0; pos = 0; }
   $('#app').innerHTML = html;
+  if(window.DPC_CLEAR_ERROR) window.DPC_CLEAR_ERROR();
   const key = NAV_FOR[name] || 'accueil';
   document.querySelectorAll('.mobile-nav [data-route]').forEach(a => {
     a.toggleAttribute('aria-current', false);
@@ -356,7 +357,7 @@ document.addEventListener('click', async e => {
     persist(); toast(state.offline.includes(id) ? 'Disponible hors ligne.' : 'Retiré du hors ligne.');
     return render();
   }
-  if (t.dataset.playerTrack !== undefined){const host=$('#playerContent'),tracks=host?host._tracks:null,index=Number(t.dataset.playerTrack),track=tracks?.[index],audio=$('#dpcAudio');if(!track||!audio)return;audio.pause();audio.src=track.playUrl;audio.load();$('#playerTrackTitle').textContent=track.title||('Piste '+(index+1));$('#playerDownload').href=track.downloadUrl;document.querySelectorAll('[data-player-track]').forEach((b,i)=>b.classList.toggle('active',i===index));audio.play().catch(()=>toast('Touchez Lecture pour démarrer le titre.'));return;}
+  if (t.dataset.playerTrack !== undefined){const host=$('#playerContent'),tracks=host?host._tracks:null,index=Number(t.dataset.playerTrack),track=tracks?.[index],audio=$('#dpcAudio');if(!track||!audio)return;audio.pause();audio.src=track.playUrl;audio.load();$('#playerTrackTitle').textContent=track.title||('Piste '+(index+1));document.querySelectorAll('[data-player-track]').forEach((b,i)=>b.classList.toggle('active',i===index));audio.play().catch(()=>toast('Touchez Lecture pour démarrer le titre.'));return;}
    if (t.dataset.toggle !== undefined) return togglePlay();
   if (t.dataset.prev !== undefined || t.dataset.next !== undefined){
     const p = pid(currentRoute().id); const n = p ? p.tracks : 1;
