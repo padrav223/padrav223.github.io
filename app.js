@@ -365,7 +365,7 @@ function pageCart(){
 let authMode = 'login';
 // Les fournisseurs OAuth renvoient HTTP 400 dans Supabase tant que leurs identifiants ne sont pas configurés.
 const DPC_OAUTH_READY = {google:false,facebook:false};
-function authFormMarkup(){ return '<div class="auth-card"><div class="auth-tabs"><button class="auth-tab '+(authMode==='login'?'active':'')+'" data-auth-mode="login" type="button">Se connecter</button><button class="auth-tab '+(authMode==='signup'?'active':'')+'" data-auth-mode="signup" type="button">Créer un compte</button></div>'+(authMode==='login'?'<form id="loginForm" class="auth-form"><label>E-mail<input name="email" type="email" required></label><label>Mot de passe<input name="password" type="password" required></label><button class="btn btn-primary btn-block" type="submit">Se connecter</button></form>':'<form id="signupForm" class="auth-form"><label>Nom<input name="full_name" required></label><label>Téléphone<input name="phone" required></label><label>E-mail<input name="email" type="email" required></label><label>Mot de passe<input name="password" type="password" minlength="8" required></label><button class="btn btn-primary btn-block" type="submit">Créer mon compte</button></form>')+'<div class="auth-divider"><span>ou continuer avec</span></div><div class="social-auth"><button class="social-btn google-btn" type="button" data-oauth="google"><span class="google-mark" aria-hidden="true">G</span>Continuer avec Google</button><button class="social-btn facebook-btn" type="button" data-oauth="facebook"><span class="facebook-mark" aria-hidden="true">f</span>Continuer avec Facebook</button></div><p class="auth-note">La connexion Google et Facebook sera activée après configuration sécurisée des fournisseurs.</p></div>'; }
+function authFormMarkup(){ const remember=localStorage.getItem('dpc_remember_session')!=='false'; return '<div class="auth-card"><div class="auth-tabs"><button class="auth-tab '+(authMode==='login'?'active':'')+'" data-auth-mode="login" type="button">Se connecter</button><button class="auth-tab '+(authMode==='signup'?'active':'')+'" data-auth-mode="signup" type="button">Créer un compte</button></div>'+(authMode==='login'?'<form id="loginForm" class="auth-form"><label>E-mail<input name="email" type="email" autocomplete="username" required></label><label>Mot de passe<input name="password" type="password" autocomplete="current-password" required></label><label class="remember-session"><input name="remember" type="checkbox" '+(remember?'checked':'')+'><span>Rester connecté sur cet appareil</span></label><button class="btn btn-primary btn-block" type="submit">Se connecter</button></form>':'<form id="signupForm" class="auth-form"><label>Nom<input name="full_name" autocomplete="name" required></label><label>Téléphone<input name="phone" type="tel" autocomplete="tel" required></label><label>E-mail<input name="email" type="email" autocomplete="email" required></label><label>Mot de passe<input name="password" type="password" autocomplete="new-password" minlength="8" required></label><button class="btn btn-primary btn-block" type="submit">Créer mon compte</button></form>')+'<div class="auth-divider"><span>ou continuer avec</span></div><div class="social-auth"><button class="social-btn google-btn" type="button" data-oauth="google"><span class="google-mark" aria-hidden="true">G</span>Continuer avec Google</button><button class="social-btn facebook-btn" type="button" data-oauth="facebook"><span class="facebook-mark" aria-hidden="true">f</span>Continuer avec Facebook</button></div><p class="auth-note">Vos identifiants ne sont pas enregistrés en clair. La session est conservée de façon sécurisée par le navigateur.</p></div>'; }
 function pageAccount(){
   const user=window.DPC_USER;
   if(!user) return '<section class="auth-shell"><div class="auth-intro"><span class="kicker">Bienvenue</span><h1>La musique qui nourrit votre foi.</h1><p class="lead">Connectez-vous pour retrouver vos achats.</p></div>'+authFormMarkup()+'</section>';
@@ -379,7 +379,7 @@ function pageAccount(){
       '<a class="account-shortcut" href="#bibliotheque"><span class="account-shortcut-icon">♫</span><span><b>Ma bibliothèque</b><small>Retrouver mes achats et écouter</small></span><strong>›</strong></a>'+
       '<a class="account-shortcut" href="#boutique"><span class="account-shortcut-icon">⌕</span><span><b>Découvrir la boutique</b><small>Albums et singles</small></span><strong>›</strong></a>'+
     '</section>'+
-    '<section class="account-panel account-profile-panel"><div class="account-section-title"><div><span class="kicker">VOS COORDONNÉES</span><h2>Informations personnelles</h2><p class="profile-intro">Gardez vos informations à jour.</p></div></div><form id="profileForm" class="profile-form"><div class="profile-fields"><label>Nom complet<input name="full_name" value="'+esc(p.full_name||user.user_metadata?.full_name||'')+'" placeholder="Votre nom complet" required minlength="2" maxlength="100"></label><label>Numéro de téléphone<input name="phone" type="tel" value="'+esc(phone)+'" placeholder="Ex. 70 00 00 00" minlength="6" maxlength="24"></label></div><div class="profile-photo-row"><div class="profile-photo-preview">'+(avatar?'<img src="'+esc(avatar)+'" alt="">':'<span>'+esc(initials||'♪')+'</span>')+'</div><div class="profile-photo-copy"><b>Photo de profil</b><small>JPG, PNG ou WebP · 3 Mo maximum</small><label class="profile-photo-button" for="avatarFile">Choisir une photo</label><input id="avatarFile" type="file" accept="image/jpeg,image/png,image/webp"></div></div><button class="btn btn-primary" type="submit">Enregistrer mon profil</button></form></section>'+
+    '<section class="account-panel account-profile-panel"><div class="account-section-title"><div><span class="kicker">INFORMATIONS</span><h2>Mon profil</h2></div></div><form id="profileForm" class="profile-form"><div class="profile-fields"><label>Nom complet<input name="full_name" value="'+esc(p.full_name||user.user_metadata?.full_name||'')+'" placeholder="Votre nom complet" required minlength="2" maxlength="100"></label><label>Téléphone<input name="phone" type="tel" value="'+esc(phone)+'" placeholder="Ex. 70 00 00 00" minlength="6" maxlength="24"></label></div><div class="profile-photo-row"><div class="profile-photo-preview">'+(avatar?'<img src="'+esc(avatar)+'" alt="">':'<span>'+esc(initials||'♪')+'</span>')+'</div><div class="profile-photo-copy"><b>Photo de profil</b><small>JPG, PNG ou WebP · 3 Mo maximum</small><label class="profile-photo-button" for="avatarFile">Choisir une photo</label><input id="avatarFile" type="file" accept="image/jpeg,image/png,image/webp"></div></div><button class="btn btn-primary" type="submit">Enregistrer les modifications</button></form></section>'+
     '<section class="account-panel account-favorites-panel"><div class="head"><div><span class="kicker">VOTRE SÉLECTION</span><h2>Mes favoris</h2></div><span class="account-count">'+favs.length+'</span></div>'+favHtml+'</section>'+
     '<button class="btn btn-ghost btn-block logout-button" id="logoutBtn" type="button">Se déconnecter</button>'+
     '</section>';
@@ -545,8 +545,23 @@ function setupInstall(){
 }
 
 /* ---------- Supabase : authentification et catalogue ---------- */
+const dpcAuthStorage={
+  getItem:async key=>{
+    const remember=localStorage.getItem('dpc_remember_session')!=='false';
+    if(remember)return localStorage.getItem(key) ?? sessionStorage.getItem(key);
+    localStorage.removeItem(key);
+    return sessionStorage.getItem(key);
+  },
+  setItem:async(key,value)=>{
+    if(localStorage.getItem('dpc_remember_session')==='false'){
+      sessionStorage.setItem(key,value);
+      localStorage.removeItem(key);
+    }else localStorage.setItem(key,value);
+  },
+  removeItem:async key=>{localStorage.removeItem(key);sessionStorage.removeItem(key);}
+};
 const DPC = window.supabase && window.DPC_SUPABASE_URL && window.DPC_SUPABASE_KEY
-  ? window.supabase.createClient(window.DPC_SUPABASE_URL, window.DPC_SUPABASE_KEY) : null;
+  ? window.supabase.createClient(window.DPC_SUPABASE_URL, window.DPC_SUPABASE_KEY,{auth:{storage:dpcAuthStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}) : null;
 window.DPC_USER = null;
 let dpcAuthReady = !DPC;
 async function syncDpcSession(){
@@ -614,7 +629,7 @@ function bindDpcForms(){
   const lf=$('#loginForm'); if(lf) lf.addEventListener('submit',async e=>{
     e.preventDefault(); if(!DPC) return toast('Connexion serveur indisponible.');
     const submit=lf.querySelector('[type=submit]'); submit.disabled=true;
-    const f=new FormData(lf); const {data,error}=await DPC.auth.signInWithPassword({email:String(f.get('email')).trim(),password:String(f.get('password'))});
+    const f=new FormData(lf);localStorage.setItem('dpc_remember_session',f.get('remember')==='on'?'true':'false');const {data,error}=await DPC.auth.signInWithPassword({email:String(f.get('email')).trim(),password:String(f.get('password'))});
     submit.disabled=false;
     if(error) return toast(error.message); window.DPC_USER=data.user; location.hash='#accueil'; await syncDpcSession(); toast('Connexion réussie.');
   });
