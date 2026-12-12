@@ -352,15 +352,8 @@ function pageCart(){
       </div>`).join('')}</div>
     <div class="total"><span>Total</span><span>${money(cartTotal())}</span></div>
     <button class="btn btn-ghost btn-block" type="button" data-clear-cart>Vider complètement le panier</button>
-    <fieldset class="pay" style="border:0;padding:0;margin:0">
-      <legend class="kicker" style="margin-bottom:10px">Moyen de paiement</legend>
-      <label><input type="radio" name="pay" value="orange" checked> Orange Money</label>
-      <label><input type="radio" name="pay" value="moov"> Moov Money</label>
-      <label><input type="radio" name="pay" value="wave"> Wave</label>
-      <label><input type="radio" name="pay" value="card"> Carte bancaire</label>
-    </fieldset>
-    <button class="btn btn-primary btn-block" type="button" disabled>Paiement bientôt disponible</button>
-    <div class="notice">Le paiement Mobile Money et carte sera activé après raccordement du prestataire. Aucun débit ni achat fictif ne sera effectué.</div>`;
+    <button class="btn btn-primary btn-block" type="button" data-saspay-pay>Payer avec SASPay · ${money(cartTotal())}</button>
+    <div class="notice">Paiement sécurisé. Vos morceaux seront ajoutés à votre bibliothèque uniquement après confirmation du paiement par SASPay.</div>`;
 }
 
 let authMode = 'login';
@@ -482,11 +475,25 @@ function tick(){
 /* ---------- Événements ---------- */
 
 document.addEventListener('click', async e => {
-  const t = e.target.closest('[data-add],[data-remove],[data-clear-cart],[data-favorite],[data-filter],[data-artist],[data-pay],[data-clear],[data-offline],[data-toggle],[data-prev],[data-next],[data-track],[data-player-track],[data-player-prev],[data-player-next],[data-player-repeat],[data-player-minimize],[data-player-restore],[data-player-close],[data-player-play]');
+  const t = e.target.closest('[data-add],[data-remove],[data-clear-cart],[data-saspay-pay],[data-favorite],[data-filter],[data-artist],[data-pay],[data-clear],[data-offline],[data-toggle],[data-prev],[data-next],[data-track],[data-player-track],[data-player-prev],[data-player-next],[data-player-repeat],[data-player-minimize],[data-player-restore],[data-player-close],[data-player-play]');
   if (!t) return;
   if (t.dataset.add !== undefined) return addToCart(t.dataset.add);
   if (t.dataset.remove !== undefined){ state.cart = state.cart.filter(id => String(id) !== String(t.dataset.remove) && !isOwned(id)); persist(); return render(); }
   if (t.dataset.clearCart !== undefined){ state.cart=[]; persist(); toast('Panier vidé.'); return render(); }
+  if (t.dataset.saspayPay !== undefined) {
+    if (!DPC || !window.DPC_USER) return toast('Connectez-vous pour effectuer un paiement.');
+    const products=state.cart.filter(id=>!isOwned(id)).map(pid).filter(Boolean);
+    if(!products.length)return toast('Votre panier est vide.');
+    const valid=products.every(p=>/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(p.id)));
+    if(!valid)return toast('Un article du panier est invalide. Actualisez la boutique.');
+    t.disabled=true;const original=t.textContent;t.textContent='Préparation du paiement…';
+    try{
+      const {data,error}=await DPC.functions.invoke('dpc-saspay-checkout',{body:{product_ids:products.map(p=>p.id)}});
+      if(error||!data?.checkout_url)throw new Error(data?.error||error?.message||'Impossible de préparer le paiement.');
+      location.assign(data.checkout_url);
+    }catch(err){t.disabled=false;t.textContent=original;toast(err.message||'Paiement indisponible.');}
+    return;
+  }
   if(t.dataset.favorite!==undefined){if(!window.DPC_USER)return toast('Connectez-vous pour enregistrer vos favoris.');const id=String(t.dataset.favorite),has=state.favorites.includes(id),uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id);if(uuid){const r=has?await DPC.from('favorite_products').delete().eq('user_id',window.DPC_USER.id).eq('product_id',id):await DPC.from('favorite_products').insert({user_id:window.DPC_USER.id,product_id:id});if(r.error)return toast('Erreur lors de la mise à jour des favoris.');}state.favorites=has?state.favorites.filter(x=>x!==id):[...state.favorites,id];store.set('dpc_favorites',state.favorites);return render();}
   if (t.dataset.filter !== undefined){ filter = t.dataset.filter; return render(); }
   if (t.dataset.artist !== undefined){ selectedArtist = t.dataset.artist; query=''; return render(); }
@@ -666,7 +673,13 @@ function bindDpcForms(){
 }
 const originalRender=render;
 render=function(){originalRender();bindDpcForms();setupHomeCarousel();};
-if(DPC){DPC.auth.onAuthStateChange(()=>{setTimeout(syncDpcSession,0)});}
+if(DPC){
+  DPC.auth.onAuthStateChange(()=>{setTimeout(syncDpcSession,0)});
+  let dpcFocusRefreshAt=0;
+  const refreshAfterReturn=()=>{if(document.visibilityState==='hidden'||!window.DPC_USER)return;const now=Date.now();if(now-dpcFocusRefreshAt<4000)return;dpcFocusRefreshAt=now;syncDpcSession();};
+  window.addEventListener('focus',refreshAfterReturn);
+  document.addEventListener('visibilitychange',refreshAfterReturn);
+}
 
 /* ---------- Démarrage ---------- */
 
