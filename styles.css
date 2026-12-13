@@ -1313,3 +1313,21 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh;min-h
 .library-offline-btn:disabled{opacity:.55}
 .offline-state{display:block;color:var(--muted);font-size:11px;margin-top:3px}
 @media(max-width:480px){.library-actions{flex-direction:column;align-items:stretch;gap:5px}.library-actions .library-play,.library-offline-btn{min-height:36px;padding:0 9px;font-size:12px}}
+
+
+/* DELIVREPARCHRIST — connexion : supprimer le vide artificiel sous le formulaire
+   sans modifier la hauteur du formulaire ni les autres écrans. */
+body.auth-view #app.wrap{
+  flex:0 0 auto;
+  min-height:0;
+  padding-bottom:0;
+}
+body.auth-view .auth-shell{
+  padding-top:clamp(24px,4vh,40px);
+  padding-bottom:12px;
+}
+body.auth-view .footer{
+  margin-top:12px;
+  padding-top:20px;
+  padding-bottom:24px;
+}
