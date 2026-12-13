@@ -856,7 +856,7 @@ function dismissPushOnboarding(){
 }
 async function maybePromptPushOnboarding(){
  if(!window.DPC_USER||!DPC||!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))return;
- if(!(isStandalone||localStorage.getItem('dpc_pwa_installed')==='1'))return;
+ if(!(isInstalledPWA||localStorage.getItem('dpc_pwa_installed')==='1'))return;
  if(Notification.permission==='denied'||document.getElementById('dpcPushOnboarding'))return;
  if(Number(localStorage.getItem('dpc_push_prompt_after')||0)>Date.now())return;
  try{
