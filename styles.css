@@ -1365,3 +1365,18 @@ body{padding-bottom:calc(var(--nav) + env(safe-area-inset-bottom,0px) + 16px)}
   .auth-view .auth-shell-music{padding-top:8px!important}
   .auth-view .footer{padding-top:8px!important}
 }
+
+
+/* DELIVREPARCHRIST — historique des notifications transactionnelles */
+.dpc-notification-inbox{margin-top:26px;padding-top:22px;border-top:1px solid var(--line,#dedede)}
+.dpc-notification-inbox h3{margin:0 0 14px;font-size:1.05rem}
+.dpc-notification-item{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:15px 0;border-bottom:1px solid var(--line,#dedede)}
+.dpc-notification-item.is-unread{background:color-mix(in srgb,var(--accent,#d99b37) 7%,transparent);padding:15px 12px;border-radius:12px}
+.dpc-notification-copy{min-width:0;flex:1}
+.dpc-notification-copy strong{display:block;font-size:.96rem}
+.dpc-notification-copy p{margin:5px 0 7px;line-height:1.45}
+.dpc-notification-copy small{font-size:.78rem;opacity:.72}
+.dpc-notification-read{flex:0 0 auto;border:1px solid currentColor;border-radius:9px;padding:8px 10px;background:transparent;color:inherit;font:inherit;font-size:.76rem}
+.dpc-notification-read:disabled{opacity:.5}
+.dpc-notification-empty{padding:18px 12px;border:1px dashed var(--line,#dedede);border-radius:12px;text-align:center;opacity:.75}
+@media(max-width:520px){.dpc-notification-item{display:block}.dpc-notification-read{margin-top:10px}}
