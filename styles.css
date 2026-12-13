@@ -1849,3 +1849,14 @@ body:not(.home-view):not(.auth-view) #app.wrap{
 @media(max-width:360px){
   .product-detail-page .detail-info .detail-description h2{font-size:11px}
 }
+
+
+/* Aligner verticalement le bouton Favoris avec le titre « À propos ». */
+.product-detail-page .detail-artwork-column .detail-favorite{
+  transform:translateY(-28px);
+}
+@media(max-width:600px){
+  .product-detail-page .detail-artwork-column .detail-favorite{
+    transform:translateY(-28px);
+  }
+}
