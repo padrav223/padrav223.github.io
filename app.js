@@ -230,7 +230,7 @@ async function loadProductReviews(productId){
   const rows=rr.data||[], avg=rows.length?rows.reduce((a,x)=>a+x.rating,0)/rows.length:0;
   $('#reviewSummary').innerHTML=rows.length?'★ '+avg.toFixed(1).replace('.',',')+'/5':'Aucune note';
   $('#reviewCount').textContent=rows.length+' avis';
-  $('#reviewsList').innerHTML=rows.length?rows.map(x=>'<article class="review-item"><div class="review-top"><strong>Auditeur vérifié</strong><span class="review-stars" aria-label="'+x.rating+' sur 5">'+('★'.repeat(x.rating))+('☆'.repeat(5-x.rating))+'</span></div><p>'+esc(x.comment)+'</p><small>'+new Date(x.created_at).toLocaleDateString('fr-FR')+'</small></article>').join(''):'<p class="lead">Soyez le premier à partager votre avis après votre achat.</p>';
+  $('#reviewsList').innerHTML=rows.length?rows.map(x=>'<article class="review-item"><div class="review-top"><strong>Auditeur</strong><span class="review-stars" aria-label="'+x.rating+' sur 5">'+('★'.repeat(x.rating))+('☆'.repeat(5-x.rating))+'</span></div><p>'+esc(x.comment)+'</p><small>'+new Date(x.created_at).toLocaleDateString('fr-FR')+'</small></article>').join(''):'<p class="lead">Soyez le premier à partager votre avis après votre achat.</p>';
   const form=$('#reviewForm'); if(form && me.data){form.rating.value=String(me.data.rating);form.comment.value=me.data.comment;}
 }
 function pagePlayer(id){
