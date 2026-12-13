@@ -196,16 +196,20 @@ function pageDetail(id){
           <button class="favorite-detail" type="button" data-favorite="${p.id}" aria-pressed="${state.favorites.includes(String(p.id))}">${favoriteLabel}</button>
         </div>
         <div class="detail-info">
-          <div class="detail-eyebrow"><span class="detail-type">${typeLabel}</span><span>${trackCount} titre${trackCount > 1 ? 's' : ''}</span></div>
-          <h1>${esc(p.title)}</h1>
-          <p class="detail-artist"><span>Interprète</span><strong>${esc(p.artist || 'Artiste non renseigné')}</strong></p>
-          <div class="detail-price-panel"><span>${owned ? 'Votre achat' : 'Prix de vente'}</span><div class="price-big">${owned ? '<span class="chip owned-label">Déjà acheté</span>' : priceHTML(p)}</div></div>
-          <div class="detail-actions">${actions}</div>
-          <div class="detail-social-proof"><span>♫ ${Number(p.salesCount||0)} achat${Number(p.salesCount||0)>1?'s':''}</span><span id="reviewSummary">Chargement des avis…</span></div>
+          <div class="detail-heading-line">
+            <span class="detail-type">${typeLabel}</span>
+            <h1>${esc(p.title)}</h1>
+            <p class="detail-artist"><span>Interprète :</span><strong>${esc(p.artist || 'Artiste non renseigné')}</strong></p>
+          </div>
+          <div class="detail-social-proof"><span>♫ ${Number(p.salesCount||0)} achat${Number(p.salesCount||0)>1?'s':''}</span><span id="reviewSummary">Chargement des avis…</span><span class="detail-track-total">${trackCount} titre${trackCount > 1 ? 's' : ''}</span></div>
           ${description ? `<div class="detail-description"><h2>À propos de ce contenu</h2><p>${esc(description)}</p></div>` : ''}
         </div>
       </section>
       ${tracks}
+      <section class="detail-purchase" aria-label="Achat de cet article">
+        <div class="detail-price-panel"><span>${owned ? 'Votre achat' : 'Prix de vente'}</span><div class="price-big">${owned ? '<span class="chip owned-label">Déjà acheté</span>' : priceHTML(p)}</div></div>
+        <div class="detail-actions">${actions}</div>
+      </section>
       <section class="reviews-section detail-reviews" id="reviewsSection" data-product-id="${esc(p.id)}">
         <div class="head"><div><span class="kicker">COMMUNAUTÉ</span><h2>Avis des auditeurs</h2></div><span class="account-count" id="reviewCount">0 avis</span></div>
         <div id="reviewsList" class="reviews-list"><p class="lead">Chargement des commentaires…</p></div>
