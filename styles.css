@@ -1573,3 +1573,29 @@ body:not(:has(#homeGrid)) .site-header{display:none!important}
 .library-offline-btn{min-height:32px;padding:0 8px;font-size:10px}
 .library-empty-inline{padding:12px;font-size:12px}
 @media(max-width:380px){.library-row{gap:6px;padding:7px}.library-row .thumb{width:42px;height:42px;flex-basis:42px}.library-actions{gap:4px}.library-play{min-height:30px;padding:0 7px;font-size:10px}.library-offline-btn{min-height:30px;padding:0 6px;font-size:9px}}
+
+/* Accueil : agrandir le logo pour mieux occuper l'espace libre de l'en-tête. */
+body:has(#homeGrid) .site-header .bar{
+  justify-content:flex-start!important;
+  min-height:78px!important;
+  height:auto!important;
+  padding-block:8px!important;
+}
+body:has(#homeGrid) .site-header .brand{
+  display:block!important;
+  width:min(360px,76vw)!important;
+  max-width:80vw!important;
+  flex:0 1 auto!important;
+}
+body:has(#homeGrid) .site-header .brand img{
+  display:block;
+  width:100%!important;
+  max-height:64px!important;
+  height:auto!important;
+  object-fit:contain;
+}
+@media(min-width:700px){
+  body:has(#homeGrid) .site-header .bar{min-height:86px!important}
+  body:has(#homeGrid) .site-header .brand{width:min(400px,52vw)!important}
+  body:has(#homeGrid) .site-header .brand img{max-height:70px!important}
+}
