@@ -467,6 +467,22 @@ function renderPlayerQueue(host){
       '<div class="player-track-list full-player-queue-list">'+dpcQueue.map((t,i)=>'<button type="button" class="player-track '+(i===dpcQueueIndex?'active':'')+'" data-player-track="'+i+'"><span class="player-track-number">'+String(i+1).padStart(2,'0')+'</span><span><b>'+esc(t.title||('Piste '+(i+1)))+'</b><small>'+esc((t.productTitle?t.productTitle+' · ':'')+(t.artist||''))+'</small></span><span>'+(i===dpcQueueIndex&&!audio?.paused?'♫':'▶')+'</span></button>').join('')+'</div>'+
     '</div></div>';
   host._tracks=dpcQueue;
+  const playerPage=host.closest('.full-player-page');
+  if(playerPage){
+    let backdrop=playerPage.querySelector('.full-player-blur-layer');
+    if(!backdrop){
+      backdrop=document.createElement('div');
+      backdrop.className='full-player-blur-layer';
+      backdrop.setAttribute('aria-hidden','true');
+      const image=document.createElement('img');
+      image.alt='';
+      backdrop.appendChild(image);
+      playerPage.insertBefore(backdrop,playerPage.firstChild);
+    }
+    const backdropImage=backdrop.querySelector('img');
+    const backdropUrl=artworkUrl(p);
+    if(backdropImage&&backdropImage.getAttribute('src')!==backdropUrl)backdropImage.setAttribute('src',backdropUrl);
+  }
 }
 function showPersistentPlayer(){
   const dock=$('#persistentPlayer'),audio=$('#dpcAudio');
