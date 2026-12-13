@@ -1426,3 +1426,56 @@ body{padding-bottom:calc(var(--nav) + env(safe-area-inset-bottom,0px) + 16px)}
   .account-page-tabs > .account-hero-new .account-avatar{width:58px;height:58px;flex-basis:58px}
   .account-page-tabs > .account-hero-new .account-identity h1{font-size:19px}
 }
+
+
+/* Ajustement ciblé PWA — header du compte et raccord avec la navigation Android */
+.account-page-tabs > .account-hero-new{
+  padding:20px 0 14px!important;
+  margin:0 0 12px!important;
+  gap:13px!important;
+  align-items:center!important;
+}
+.account-page-tabs > .account-hero-new .account-avatar{
+  width:62px!important;
+  height:62px!important;
+  flex:0 0 62px!important;
+}
+.account-page-tabs > .account-hero-new .account-identity{
+  flex:1 1 auto!important;
+  min-width:0!important;
+}
+.account-page-tabs > .account-hero-new .account-identity .kicker{
+  display:block!important;
+  margin:0 0 4px!important;
+  font-size:11px!important;
+  line-height:1.2!important;
+}
+.account-page-tabs > .account-hero-new .account-identity h1{
+  margin:0 0 4px!important;
+  font-size:clamp(19px,4.8vw,25px)!important;
+  line-height:1.12!important;
+  letter-spacing:-.035em!important;
+}
+.account-page-tabs > .account-hero-new .account-identity p{
+  margin:1px 0!important;
+  font-size:12px!important;
+  line-height:1.35!important;
+  overflow-wrap:anywhere!important;
+}
+
+/* Sur l'écran Compte, le footer ne doit pas créer une bande séparée au-dessus de la barre fixe.
+   Les liens restent présents après le contenu, sans grande marge ni ligne décorative. */
+body:has(.account-page-tabs) .footer{
+  margin-top:0!important;
+  padding-top:10px!important;
+  padding-bottom:12px!important;
+  border-top:0!important;
+}
+body:has(.account-page-tabs){
+  padding-bottom:calc(var(--nav) + env(safe-area-inset-bottom,0px))!important;
+}
+@media(max-width:380px){
+  .account-page-tabs > .account-hero-new{padding:18px 0 12px!important;gap:11px!important}
+  .account-page-tabs > .account-hero-new .account-avatar{width:58px!important;height:58px!important;flex-basis:58px!important}
+  .account-page-tabs > .account-hero-new .account-identity h1{font-size:19px!important}
+}
