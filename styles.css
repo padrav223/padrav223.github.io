@@ -1336,7 +1336,10 @@ body.auth-view .footer{
 /* Correctifs UX mobile/PWA — en-tête réservé à l'accueil */
 :root{--nav:82px}
 .site-header{display:none}
-.home-view .site-header{display:block}
+.home-view .site-header,.auth-view .site-header{display:block}
+.auth-view .site-header .bar{justify-content:center;min-height:76px;height:76px}
+.auth-view .brand{width:min(280px,72vw);max-width:80vw}
+
 body{padding-bottom:calc(var(--nav) + env(safe-area-inset-bottom,0px) + 16px)}
 .mobile-nav{
   position:fixed!important;left:0!important;right:0!important;bottom:0!important;
