@@ -1,8 +1,8 @@
 /* DELIVREPARCHRIST — PWA update & offline strategy */
 /* Publication relancée le 13 décembre 2026 ; aucune logique fonctionnelle modifiée. */
-const CACHE = 'dpc-v7.01-20261213';
+const CACHE = 'dpc-v7.02-20261213';
 const SHELL = [
-  './', './index.html', './styles.css?v=20261213-52', './app.js?v=20261213-65',
+  './', './index.html', './styles.css?v=20261213-53', './app.js?v=20261213-65',
   './supabase-config.js', './manifest.webmanifest',
   './assets/logo-delivreparchrist.jpg', './assets/hero-worship.jpg', './assets/family-auth.jpg',
   './assets/cover-adoration.jpg', './assets/cover-louange.jpg', './assets/cover-fidele.jpg', './assets/cover-mafoi.jpg',
