@@ -75,6 +75,7 @@ body:has(.persistent-player:not([hidden]):not(.is-minimized)){padding-bottom:cal
   .mobile-nav a{min-height:42px;flex-direction:row;gap:6px;font-size:11px}
   .mobile-nav svg{width:20px;height:20px;flex-basis:20px}
 }
+@media(min-width:800px){.persistent-player{bottom:100px}}
 @media(prefers-reduced-motion:reduce){
   .mobile-nav a{transition:none}
 }
