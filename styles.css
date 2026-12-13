@@ -1381,3 +1381,63 @@ body:has(.full-player-page) #app.wrap{
   .full-player-page{justify-content:center;padding-top:24px;padding-bottom:24px}
   .full-player-art{width:min(38vw,430px);margin-bottom:30px}
 }
+
+
+/* Fiche produit professionnelle — DELIVREPARCHRIST */
+.detail-page{width:100%;max-width:1080px;margin:0 auto;padding:8px 0 42px}
+.detail-back{display:inline-flex;align-items:center;gap:8px;min-height:42px;color:#c9b7ac;font-size:13px;font-weight:650;text-decoration:none;margin:0 0 16px}
+.detail-back span{font-size:25px;line-height:1;color:var(--orange)}
+.detail-hero{display:grid;grid-template-columns:minmax(0, min(39%,390px)) minmax(0,1fr);gap:clamp(22px,4vw,52px);align-items:center;padding:clamp(16px,3vw,30px);border:1px solid #30231d;border-radius:24px;background:radial-gradient(ellipse at 10% 0%,rgba(255,104,42,.12),transparent 48%),linear-gradient(145deg,#171311,#0c0c0c 70%);box-shadow:0 18px 48px #0004}
+.detail-art-column{min-width:0}
+.detail-artwork{width:100%;overflow:hidden;border-radius:18px;background:#17110e;box-shadow:0 18px 40px #0008}
+.detail-artwork .cover{width:100%;border-radius:0;aspect-ratio:1}
+.detail-art-caption{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;color:#aaa;font-size:12px}
+.detail-type-pill{display:inline-flex;align-items:center;padding:5px 10px;border-radius:30px;background:#352016;color:#ff9a62;font-size:11px;font-weight:800;letter-spacing:.04em}
+.detail-information{min-width:0}
+.detail-eyebrow{display:block;color:#ff9458;font-size:10px;font-weight:850;letter-spacing:.16em}
+.detail-information h1{font-size:clamp(27px,5vw,46px);line-height:1.08;letter-spacing:-.035em;margin:10px 0 12px;overflow-wrap:anywhere}
+.detail-artist{display:inline-flex;align-items:center;gap:8px;padding:0;border:0;background:transparent;color:#e8d4c8;font-size:16px;font-weight:650;text-align:left}
+.detail-artist span:first-child{color:var(--orange)}
+.detail-artist span:last-child{color:#8c776b;font-size:12px}
+.detail-social-proof{display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px;margin:18px 0;color:#a99c95;font-size:12px}
+.detail-description{max-width:600px;margin:0 0 20px;color:#c9c2bd;font-size:14px;line-height:1.75}
+.detail-purchase-panel{padding:17px;border:1px solid #3a2a22;border-radius:16px;background:rgba(0,0,0,.3)}
+.detail-price-line{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;color:#a99c95;font-size:12px}
+.detail-price-line strong{color:#fff;font-size:clamp(20px,3vw,27px)}
+.detail-purchase-actions{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap}
+.detail-buy-btn{flex:1;min-width:180px;min-height:50px;justify-content:center;font-weight:800}
+.detail-buy-btn span{font-size:13px}
+.detail-purchase-actions .favorite-detail{margin:0;min-height:50px;padding:0 15px;white-space:nowrap}
+.detail-trust{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:13px;color:#9e9189;font-size:10px}
+.detail-trust span:first-child{color:#d5b69f}
+.detail-content-section{margin:30px 0 0;padding:clamp(17px,3vw,25px);border:1px solid var(--line);border-radius:20px;background:linear-gradient(145deg,#151515,#0d0d0d)}
+.detail-section-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin-bottom:16px}
+.detail-section-heading h2,.detail-reviews .head h2{font-size:clamp(19px,3vw,24px);margin:5px 0 0}
+.detail-track-count{color:#a99c95;font-size:12px}
+.detail-track-list{display:grid;gap:7px}
+.detail-track-row{display:flex;align-items:center;gap:13px;min-height:54px;padding:9px 13px;border:1px solid #292521;border-radius:12px;background:#111}
+.detail-track-number{width:27px;flex:0 0 27px;color:#ff9a62;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums}
+.detail-track-name{flex:1;min-width:0;color:#eee;font-size:13px;font-weight:650;overflow-wrap:anywhere}
+.detail-track-state,.detail-track-lock{color:#ff9a62;font-size:15px}
+.detail-content-note{margin:13px 0 0;color:#9f958e;font-size:11px;line-height:1.5}
+.detail-reviews{margin-top:25px;padding:clamp(17px,3vw,24px);background:#111;border-color:#292929}
+.detail-reviews .head{align-items:end}
+.detail-reviews .head>div{min-width:0}
+.detail-reviews .notice{margin-bottom:0}
+@media(max-width:700px){
+ .detail-page{padding-top:2px;padding-bottom:28px}
+ .detail-back{margin-bottom:10px}
+ .detail-hero{grid-template-columns:minmax(0,1fr);gap:20px;padding:14px;border-radius:19px}
+ .detail-art-column{width:min(100%,390px);margin:0 auto}
+ .detail-artwork{border-radius:14px}
+ .detail-information h1{font-size:clamp(26px,7vw,36px);margin:8px 0}
+ .detail-social-proof{margin:12px 0}
+ .detail-description{font-size:13px;margin-bottom:15px}
+ .detail-purchase-panel{padding:14px}
+ .detail-buy-btn{min-width:0;width:100%;flex-basis:100%}
+ .detail-purchase-actions .favorite-detail{width:100%}
+ .detail-trust{font-size:9px}
+ .detail-content-section{margin-top:18px;border-radius:16px}
+ .detail-reviews{margin-top:18px}
+}
+@media(min-width:701px) and (max-width:900px){.detail-hero{grid-template-columns:minmax(0,34%) minmax(0,1fr);gap:24px}}
