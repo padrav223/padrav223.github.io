@@ -1490,3 +1490,10 @@ body{padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(var(--nav) + e
 .account-page .account-avatar{width:64px;height:64px;flex-basis:64px;}
 body:has(.account-page) .footer{margin-top:16px;padding-top:20px;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px));}
 @media(max-width:380px){.account-page .account-hero-new{padding:10px 0 12px;}.account-page .account-avatar{width:60px;height:60px;flex-basis:60px;}}
+
+
+/* Ajustement ciblé : logo plus lisible sur l'accueil après connexion uniquement. */
+body.home-view:not(.auth-view) .site-header .bar{height:82px;}
+body.home-view:not(.auth-view) .site-header .brand{width:min(310px,78vw);max-width:78vw;}
+body.home-view:not(.auth-view) .site-header .brand img{max-height:70px;}
+@media(max-width:380px){body.home-view:not(.auth-view) .site-header .bar{height:76px;}body.home-view:not(.auth-view) .site-header .brand{width: min(290px,80vw);max-width:80vw;}body.home-view:not(.auth-view) .site-header .brand img{max-height:64px;}}
