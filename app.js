@@ -12,8 +12,6 @@ const store = {
   get(key, fallback){ try { const v = JSON.parse(localStorage.getItem(key)); return v ?? fallback; } catch { return fallback; } },
   set(key, value){ try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* stockage indisponible */ } }
 };
-// Recharge immédiatement le catalogue local pour afficher la bibliothèque et les fiches achetées sans réseau.
-CATALOG = store.get('dpc_catalog_cache', []);
 let state = {
   cart: store.get('dpc_cart', []),
   owned: store.get('dpc_owned', []),
@@ -142,66 +140,54 @@ function pageLibrary(){
   const singles=owned.filter(p=>p.type==='single');
   const instrumentals=owned.filter(p=>p.type==='instrumental');
   const favs=state.favorites.map(pid).filter(Boolean);
-  const head='<section class="page-top library-hero"><span class="kicker">Votre espace musical</span><h1>Ma bibliothèque</h1><div class="library-summary"><span>♫</span><div><b>'+owned.length+' achat'+(owned.length>1?'s':'')+'</b><small>'+albums.length+' album'+(albums.length>1?'s':'')+' · '+singles.length+' single'+(singles.length>1?'s':'')+' · '+instrumentals.length+' instrumental'+(instrumentals.length>1?'es':'')+'</small></div></div></section>';
+  const head='<section class="page-top library-hero"><span class="kicker">Votre espace musical</span><h1>Ma bibliothèque</h1><p class="lead">Vos achats et vos favoris, toujours à portée de main.</p><div class="library-summary"><span>♫</span><div><b>'+owned.length+' contenu'+(owned.length>1?'s':'')+'</b><small>'+albums.length+' album'+(albums.length>1?'s':'')+' · '+singles.length+' single'+(singles.length>1?'s':'')+' · '+instrumentals.length+' instrumental'+(instrumentals.length>1?'es':'')+'</small></div></div></section>';
   const activeAudio=$('#dpcAudio');
   const renderOwned=items=>items.length?'<div class="list library-list">'+items.map(p=>{
     const current=String(dpcCurrentProductId)===String(p.id)&&!!dpcQueue.length;
     const isPlaying=current&&activeAudio&&!activeAudio.paused;
     const downloaded=state.offline.some(x=>String(x)===String(p.id));
-    return '<div class="row library-row" data-library-item data-library-type="'+esc(p.type)+'" data-library-search="'+esc((p.title+' '+p.artist).toLocaleLowerCase('fr'))+'">'+thumb(p)+'<div class="info"><b>'+esc(p.title)+'</b><span>'+esc(p.artist)+'</span><small class="offline-state">'+(downloaded?'Hors connexion':'En ligne')+'</small></div><div class="library-actions"><a class="library-play'+(isPlaying?' is-playing':'')+'" href="#lecteur/'+p.id+'" aria-label="'+(isPlaying?'En écoute : ':'Écouter ')+esc(p.title)+'"><span aria-hidden="true">'+(isPlaying?'♫':'▶')+'</span> Écouter</a><button class="library-offline-btn" type="button" data-offline="'+p.id+'">'+(downloaded?'Retirer':'Télécharger')+'</button></div></div>';
-  }).join('')+'</div>':'<div class="library-empty-inline">Vos achats apparaîtront ici après votre première commande.</div>';
-  const empty='<div class="empty library-empty"><div class="ico">♫</div><h2>Votre bibliothèque vous attend</h2><p>Vos albums et singles achetés seront regroupés ici.</p><a class="btn btn-primary" href="#boutique">Découvrir la musique</a></div>';
-  const favHtml=favs.length?'<div class="list library-list">'+favs.map(p=>'<div class="row library-row" data-library-item data-library-search="'+esc((p.title+' '+p.artist).toLocaleLowerCase('fr'))+'">'+thumb(p)+'<div class="info"><b>'+esc(p.title)+'</b><span>'+esc(p.artist)+'</span></div><button class="favorite-btn" type="button" data-favorite="'+p.id+'" aria-pressed="true" aria-label="Retirer des favoris">♥</button></div>').join('')+'</div>':'<div class="library-empty-inline">Vos titres favoris seront regroupés ici.</div>';
+    return '<div class="row library-row" data-library-item data-library-search="'+esc((p.title+' '+p.artist).toLocaleLowerCase('fr'))+'">'+thumb(p)+'<div class="info"><b>'+esc(p.title)+'</b><span>'+esc(p.artist)+'</span><small class="offline-state">'+(downloaded?'Disponible sur cet appareil':'Écoute en ligne')+'</small></div><div class="library-actions"><a class="library-play'+(isPlaying?' is-playing':'')+'" href="#lecteur/'+p.id+'" aria-label="'+(isPlaying?'En écoute : ':'Écouter ')+esc(p.title)+'"><span aria-hidden="true">'+(isPlaying?'♫':'▶')+'</span> Écouter</a><button class="library-offline-btn" type="button" data-offline="'+p.id+'">'+(downloaded?'Retirer':'Télécharger')+'</button></div></div>';
+  }).join('')+'</div>':'<div class="library-empty-inline">Aucun contenu dans cette catégorie pour le moment.</div>';
+  const empty='<div class="empty library-empty"><div class="ico">♫</div><h2>Votre bibliothèque vous attend</h2><p>Les albums et singles achetés apparaîtront ici. Découvrez les artistes et vos premières musiques.</p><a class="btn btn-primary" href="#boutique">Découvrir la musique</a></div>';
+  const favHtml=favs.length?'<div class="list library-list">'+favs.map(p=>'<div class="row library-row" data-library-item data-library-search="'+esc((p.title+' '+p.artist).toLocaleLowerCase('fr'))+'">'+thumb(p)+'<div class="info"><b>'+esc(p.title)+'</b><span>'+esc(p.artist)+'</span><a class="link" href="#produit/'+p.id+'">Voir le titre</a></div><button class="favorite-btn" type="button" data-favorite="'+p.id+'" aria-pressed="true" aria-label="Retirer des favoris">♥</button></div>').join('')+'</div>':'<div class="library-empty-inline">Ajoutez des titres à vos favoris depuis la boutique pour les retrouver ici.</div>';
   const filters=[['all','Tout'],['album','Albums'],['single','Singles'],['instrumental','Instrumentales'],['favorite','Favoris']].map(([k,l],i)=>'<button type="button" class="library-filter" data-library-filter="'+k+'" aria-pressed="'+(i===0?'true':'false')+'">'+l+'</button>').join('');
-  return head+'<section class="library-tools"><label class="library-search"><span aria-hidden="true">⌕</span><input id="librarySearch" type="search" placeholder="Rechercher un titre ou un artiste" aria-label="Rechercher dans ma bibliothèque"></label><div class="library-filters" role="group" aria-label="Filtrer la bibliothèque">'+filters+'</div></section>'
-    +'<section class="library-section" data-library-section="purchased"><div class="head"><div><h2>Mes achats</h2><small>Albums, singles et instrumentales</small></div><span class="account-count">'+owned.length+'</span></div>'+(owned.length?renderOwned(owned):empty)+'<p class="library-no-results" hidden>Aucun résultat pour cette recherche.</p></section>'
-    +'<section class="library-section" data-library-section="favorite"><div class="head"><div><h2>Mes favoris</h2><small>Vos titres enregistrés</small></div><span class="account-count">'+favs.length+'</span></div>'+favHtml+'<p class="library-no-results" hidden>Aucun résultat pour cette recherche.</p></section>';
+  return head+'<section class="library-tools"><label class="library-search"><span aria-hidden="true">⌕</span><input id="librarySearch" type="search" placeholder="Rechercher dans ma bibliothèque" aria-label="Rechercher dans ma bibliothèque"></label><div class="library-filters" role="group" aria-label="Filtrer la bibliothèque">'+filters+'</div></section>'
+    +(owned.length?'<section class="library-section" data-library-section="album"><div class="head"><div><h2>Mes albums</h2><small>Vos albums achetés</small></div><span class="account-count">'+albums.length+'</span></div>'+renderOwned(albums)+'<p class="library-no-results" hidden>Aucun résultat pour cette recherche.</p></section><section class="library-section" data-library-section="single"><div class="head"><div><h2>Mes singles</h2><small>Vos titres achetés</small></div><span class="account-count">'+singles.length+'</span></div>'+renderOwned(singles)+'<p class="library-no-results" hidden>Aucun résultat pour cette recherche.</p></section><section class="library-section" data-library-section="instrumental"><div class="head"><div><h2>Mes instrumentales</h2><small>Vos beats achetés</small></div><span class="account-count">'+instrumentals.length+'</span></div>'+renderOwned(instrumentals)+'<p class="library-no-results" hidden>Aucun résultat pour cette recherche.</p></section>':'<section class="library-section">'+empty+'</section>')
+    +'<section class="library-section" data-library-section="favorite"><div class="head"><div><h2>Mes favoris</h2><small>Les titres à retrouver facilement</small></div><span class="account-count">'+favs.length+'</span></div>'+favHtml+'<p class="library-no-results" hidden>Aucun résultat pour cette recherche.</p></section>';
 }
 function pageDetail(id){
   const p = pid(id); if (!p) return notFound();
   const owned = isOwned(p.id);
-  const inCart = state.cart.includes(p.id);
-  const favorite = state.favorites.includes(String(p.id));
-  const typeLabel = p.type === 'album' ? 'Album' : p.type === 'instrumental' ? 'Instrumentale' : 'Single';
   const actions = owned
-    ? `<a class="btn btn-primary detail-buy-btn" href="#lecteur/${p.id}"><span aria-hidden="true">▶</span> Écouter maintenant</a>`
-    : inCart
-      ? `<a class="btn btn-primary detail-buy-btn" href="#panier">Voir mon panier</a>`
-      : `<button class="btn btn-primary detail-buy-btn" data-add="${p.id}">Acheter maintenant</button>`;
+    ? `<a class="btn btn-primary" href="#lecteur/${p.id}">Écouter</a>`
+    : state.cart.includes(p.id)
+      ? `<a class="btn btn-ghost" href="#panier">Voir le panier</a>`
+      : `<button class="btn btn-primary" data-add="${p.id}">Ajouter au panier</button>`;
   const trackRows=p.trackList?.length?p.trackList:[{title:p.title,number:1}];
-  const tracks = trackRows.map((t,i)=>`<div class="detail-track-row"><span class="detail-track-number">${String(Number(t.number)||i+1).padStart(2,'0')}</span><span class="detail-track-name">${esc(t.title||('Piste '+(i+1)))}</span>${owned?'<span class="detail-track-state" aria-label="Inclus dans votre achat">✓</span>':'<span class="detail-track-lock" aria-hidden="true">♪</span>'}</div>`).join('');
+  const tracks = trackRows.map((t,i)=>`<div class="track"><span class="n">${Number(t.number)||i+1}</span><span>${esc(t.title||('Piste '+(i+1)))}</span></div>`).join('');
   return `
-    <div class="detail-page">
-      <a class="detail-back" href="#boutique"><span aria-hidden="true">‹</span> Retour à la boutique</a>
-      <section class="detail-hero">
-        <div class="detail-art-column">
-          <div class="detail-artwork">${cover(p,'detail-cover')}</div>
-          <div class="detail-art-caption"><span class="detail-type-pill">${typeLabel}</span><span>${p.tracks} ${p.tracks>1?'titres':'titre'}</span></div>
-        </div>
-        <div class="detail-information">
-          <span class="detail-eyebrow">DELIVREPARCHRIST · ${typeLabel.toUpperCase()}</span>
-          <h1>${esc(p.title)}</h1>
-          <div class="detail-artist"><span aria-hidden="true">♫</span> ${esc(p.artist)} <span aria-hidden="true">↗</span></div>
-          <div class="detail-social-proof"><span>♫ ${Number(p.salesCount||0)} achat(s)</span><span id="reviewSummary">Avis en chargement…</span></div>
-          <p class="detail-description">${esc(p.desc||'Retrouvez ce contenu musical sur DELIVREPARCHRIST et soutenez directement son artiste.')}</p>
-          <div class="detail-purchase-panel">
-            <div class="detail-price-line"><span>${owned?'Votre contenu': 'Prix du contenu'}</span><strong>${owned?'<span class="chip owned-label">Déjà acheté</span>':priceHTML(p)}</strong></div>
-            <div class="detail-purchase-actions">${actions}<button class="favorite-detail" type="button" data-favorite="${p.id}" aria-pressed="${favorite}" aria-label="${favorite?'Retirer des favoris':'Ajouter aux favoris'}">${favorite?'♥':'♡'} <span>${favorite?'Dans mes favoris':'Ajouter aux favoris'}</span></button></div>
-            <div class="detail-trust"><span>✓ Paiement sécurisé</span><span>✓ Accès dans votre bibliothèque après achat</span></div>
-          </div>
-        </div>
-      </section>
-      <section class="detail-content-section" aria-label="Contenu musical">
-        <div class="detail-section-heading"><div><span class="detail-eyebrow">DANS CE ${typeLabel.toUpperCase()}</span><h2>${p.type==='album'?'Liste des titres':p.type==='instrumental'?'Contenu instrumental':'Votre titre'}</h2></div><span class="detail-track-count">${trackRows.length} ${trackRows.length>1?'pistes':'piste'}</span></div>
-        <div class="detail-track-list">${tracks}</div>
-        <p class="detail-content-note">${owned?'Ce contenu est disponible dans votre bibliothèque.':'Achetez ce contenu pour le retrouver à tout moment dans votre bibliothèque.'}</p>
-      </section>
-      <section class="reviews-section detail-reviews" id="reviewsSection" data-product-id="${esc(p.id)}">
-        <div class="head"><div><span class="detail-eyebrow">COMMUNAUTÉ</span><h2>Avis des auditeurs</h2></div><span class="account-count" id="reviewCount">0 avis</span></div>
-        <div id="reviewsList" class="reviews-list"><p class="lead">Chargement des commentaires…</p></div>
-        ${window.DPC_USER && owned ? `<form id="reviewForm" class="review-form"><h3>Votre avis compte</h3><label>Votre note</label><div class="rating-picker" role="radiogroup" aria-label="Note de 1 à 5">${[1,2,3,4,5].map(n=>`<label><input type="radio" name="rating" value="${n}" ${n===5?'checked':''}><span aria-hidden="true">★</span></label>`).join('')}</div><label for="reviewComment">Votre commentaire</label><textarea id="reviewComment" name="comment" rows="4" minlength="3" maxlength="1200" required placeholder="Partagez votre expérience avec les autres auditeurs…"></textarea><button class="btn btn-primary" type="submit">Publier mon avis</button></form>` : `<p class="notice">${window.DPC_USER ? 'Achetez ce titre pour pouvoir laisser une note et un commentaire.' : 'Connectez-vous et achetez ce titre pour laisser un avis.'}</p>`}
-      </section>
-    </div>`;
+    <section class="detail">
+      <div>${cover(p)}</div>
+      <div>
+        <span class="kicker">${p.type === 'album' ? 'Album' : 'Single'} · ${p.tracks} ${p.tracks > 1 ? 'titres' : 'titre'}</span>
+        <h1>${esc(p.title)}</h1>
+        <div class="meta-line">${esc(p.artist)}</div>
+        <button class="favorite-detail" type="button" data-favorite="${p.id}" aria-pressed="${state.favorites.includes(String(p.id))}">${state.favorites.includes(String(p.id)) ? "♥ Retirer des favoris" : "♡ Ajouter aux favoris"}</button>
+        <div class="price-big">${owned ? '<span class="chip owned-label">Déjà acheté</span>' : priceHTML(p)}</div>
+        <div class="product-social-proof"><span>♫ ${Number(p.salesCount||0)} achat(s)</span><span id="reviewSummary">Chargement des avis…</span></div>
+        <div class="actions">${actions}<a class="btn btn-ghost" href="#boutique">Retour</a></div>
+        <p class="desc">${esc(p.desc)}</p>
+      </div>
+    </section>
+    <section class="tracks-section" aria-label="Contenu">
+      <div class="tracks" style="margin-top:28px">${tracks}</div>
+      <p class="sim-note">L’écoute est disponible après l’achat.</p>
+    </section>
+    <section class="reviews-section" id="reviewsSection" data-product-id="${esc(p.id)}">
+      <div class="head"><h2>Avis des auditeurs</h2><span class="account-count" id="reviewCount">0 avis</span></div>
+      <div id="reviewsList" class="reviews-list"><p class="lead">Chargement des commentaires…</p></div>
+      ${window.DPC_USER && isOwned(p.id) ? `<form id="reviewForm" class="review-form"><h3>Votre avis compte</h3><label>Votre note</label><div class="rating-picker" role="radiogroup" aria-label="Note de 1 à 5">${[1,2,3,4,5].map(n=>`<label><input type="radio" name="rating" value="${n}" ${n===5?'checked':''}><span aria-hidden="true">★</span></label>`).join('')}</div><label for="reviewComment">Votre commentaire</label><textarea id="reviewComment" name="comment" rows="4" minlength="3" maxlength="1200" required placeholder="Partagez votre expérience avec les autres auditeurs…"></textarea><button class="btn btn-primary" type="submit">Publier mon avis</button></form>` : `<p class="notice">${window.DPC_USER ? 'Achetez ce titre pour pouvoir laisser une note et un commentaire.' : 'Connectez-vous et achetez ce titre pour laisser un avis.'}</p>`}
+    </section>`;
 }
 
 async function loadProductReviews(productId){
@@ -222,7 +208,7 @@ function pagePlayer(id){
   const p = pid(id);
   if (!p) return notFound();
   if (!isOwned(p.id)) return `<div class="empty"><div class="ico">🔒</div><h2>Réservé aux acheteurs</h2><p>Achetez ce contenu pour le retrouver dans votre bibliothèque.</p><a class="btn btn-primary" href="#produit/${p.id}">Voir la fiche</a></div>`;
-  return `<section class="full-player-page" aria-label="Lecteur musical"><div class="full-player-top"><a class="full-player-back" href="#bibliotheque" aria-label="Retour à la bibliothèque">‹ <span>Bibliothèque</span></a><span>LECTEUR</span><div class="full-player-top-actions"><button type="button" class="full-player-collapse" data-player-collapse aria-label="Réduire le lecteur">⌄</button></div></div><section class="player-panel full-player-panel" id="playerContent" data-product-id="${esc(p.id)}"><div class="player-loading"><span class="ico">♫</span><p>Préparation de votre écoute sécurisée…</p></div></section><p class="full-player-security">Écoute sécurisée · Réservée aux acheteurs</p></section>`;
+  return `<section class="full-player-page" aria-label="Lecteur musical"><div class="full-player-top"><a class="full-player-back" href="#bibliotheque" aria-label="Retour à la bibliothèque">‹ <span>Bibliothèque</span></a><span>LECTEUR</span><button type="button" class="full-player-collapse" data-player-collapse aria-label="Réduire le lecteur">⌄</button></div><section class="player-panel full-player-panel" id="playerContent" data-product-id="${esc(p.id)}"><div class="player-loading"><span class="ico">♫</span><p>Préparation de votre écoute sécurisée…</p></div></section><p class="full-player-security">Écoute sécurisée · Réservée aux acheteurs</p></section>`;
 }
 
 let dpcAutoPlayerKey=null,dpcAutoPlayerLoading=false,dpcLastPositionSave=0,dpcShuffleEnabled=false;
@@ -440,16 +426,15 @@ async function loadPlayerTracks(productId, automatic=false){
 function renderPlayerQueue(host){
   const track=dpcQueue[dpcQueueIndex];
   const p=pid(track?.productId||dpcCurrentProductId);
-  if(!p||!dpcQueue.length)return;
+  if(!p || !dpcQueue.length)return;
   dpcCurrentProductId=String(track.productId||dpcCurrentProductId);
   const audio=$('#dpcAudio'),duration=Number.isFinite(audio?.duration)?audio.duration:0,elapsed=audio?.currentTime||0;
-  const queueRows=dpcQueue.map((t,i)=>'<button type="button" class="player-track '+(i===dpcQueueIndex?'active':'')+'" data-player-track="'+i+'" aria-current="'+(i===dpcQueueIndex?'true':'false')+'"><span class="player-track-number">'+String(i+1).padStart(2,'0')+'</span><span><b>'+esc(t.title||('Piste '+(i+1)))+'</b><small>'+esc((t.productTitle?t.productTitle+' · ':'')+(t.artist||''))+'</small></span><span>'+(i===dpcQueueIndex&&!audio?.paused?'♫':'▶')+'</span></button>').join('');
   host.innerHTML='<div class="full-player-art">'+cover(p)+'</div>'+
-    '<div class="full-player-info"><h1 id="fullPlayerTitle">'+esc(track.title||p.title)+'</h1><p id="fullPlayerArtist">'+esc(track.artist||p.artist)+'</p>'+
+    '<div class="full-player-info"><span class="full-player-kicker">'+esc(track.productTitle||p.title)+'</span><h1 id="fullPlayerTitle">'+esc(track.title||p.title)+'</h1><p id="fullPlayerArtist">'+esc(track.artist||p.artist)+'</p>'+
     '<div class="full-player-progress"><input id="fullPlayerSeek" type="range" min="0" max="1000" value="'+Math.round(elapsed*10)+'" step="1" aria-label="Position dans le morceau" '+(!duration?'disabled':'')+'><div class="full-player-times"><span id="fullPlayerElapsed">'+formatPlayerTime(elapsed)+'</span><span id="fullPlayerDuration">'+formatPlayerTime(duration)+'</span></div></div>'+
     '<div class="full-player-controls"><button type="button" data-player-shuffle aria-label="Lecture aléatoire" aria-pressed="'+String(dpcShuffleEnabled)+'" class="'+(dpcShuffleEnabled?'is-active':'')+'">⤨</button><button type="button" data-player-prev aria-label="Titre précédent">|‹</button><button type="button" id="fullPlayerPlay" data-player-play aria-label="'+(audio?.paused?'Lecture':'Pause')+'">'+(audio?.paused?'▶':'Ⅱ')+'</button><button type="button" data-player-next aria-label="Titre suivant">›|</button><button type="button" data-player-repeat aria-label="Mode répétition" aria-pressed="'+String(dpcRepeatMode!=='off')+'">'+(dpcRepeatMode==='one'?'↻¹':'↻')+'</button></div>'+
-    '<button type="button" class="full-player-library-inline" data-player-library-open aria-expanded="false" aria-controls="fullPlayerLibrary"><span>☰</span><span><b>Ma bibliothèque</b><small>'+dpcQueue.length+' titres disponibles</small></span><span class="full-player-library-arrow">›</span></button>'+
-    '<div class="full-player-library-overlay" id="fullPlayerLibrary" hidden><button type="button" class="full-player-library-backdrop" data-player-library-close aria-label="Fermer la bibliothèque"></button><section class="full-player-library-sheet" role="dialog" aria-modal="true" aria-labelledby="fullPlayerLibraryTitle"><div class="full-player-library-grabber"></div><div class="full-player-library-heading"><div><span class="full-player-kicker">VOTRE MUSIQUE</span><h2 id="fullPlayerLibraryTitle">Ma bibliothèque</h2><p>'+dpcQueue.length+' titres dans votre bibliothèque</p></div><button type="button" data-player-library-close aria-label="Fermer">×</button></div><div class="player-track-list full-player-library-list">'+queueRows+'</div></section></div></div>';
+    '<div class="full-player-queue-head"><div><strong>À suivre</strong><span>'+dpcQueue.length+' titres dans votre bibliothèque</span></div><span class="full-player-queue-count">'+String(dpcQueueIndex+1)+' / '+dpcQueue.length+'</span></div>'+
+    '<div class="player-track-list">'+dpcQueue.map((t,i)=>'<button type="button" class="player-track '+(i===dpcQueueIndex?'active':'')+'" data-player-track="'+i+'"><span class="player-track-number">'+String(i+1).padStart(2,'0')+'</span><span><b>'+esc(t.title||('Piste '+(i+1)))+'</b><small>'+esc((t.productTitle?t.productTitle+' · ':'')+(t.artist||''))+'</small></span><span>'+(i===dpcQueueIndex&&!audio?.paused?'♫':'▶')+'</span></button>').join('')+'</div></div>';
   host._tracks=dpcQueue;
 }
 function showPersistentPlayer(){
@@ -764,15 +749,10 @@ function updateLibraryView(selected){
   const filter=selected||active?.dataset.libraryFilter||'all';
   const query=String($('#librarySearch')?.value||'').trim().toLocaleLowerCase('fr');
   document.querySelectorAll('[data-library-section]').forEach(section=>{
-    const type=section.dataset.librarySection;
-    const visible=filter==='all'||(filter==='favorite'&&type==='favorite')||(filter!=='favorite'&&type==='purchased');
+    const type=section.dataset.librarySection,visible=filter==='all'||filter===type;
     section.hidden=!visible;if(!visible)return;
     let count=0;
-    section.querySelectorAll('[data-library-item]').forEach(item=>{
-      const matchesType=type!=='purchased'||filter==='all'||item.dataset.libraryType===filter;
-      const matchesQuery=!query||(item.dataset.librarySearch||'').includes(query);
-      item.hidden=!(matchesType&&matchesQuery);if(!item.hidden)count++;
-    });
+    section.querySelectorAll('[data-library-item]').forEach(item=>{const match=!query||(item.dataset.librarySearch||'').includes(query);item.hidden=!match;if(match)count++;});
     const empty=section.querySelector('.library-no-results');if(empty)empty.hidden=!query||count>0;
     const list=section.querySelector('.library-list');if(list)list.hidden=!!query&&count===0;
   });
@@ -856,7 +836,7 @@ function dismissPushOnboarding(){
 }
 async function maybePromptPushOnboarding(){
  if(!window.DPC_USER||!DPC||!('serviceWorker' in navigator)||!('PushManager' in window)||!('Notification' in window))return;
- if(!(isInstalledPWA||localStorage.getItem('dpc_pwa_installed')==='1'))return;
+ if(!(isStandalone||localStorage.getItem('dpc_pwa_installed')==='1'))return;
  if(Notification.permission==='denied'||document.getElementById('dpcPushOnboarding'))return;
  if(Number(localStorage.getItem('dpc_push_prompt_after')||0)>Date.now())return;
  try{
@@ -912,7 +892,7 @@ function tick(){
 document.addEventListener('click', async e => {
   const libraryFilter=e.target.closest('[data-library-filter]');
   if(libraryFilter){document.querySelectorAll('[data-library-filter]').forEach(b=>b.setAttribute('aria-pressed',b===libraryFilter?'true':'false'));updateLibraryView(libraryFilter.dataset.libraryFilter);return;}
-  const t = e.target.closest('[data-add],[data-remove],[data-clear-cart],[data-saspay-pay],[data-invoice-print],[data-favorite],[data-filter],[data-artist],[data-pay],[data-clear],[data-offline],[data-toggle],[data-prev],[data-next],[data-track],[data-player-track],[data-player-library-open],[data-player-library-close],[data-player-prev],[data-player-next],[data-player-repeat],[data-player-shuffle],[data-player-open],[data-player-collapse],[data-player-minimize],[data-player-restore],[data-player-close],[data-player-play]');
+  const t = e.target.closest('[data-add],[data-remove],[data-clear-cart],[data-saspay-pay],[data-invoice-print],[data-favorite],[data-filter],[data-artist],[data-pay],[data-clear],[data-offline],[data-toggle],[data-prev],[data-next],[data-track],[data-player-track],[data-player-prev],[data-player-next],[data-player-repeat],[data-player-shuffle],[data-player-open],[data-player-collapse],[data-player-minimize],[data-player-restore],[data-player-close],[data-player-play]');
   if (!t) return;
   if (t.dataset.add !== undefined) return addToCart(t.dataset.add);
   if (t.dataset.remove !== undefined){ state.cart = state.cart.filter(id => String(id) !== String(t.dataset.remove) && !isOwned(id)); persist(); return render(); }
@@ -942,8 +922,6 @@ document.addEventListener('click', async e => {
     if(state.offline.some(x=>String(x)===id))return removeDpcOfflineProduct(id,t);
     return downloadDpcProductOffline(id,t);
   }
-  if(t.dataset.playerLibraryOpen!==undefined){const overlay=$('#fullPlayerLibrary');if(overlay){overlay.hidden=false;document.querySelectorAll('[data-player-library-open]').forEach(b=>b.setAttribute('aria-expanded','true'));overlay.querySelector('[data-player-library-close]')?.focus();}return;}
-  if(t.dataset.playerLibraryClose!==undefined){const overlay=$('#fullPlayerLibrary');if(overlay){overlay.hidden=true;document.querySelectorAll('[data-player-library-open]').forEach(b=>b.setAttribute('aria-expanded','false'));document.querySelector('.full-player-library-inline[data-player-library-open]')?.focus();}return;}
   if(t.dataset.playerOpen!==undefined){const productId=dpcQueue[dpcQueueIndex]?.productId||dpcCurrentProductId;if(productId)location.hash='#lecteur/'+productId;return;}
   if(t.dataset.playerShuffle!==undefined)return toggleDpcShuffle();
   if(t.dataset.playerCollapse!==undefined){location.hash='#bibliotheque';return;}
@@ -984,7 +962,6 @@ document.addEventListener('input', e => {
   if(route==='boutique'){const grid=$('#grid');if(grid)grid.innerHTML=gridHTML();}
 });
 
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){const overlay=$('#fullPlayerLibrary');if(overlay&&!overlay.hidden){overlay.hidden=true;document.querySelectorAll('[data-player-library-open]').forEach(b=>b.setAttribute('aria-expanded','false'));}}});
 window.addEventListener('hashchange', render);
 
 // Navigation par onglets dans la page Compte.
@@ -1072,7 +1049,7 @@ document.addEventListener('submit',async e=>{
 });
 /* ---------- Installation PWA : invitation à chaque visite ---------- */
 const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-const isInstalledPWA = ['standalone','fullscreen','minimal-ui'].some(mode => window.matchMedia(`(display-mode: ${mode})`).matches) || navigator.standalone === true;
+const isStandalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 let installPromptAvailable = false;
 
 function setupInstall(){
@@ -1083,8 +1060,8 @@ function setupInstall(){
   const later = $('#installClose');
   const laterText = $('#installCloseText');
   const help = $('#installHelp');
-  if (isInstalledPWA) localStorage.setItem('dpc_pwa_installed','1');
-  if (!modal || isInstalledPWA || localStorage.getItem('dpc_pwa_installed') === '1') return;
+  if (isStandalone) localStorage.setItem('dpc_pwa_installed','1');
+  if (!modal || isStandalone || localStorage.getItem('dpc_pwa_installed') === '1') return;
 
   const show = () => { modal.hidden = false; document.body.classList.add('install-modal-open'); };
   const hide = () => { modal.hidden = true; document.body.classList.remove('install-modal-open'); };
@@ -1161,9 +1138,6 @@ async function syncDpcSession(){
   const {data:{session}} = await DPC.auth.getSession();
   window.DPC_USER = session?.user || null;
   dpcAuthReady = true;
-  // Au premier démarrage, une session déjà ouverte doit arriver sur Accueil,
-  // même si le navigateur a restauré l'ancien hash #compte.
-  if(window.DPC_USER && currentRoute().name === 'compte') location.hash = '#accueil';
   if(!window.DPC_USER && currentRoute().name !== 'compte') location.hash = '#compte';
   if(window.DPC_USER){const uid=window.DPC_USER.id;const [pr,pu,fa,ll]=await Promise.all([DPC.from('profiles').select('full_name,phone,avatar_url').eq('id',uid).maybeSingle(),DPC.from('purchases').select('product_id').eq('user_id',uid),DPC.from('favorite_products').select('product_id').eq('user_id',uid),DPC.from('dpc_loyalty_ledger').select('points').eq('user_id',uid)]);state.profile=pr.data||null;state.loyaltyPoints=ll.error?state.loyaltyPoints:(ll.data||[]).reduce((sum,row)=>sum+Number(row.points||0),0);state.owned=pu.error?store.get('dpc_owned',state.owned):(pu.data||[]).map(x=>x.product_id);state.cart=state.cart.filter(id=>!isOwned(id));persist();state.favorites=fa.error?store.get('dpc_favorites',state.favorites):[...new Set([...(fa.data||[]).map(x=>String(x.product_id)),...store.get('dpc_favorites',[]).map(String)])];await refreshDpcOfflineProducts();if(!state.owned.length){clearPersistentPlayer();dpcAutoPlayerKey=null;}else queueOwnedPlayer();}else{clearPersistentPlayer();dpcAutoPlayerKey=null;state.profile=null;state.owned=[];state.favorites=[];state.loyaltyPoints=0;}const profileForm=document.getElementById('profileForm');if(!profileForm||profileForm.hidden)render();if(window.DPC_USER)setTimeout(maybePromptPushOnboarding,900);
 }
@@ -1276,38 +1250,22 @@ window.addEventListener('beforeunload',()=>saveDpcPlayback(true));
 /* ---------- Démarrage ---------- */
 
 $('#year').textContent = new Date().getFullYear();
-if (!location.hash) location.hash = '#accueil';
+if (!location.hash) location.hash = '#compte';
 setupInstall();
 setupPersistentPlayer();
 render();
 if(DPC){syncDpcSession();loadDpcCatalog();setInterval(loadDpcCatalog,60000);}
 
-/* Mise à jour fiable : ignore le cache HTTP du navigateur pour le worker,
-   active immédiatement le worker neuf puis recharge une seule fois l'interface. */
+/* Mises à jour de l'application : vérification discrète, sans rechargement forcé.
+   Le nouveau Service Worker reste en attente jusqu'à la fermeture naturelle des
+   onglets ouverts. La nouvelle version est active à la prochaine ouverture. */
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')){
-  let dpcUpdateReloaded=false;
-  navigator.serviceWorker.addEventListener('controllerchange',()=>{
-    if(dpcUpdateReloaded)return;
-    dpcUpdateReloaded=true;
-    window.location.reload();
-  });
-  window.addEventListener('load',()=>{
-    navigator.serviceWorker.register('./service-worker.js',{updateViaCache:'none'}).then(reg=>{
-      const check=()=>reg.update().catch(()=>{});
-      check();
-      reg.addEventListener('updatefound',()=>{
-        const installing=reg.installing;
-        if(!installing)return;
-        installing.addEventListener('statechange',()=>{
-          if(installing.state==='installed'&&navigator.serviceWorker.controller&&reg.waiting){
-            reg.waiting.postMessage({type:'SKIP_WAITING'});
-          }
-        });
-      });
-      window.addEventListener('focus',check);
-      window.addEventListener('online',check);
-      document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check();});
-      setInterval(()=>{if(document.visibilityState==='visible')check();},3*60*1000);
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js').then(reg=>{
+      reg.update().catch(()=>{});
+      setInterval(()=>{
+        if(document.visibilityState==='visible') reg.update().catch(()=>{});
+      },5*60*1000);
     }).catch(error=>console.warn('DELIVREPARCHRIST : vérification des mises à jour indisponible.',error));
   });
 }
