@@ -1543,10 +1543,7 @@ body:has(.full-player-page) #app.wrap{
 }
 
 
-/* Identité DPC : logo réservé à l'en-tête, discret sur les écrans de connexion. */
-.site-header .brand{width:min(178px,48vw)!important;max-width:48vw!important}
-.site-header .brand img{max-height:42px!important;object-fit:contain}
-.auth-view .brand{width:min(220px,62vw)!important;max-width:62vw!important}
-.auth-view .brand img{max-height:48px!important;object-fit:contain}
-.launch-brand-mark{display:grid;place-items:center;width:54px;height:54px;border:1px solid #71371f;border-radius:17px;background:linear-gradient(145deg,#32190f,#160e0a);color:#ff985e;font-size:34px;font-weight:800;box-shadow:0 8px 28px #0008}
-.launch-brand{gap:12px}
+/* Identité DPC : logo visible au démarrage et sur l'accueil uniquement. */
+body:has(#homeGrid) .site-header .brand{display:block!important;width:min(178px,48vw)!important;max-width:48vw!important}
+body:has(#homeGrid) .site-header .brand img{max-height:42px!important;object-fit:contain}
+body:not(:has(#homeGrid)) .site-header .brand{display:none!important}
