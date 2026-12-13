@@ -1,10 +1,10 @@
 /* DELIVREPARCHRIST — PWA update & offline strategy */
-/* Publication relancée le 13 décembre 2026 ; aucune logique fonctionnelle modifiée. */
-const CACHE = 'dpc-v7.05-20261213';
+/* Notifications compactes : logo DPC transparent, sans grande image ni badge carré. */
+const CACHE = 'dpc-v7.06-20261213';
 const SHELL = [
   './', './index.html', './styles.css?v=20261213-56', './app.js?v=20261213-65',
   './supabase-config.js', './manifest.webmanifest',
-  './assets/logo-delivreparchrist.jpg', './assets/logo-delivreparchrist.svg', './assets/hero-worship.jpg', './assets/family-auth.jpg',
+  './assets/logo-delivreparchrist.jpg', './assets/logo-delivreparchrist.svg', './assets/dpc-notification.svg', './assets/hero-worship.jpg', './assets/family-auth.jpg',
   './assets/cover-adoration.jpg', './assets/cover-louange.jpg', './assets/cover-fidele.jpg', './assets/cover-mafoi.jpg',
   './assets/icon-192.png', './assets/icon-512.png', './assets/icon-maskable-512.png', './assets/apple-touch-icon.png'
 ];
@@ -45,13 +45,11 @@ self.addEventListener('push', event => {
   try { if (event.data) data = { ...data, ...event.data.json() }; } catch (_) {}
   const options = {
     body: data.body || 'Découvrez les nouveautés.',
-    icon: './assets/icon-192.png',
-    badge: './assets/icon-192.png',
+    icon: './assets/dpc-notification.svg',
     tag: data.tag || 'dpc-announcement',
     renotify: true,
     data: { url: data.url || './#accueil' }
   };
-  if (typeof data.image === 'string' && data.image.startsWith('https://')) options.image = data.image;
   event.waitUntil(self.registration.showNotification(data.title || 'DELIVREPARCHRIST', options));
 });
 
