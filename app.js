@@ -181,7 +181,7 @@ function pageDetail(id){
       ? `<a class="btn btn-primary detail-buy-button" href="#panier">Voir mon panier</a>`
       : `<button class="btn btn-primary detail-buy-button" type="button" data-add="${p.id}">Ajouter au panier</button>`;
   const favoriteLabel = state.favorites.includes(String(p.id)) ? "♥ Dans mes favoris" : "♡ Ajouter aux favoris";
-  const tracks = trackRows.length ? `
+  const tracks = trackRows.length > 1 ? `
     <section class="detail-content-section" aria-label="Liste des pistes">
       <div class="detail-section-heading"><div><span class="kicker">LE CONTENU</span><h2>${p.type === 'album' ? 'Titres de l’album' : 'Pistes disponibles'}</h2></div><span class="detail-count">${trackRows.length} piste${trackRows.length > 1 ? 's' : ''}</span></div>
       <ol class="detail-track-list">${trackRows.map((t,i)=>`<li><span class="detail-track-number">${Number(t.number)||i+1}</span><span class="detail-track-title">${esc(t.title||('Piste '+(i+1)))}</span></li>`).join('')}</ol>
