@@ -1,5 +1,5 @@
 /* DELIVREPARCHRIST — PWA update & offline strategy */
-const CACHE = 'dpc-v6.98-20261213';
+const CACHE = 'dpc-v6.99-20261213';
 const SHELL = [
   './', './index.html', './styles.css?v=20261213-51', './app.js?v=20261213-64',
   './supabase-config.js', './manifest.webmanifest',
