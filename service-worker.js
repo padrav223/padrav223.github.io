@@ -1,9 +1,9 @@
-const CACHE = 'dpc-v7.11-20261213';
+const CACHE = 'dpc-v7.12-20261213';
 const SHELL = [
   './', './index.html', './styles.css?v=20261213-12', './app.js?v=20261213-12', './supabase-config.js', './manifest.webmanifest',
   './assets/logo-delivreparchrist.jpg', './assets/hero-worship.jpg', './assets/family-auth.jpg',
   './assets/cover-adoration.jpg', './assets/cover-louange.jpg', './assets/cover-fidele.jpg', './assets/cover-mafoi.jpg',
-  './assets/icon-192.png', './assets/icon-512.png', './assets/icon-maskable-512.png', './assets/apple-touch-icon.png'
+  './assets/icon-192.png?v=20261213-13', './assets/icon-512.png?v=20261213-13', './assets/icon-maskable-512.png?v=20261213-13', './assets/apple-touch-icon.png?v=20261213-13'
 ];
 
 self.addEventListener('install', event => {
