@@ -1549,3 +1549,27 @@ body:not(:has(#homeGrid)) .site-header .brand{display:none!important}
 
 /* Pages sans logo : supprimer aussi l'en-tête vide pour remonter immédiatement le contenu. */
 body:not(:has(#homeGrid)) .site-header{display:none!important}
+
+
+/* Bibliothèque épurée : achats regroupés, sections compactes, actions alignées. */
+.library-hero{padding:10px 0 4px}
+.library-hero .lead{display:none}
+.library-summary{margin-top:8px;padding:8px 11px;gap:9px}
+.library-summary>span{width:32px;height:32px;font-size:19px}
+.library-tools{margin:12px 0 16px;gap:9px}
+.library-search{min-height:42px}
+.library-section{margin-top:14px}
+.library-section>.head{margin-bottom:8px}
+.library-section>.head h2{font-size:16px}
+.library-section>.head small{font-size:10px}
+.library-list{gap:7px}
+.library-row{padding:8px;gap:9px}
+.library-row .thumb{width:48px;height:48px;flex-basis:48px}
+.library-row .info{gap:1px}
+.library-row .info b{font-size:12px}
+.library-row .info span,.library-row .offline-state{font-size:10px}
+.library-actions{display:flex;align-items:center;gap:6px}
+.library-play{min-height:32px;padding:0 9px;font-size:11px}
+.library-offline-btn{min-height:32px;padding:0 8px;font-size:10px}
+.library-empty-inline{padding:12px;font-size:12px}
+@media(max-width:380px){.library-row{gap:6px;padding:7px}.library-row .thumb{width:42px;height:42px;flex-basis:42px}.library-actions{gap:4px}.library-play{min-height:30px;padding:0 7px;font-size:10px}.library-offline-btn{min-height:30px;padding:0 6px;font-size:9px}}
