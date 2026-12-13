@@ -1,4 +1,5 @@
 /* DELIVREPARCHRIST — PWA update & offline strategy */
+/* Publication relancée le 13 décembre 2026 ; aucune logique fonctionnelle modifiée. */
 const CACHE = 'dpc-v7.01-20261213';
 const SHELL = [
   './', './index.html', './styles.css?v=20261213-52', './app.js?v=20261213-65',
