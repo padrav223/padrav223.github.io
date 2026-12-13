@@ -1,4 +1,4 @@
-const CACHE = 'dpc-v6.90-20261212';
+const CACHE = 'dpc-v6.91-20261213';
 const SHELL = [
   './', './index.html', './styles.css?v=20261212-46', './app.js?v=20261212-59', './supabase-config.js', './manifest.webmanifest',
   './assets/logo-delivreparchrist.jpg', './assets/hero-worship.jpg', './assets/family-auth.jpg',
