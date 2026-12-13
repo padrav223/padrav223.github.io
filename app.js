@@ -677,8 +677,9 @@ function pageAccount(){
  '<p class="lead">Gagnez 1 point pour chaque 100 FCFA d’achat confirmé.</p><div class="rewards-info"><strong>Objectif : 100 points = 500 FCFA de réduction</strong><small>L’échange des points n’est pas encore activé. Vos points sont crédités après confirmation du paiement.</small></div></section></section>'+
  '<section class="account-tab-panel" role="tabpanel" data-account-panel="notifications" hidden><section class="account-panel notification-settings">'+
  '<div class="account-section-title"><div><span class="kicker">RESTER INFORMÉ</span><h2>Notifications</h2></div></div>'+
- '<p class="lead">Recevez une alerte pour les nouveaux albums, singles et promotions, même lorsque l’application est fermée.</p>'+
- '<button class="btn btn-primary btn-block" id="enablePushBtn" type="button">Activer les notifications</button><small class="notification-status" id="pushStatus">Vérification de cet appareil…</small></section></section>'+
+ '<p class="lead">Recevez une alerte pour les nouveaux albums, singles, promotions et confirmations de vos achats, même lorsque l’application est fermée.</p>'+
+ '<button class="btn btn-primary btn-block" id="enablePushBtn" type="button">Activer les notifications</button><small class="notification-status" id="pushStatus">Vérification de cet appareil…</small>'+
+ '<div class="dpc-notification-inbox"><h3>Votre historique</h3><div id="dpcNotificationList"><p class="notification-status">Chargement des notifications…</p></div></div></section></section>'+
  '<button class="btn btn-ghost btn-block logout-button" id="logoutBtn" type="button">Se déconnecter</button></section>';
 }
 
@@ -822,6 +823,26 @@ async function setupPushNotifications(){
   else if(Notification.permission==='granted'){status.textContent='Autorisation accordée. Terminez l’activation pour enregistrer cet appareil.';btn.textContent='Finaliser l’activation';}
  }catch(e){console.error('Vérification push :',e);status.textContent='Enregistrement incomplet : '+(e.message||'réessayez.');}
 }
+async function loadDpcNotifications(){
+ const host=$('#dpcNotificationList');
+ if(!host||!DPC||!window.DPC_USER)return;
+ host.innerHTML='<p class="notification-status">Chargement…</p>';
+ const {data,error}=await DPC.from('dpc_notifications')
+  .select('id,title,body,notification_type,created_at,read_at,data')
+  .eq('user_id',window.DPC_USER.id).order('created_at',{ascending:false}).limit(30);
+ if(!host.isConnected)return;
+ if(error){host.innerHTML='<p class="notification-status">Historique momentanément indisponible.</p>';console.warn('DPC notifications:',error.message);return;}
+ if(!data?.length){host.innerHTML='<div class="dpc-notification-empty">Aucune notification pour le moment.</div>';return;}
+ host.innerHTML=data.map(n=>'<article class="dpc-notification-item '+(n.read_at?'is-read':'is-unread')+'"><div class="dpc-notification-copy"><strong>'+esc(n.title)+'</strong><p>'+esc(n.body)+'</p><small>'+new Date(n.created_at).toLocaleString('fr-FR')+'</small></div>'+(n.read_at?'':'<button type="button" class="dpc-notification-read" data-notification-read="'+esc(n.id)+'">Marquer comme lue</button>')+'</article>').join('');
+}
+document.addEventListener('click',async e=>{
+ const button=e.target.closest('[data-notification-read]');
+ if(!button||!DPC||!window.DPC_USER)return;
+ button.disabled=true;
+ const {error}=await DPC.from('dpc_notifications').update({read_at:new Date().toISOString()}).eq('id',button.dataset.notificationRead).eq('user_id',window.DPC_USER.id);
+ if(error){button.disabled=false;toast('Impossible de mettre à jour cette notification.');return;}
+ await loadDpcNotifications();
+});
 async function togglePushNotifications(){
  const btn=$('#enablePushBtn'),status=$('#pushStatus');if(!btn||!status||!window.DPC_USER||!DPC)return;btn.disabled=true;
  try{
@@ -972,6 +993,7 @@ document.addEventListener('click',e=>{
  const selected=tab.dataset.accountTab;
  page.querySelectorAll('[data-account-tab]').forEach(b=>{const active=b===tab;b.classList.toggle('is-active',active);b.setAttribute('aria-selected',active?'true':'false');});
  page.querySelectorAll('[data-account-panel]').forEach(p=>{const active=p.dataset.accountPanel===selected;p.hidden=!active;p.classList.toggle('is-active',active);});
+ if(selected==='notifications')loadDpcNotifications();
 });
 document.addEventListener('change',e=>{
  if(e.target.id!=='avatarFile')return;
