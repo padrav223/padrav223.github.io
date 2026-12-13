@@ -1383,3 +1383,46 @@ body{padding-bottom:calc(var(--nav) + env(safe-area-inset-bottom,0px) + 16px)}
 .dpc-notification-read:disabled{opacity:.5}
 .dpc-notification-empty{padding:18px 12px;border:1px dashed var(--line,#dedede);border-radius:12px;text-align:center;opacity:.75}
 @media(max-width:520px){.dpc-notification-item{display:block}.dpc-notification-read{margin-top:10px}}
+
+
+/* Raffinement du seul en-tête de l'espace personnel — aucune structure ni fonctionnalité modifiée */
+.account-page-tabs > .account-hero-new{
+  display:flex;
+  align-items:center;
+  gap:13px;
+  padding:12px 0 14px;
+  margin-bottom:12px;
+}
+.account-page-tabs > .account-hero-new .account-avatar{
+  width:62px;
+  height:62px;
+  flex:0 0 62px;
+}
+.account-page-tabs > .account-hero-new .account-identity{
+  flex:1;
+  min-width:0;
+}
+.account-page-tabs > .account-hero-new .account-identity .kicker{
+  font-size:11px;
+  line-height:1.2;
+  letter-spacing:.1em;
+  margin:0 0 4px;
+}
+.account-page-tabs > .account-hero-new .account-identity h1{
+  font-size:clamp(19px,4.8vw,25px);
+  line-height:1.12;
+  letter-spacing:-.035em;
+  margin:0 0 4px;
+  overflow-wrap:anywhere;
+}
+.account-page-tabs > .account-hero-new .account-identity p{
+  font-size:12px;
+  line-height:1.35;
+  margin:1px 0;
+  overflow-wrap:anywhere;
+}
+@media(max-width:380px){
+  .account-page-tabs > .account-hero-new{gap:11px;padding:10px 0 12px}
+  .account-page-tabs > .account-hero-new .account-avatar{width:58px;height:58px;flex-basis:58px}
+  .account-page-tabs > .account-hero-new .account-identity h1{font-size:19px}
+}
