@@ -779,10 +779,12 @@ function updateLibraryView(selected){
   const filter=selected||active?.dataset.libraryFilter||'all';
   const query=String($('#librarySearch')?.value||'').trim().toLocaleLowerCase('fr');
   document.querySelectorAll('[data-library-section]').forEach(section=>{
-    const type=section.dataset.librarySection,visible=filter==='all'||filter===type;
+    const type=section.dataset.librarySection;
+    const items=[...section.querySelectorAll('[data-library-item]')];
+    const visible=filter==='all'?(items.length>0):filter===type;
     section.hidden=!visible;if(!visible)return;
     let count=0;
-    section.querySelectorAll('[data-library-item]').forEach(item=>{const match=!query||(item.dataset.librarySearch||'').includes(query);item.hidden=!match;if(match)count++;});
+    items.forEach(item=>{const match=!query||(item.dataset.librarySearch||'').includes(query);item.hidden=!match;if(match)count++;});
     const empty=section.querySelector('.library-no-results');if(empty)empty.hidden=!query||count>0;
     const list=section.querySelector('.library-list');if(list)list.hidden=!!query&&count===0;
   });
@@ -799,6 +801,7 @@ function render(){
   else if (name === 'lecteur') html = pagePlayer(id);
   else html = (ROUTES[name] || pageHome)();
   $('#app').innerHTML = html;
+  if(name==='bibliotheque') updateLibraryView('all');
   if(dpcQueue.length)updatePersistentPlayer();
   if(window.DPC_CLEAR_ERROR) window.DPC_CLEAR_ERROR();
   const key = NAV_FOR[name] || 'accueil';
