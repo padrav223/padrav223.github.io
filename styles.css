@@ -1479,3 +1479,14 @@ body:has(.account-page-tabs){
   .account-page-tabs > .account-hero-new .account-avatar{width:58px!important;height:58px!important;flex-basis:58px!important}
   .account-page-tabs > .account-hero-new .account-identity h1{font-size:19px!important}
 }
+
+
+/* Correctifs PWA Android : zones système et compacité de l'espace personnel */
+html{background:#070707;}
+body{padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(var(--nav) + env(safe-area-inset-bottom,0px) + 12px);}
+.site-header{padding-top:0;}
+.mobile-nav{bottom:env(safe-area-inset-bottom,0px);padding-bottom:0;height:var(--nav);}
+.account-page .account-hero-new{padding:12px 0 14px;gap:14px;}
+.account-page .account-avatar{width:64px;height:64px;flex-basis:64px;}
+body:has(.account-page) .footer{margin-top:16px;padding-top:20px;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px));}
+@media(max-width:380px){.account-page .account-hero-new{padding:10px 0 12px;}.account-page .account-avatar{width:60px;height:60px;flex-basis:60px;}}
