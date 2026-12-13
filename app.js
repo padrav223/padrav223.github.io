@@ -759,6 +759,7 @@ function updateLibraryView(selected){
 }
 function render(){
   document.body.classList.toggle('auth-view', !window.DPC_USER);
+  document.body.classList.toggle('home-view', currentRoute().name === 'accueil');
   let {name, id} = currentRoute();
   const publicInfoRoutes = ['apropos','support','mentions','confidentialite'];
   if (!window.DPC_USER && name !== 'compte' && !publicInfoRoutes.includes(name)) { if (dpcAuthReady) location.hash = '#compte'; name = 'compte'; id = undefined; }
