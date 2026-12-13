@@ -1851,12 +1851,15 @@ body:not(.home-view):not(.auth-view) #app.wrap{
 }
 
 
-/* Aligner verticalement le bouton Favoris avec le titre « À propos ». */
+/* Éviter le chevauchement entre Favoris et À propos : éléments redescendus et espacés. */
 .product-detail-page .detail-artwork-column .detail-favorite{
-  transform:translateY(-28px);
+  transform:none;
+}
+.product-detail-page .detail-info .detail-description{
+  margin-top:20px;
 }
 @media(max-width:600px){
-  .product-detail-page .detail-artwork-column .detail-favorite{
-    transform:translateY(-28px);
+  .product-detail-page .detail-info .detail-description{
+    margin-top:18px;
   }
 }
