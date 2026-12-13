@@ -2143,3 +2143,32 @@ body:has(.library-hero) #app{padding-top:4px}
   .library-section>.head{margin-bottom:7px;padding-bottom:5px}
   .library-row{padding:8px 0}
 }
+
+
+/* Grand lecteur : menu latéral de sélection des titres achetés */
+.full-player-library-trigger{display:flex;align-items:center;justify-content:space-between;gap:14px;width:100%;max-width:620px;padding:14px 2px 2px;border-top:1px solid rgba(255,255,255,.09)}
+.full-player-library-trigger>span{display:flex;flex-direction:column;gap:3px}
+.full-player-library-trigger strong{font-size:14px}
+.full-player-library-trigger small{font-size:11px;color:#a99a91}
+.full-player-menu-button{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;width:44px;height:44px;min-width:44px;border:1px solid var(--line);border-radius:12px;background:#171311;color:#fff;cursor:pointer}
+.full-player-menu-button span{display:block;width:18px;height:2px;border-radius:2px;background:currentColor}
+.full-player-drawer-backdrop{position:fixed;inset:0;z-index:110;background:rgba(0,0,0,.56);backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+.full-player-drawer-backdrop[hidden]{display:none!important}
+.full-player-drawer{position:fixed;z-index:111;top:0;bottom:0;left:0;display:flex;flex-direction:column;width:min(360px,88vw);padding:calc(16px + env(safe-area-inset-top,0px)) 14px calc(16px + env(safe-area-inset-bottom,0px));box-sizing:border-box;background:#171311;border-right:1px solid rgba(255,151,91,.2);box-shadow:18px 0 50px #0008;transform:translateX(-105%);transition:transform .25s ease;visibility:hidden}
+.full-player-drawer.is-open{transform:translateX(0);visibility:visible}
+.full-player-drawer-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 2px 16px;border-bottom:1px solid rgba(255,255,255,.09)}
+.full-player-drawer-head>div{display:flex;flex-direction:column;gap:4px}
+.full-player-drawer-head strong{font-size:18px}
+.full-player-drawer-head small{font-size:11px;color:#a99a91}
+.full-player-drawer-head button{width:38px;height:38px;border:1px solid var(--line);border-radius:50%;background:#211b18;color:#fff;font-size:25px;line-height:1;cursor:pointer}
+.full-player-drawer-search{display:flex;align-items:center;gap:9px;margin:14px 0;padding:0 12px;height:44px;min-height:44px;border:1px solid var(--line);border-radius:11px;background:#0f0e0d;color:#a99a91}
+.full-player-drawer-search>span{font-size:22px}
+.full-player-drawer-search input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#fff;font:inherit;font-size:13px}
+.full-player-drawer-list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;align-content:start;margin:0;padding:0 0 16px}
+.full-player-drawer-list .player-track{flex-shrink:0}
+.full-player-drawer-list .player-track[hidden]{display:none!important}
+.full-player-drawer-list .player-track b{font-size:13px}
+.full-player-drawer-list .player-track small{font-size:11px;color:#a99a91}
+.full-player-drawer-empty{padding:22px 8px;text-align:center;color:#a99a91;font-size:13px}
+.full-player-drawer-empty[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){.full-player-drawer{transition:none}}
