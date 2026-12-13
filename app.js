@@ -462,14 +462,10 @@ function renderPlayerQueue(host){
     '<div class="full-player-info"><span class="full-player-kicker">'+esc(track.productTitle||p.title)+'</span><h1 id="fullPlayerTitle">'+esc(track.title||p.title)+'</h1><p id="fullPlayerArtist">'+esc(track.artist||p.artist)+'</p>'+
     '<div class="full-player-progress"><input id="fullPlayerSeek" type="range" min="0" max="1000" value="'+Math.round(elapsed*10)+'" step="1" aria-label="Position dans le morceau" '+(!duration?'disabled':'')+'><div class="full-player-times"><span id="fullPlayerElapsed">'+formatPlayerTime(elapsed)+'</span><span id="fullPlayerDuration">'+formatPlayerTime(duration)+'</span></div></div>'+
     '<div class="full-player-controls"><button type="button" data-player-shuffle aria-label="Lecture aléatoire" aria-pressed="'+String(dpcShuffleEnabled)+'" class="'+(dpcShuffleEnabled?'is-active':'')+'">⤨</button><button type="button" data-player-prev aria-label="Titre précédent">|‹</button><button type="button" id="fullPlayerPlay" data-player-play aria-label="'+(audio?.paused?'Lecture':'Pause')+'">'+(audio?.paused?'▶':'Ⅱ')+'</button><button type="button" data-player-next aria-label="Titre suivant">›|</button><button type="button" data-player-repeat aria-label="Mode répétition" aria-pressed="'+String(dpcRepeatMode!=='off')+'">'+(dpcRepeatMode==='one'?'↻¹':'↻')+'</button></div>'+
-    '<div class="full-player-library-trigger"><span><strong>Choisir une musique</strong><small>'+dpcQueue.length+' titres achetés</small></span><button type="button" class="full-player-menu-button" data-player-menu-toggle aria-expanded="false" aria-controls="fullPlayerLibraryMenu" aria-label="Ouvrir la liste des musiques"><span></span><span></span><span></span></button></div>'+
-    '<div class="full-player-drawer-backdrop" data-player-menu-close hidden></div>'+
-    '<aside class="full-player-drawer" id="fullPlayerLibraryMenu" aria-label="Musiques achetées" aria-hidden="true" inert>'+
-      '<div class="full-player-drawer-head"><div><strong>Ma bibliothèque</strong><small>'+dpcQueue.length+' titres achetés</small></div><button type="button" data-player-menu-close aria-label="Fermer le menu">×</button></div>'+
-      '<label class="full-player-drawer-search"><span aria-hidden="true">⌕</span><input id="playerLibrarySearch" type="search" placeholder="Rechercher une musique…" autocomplete="off"></label>'+
-      '<div class="player-track-list full-player-drawer-list">'+dpcQueue.map((t,i)=>'<button type="button" class="player-track '+(i===dpcQueueIndex?'active':'')+'" data-player-track="'+i+'" data-player-search="'+esc(((t.title||'')+' '+(t.productTitle||'')+' '+(t.artist||'')).toLowerCase())+'"><span class="player-track-number">'+String(i+1).padStart(2,'0')+'</span><span><b>'+esc(t.title||('Piste '+(i+1)))+'</b><small>'+esc((t.productTitle?t.productTitle+' · ':'')+(t.artist||''))+'</small></span><span>'+(i===dpcQueueIndex&&!audio?.paused?'♫':'▶')+'</span></button>').join('')+'</div>'+
-      '<p class="full-player-drawer-empty" hidden>Aucune musique trouvée.</p>'+
-    '</aside></div>';
+    '<div class="full-player-queue-scroll" aria-label="Musiques achetées">'+
+      '<div class="full-player-queue-heading"><strong>Ma bibliothèque</strong><span>'+dpcQueue.length+' titres achetés</span></div>'+
+      '<div class="player-track-list full-player-queue-list">'+dpcQueue.map((t,i)=>'<button type="button" class="player-track '+(i===dpcQueueIndex?'active':'')+'" data-player-track="'+i+'"><span class="player-track-number">'+String(i+1).padStart(2,'0')+'</span><span><b>'+esc(t.title||('Piste '+(i+1)))+'</b><small>'+esc((t.productTitle?t.productTitle+' · ':'')+(t.artist||''))+'</small></span><span>'+(i===dpcQueueIndex&&!audio?.paused?'♫':'▶')+'</span></button>').join('')+'</div>'+
+    '</div></div>';
   host._tracks=dpcQueue;
 }
 function showPersistentPlayer(){
@@ -1005,7 +1001,7 @@ document.addEventListener('click', async e => {
 });
 
 document.addEventListener('input', e => {
-  if(e.target.id==='playerLibrarySearch'){const q=e.target.value.trim().toLocaleLowerCase();let shown=0;document.querySelectorAll('.full-player-drawer-list [data-player-track]').forEach(row=>{const match=(row.dataset.playerSearch||'').includes(q);row.hidden=!match;if(match)shown++;});const empty=$('.full-player-drawer-empty');if(empty)empty.hidden=shown>0;return;}
+  
   if(e.target.id==='librarySearch'){updateLibraryView();return;}
   if(e.target.id==='playerSeek'||e.target.id==='fullPlayerSeek'){
     const audio=$('#dpcAudio');
