@@ -1280,43 +1280,61 @@ setupPersistentPlayer();
 render();
 if(DPC){syncDpcSession();loadDpcCatalog();setInterval(loadDpcCatalog,60000);}
 
-/* Mises à jour PWA : vérification sans désinstallation.
-   Une nouvelle version du Service Worker prend le contrôle dès que possible.
-   On recharge l'interface uniquement hors lecture audio pour ne pas couper la musique. */
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')){
+/* Mises à jour PWA : détection régulière, activation immédiate et rechargement sûr.
+   La lecture audio n'est jamais interrompue : le rechargement attend pause/fin du morceau. */
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   let dpcReloadAfterUpdate = false;
   let dpcReloadScheduled = false;
+  const dpcAudioElement = document.getElementById('dpcAudio');
+  const isDpcAudioPlaying = () => dpcAudioElement
+    ? (!dpcAudioElement.paused && !dpcAudioElement.ended)
+    : (typeof playing !== 'undefined' && playing);
+
   const reloadForUpdatedShell = () => {
     if (dpcReloadScheduled) return;
-    if (typeof playing !== 'undefined' && playing) {
+    if (isDpcAudioPlaying()) {
       dpcReloadAfterUpdate = true;
       return;
     }
     dpcReloadScheduled = true;
     location.reload();
   };
-  navigator.serviceWorker.addEventListener('controllerchange', reloadForUpdatedShell);
-  const checkDpcUpdates = async () => {
-    try {
-      const reg = await navigator.serviceWorker.register('./service-worker.js', {updateViaCache:'none'});
-      await reg.update();
-      if (reg.waiting) reg.waiting.postMessage({type:'SKIP_WAITING'});
-    } catch(error) {
-      console.warn('DELIVREPARCHRIST : vérification des mises à jour indisponible.',error);
+
+  const applyPendingUpdateWhenSafe = () => {
+    if (dpcReloadAfterUpdate && !isDpcAudioPlaying()) {
+      dpcReloadAfterUpdate = false;
+      reloadForUpdatedShell();
     }
   };
-  window.addEventListener('load', checkDpcUpdates, {once:true});
+
+  navigator.serviceWorker.addEventListener('controllerchange', reloadForUpdatedShell);
+  if (dpcAudioElement) {
+    dpcAudioElement.addEventListener('pause', applyPendingUpdateWhenSafe);
+    dpcAudioElement.addEventListener('ended', applyPendingUpdateWhenSafe);
+  }
+
+  const checkDpcUpdates = async () => {
+    try {
+      const registration = await navigator.serviceWorker.register('./service-worker.js', {
+        updateViaCache: 'none'
+      });
+      await registration.update();
+      if (registration.waiting) registration.waiting.postMessage({ type: 'SKIP_WAITING' });
+    } catch (error) {
+      // Une indisponibilité réseau ne doit jamais empêcher l'ouverture de l'application.
+      console.warn('DELIVREPARCHRIST : vérification des mises à jour indisponible.', error);
+    }
+  };
+
+  window.addEventListener('load', checkDpcUpdates, { once: true });
   window.addEventListener('focus', checkDpcUpdates);
   window.addEventListener('online', checkDpcUpdates);
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') {
-      if (dpcReloadAfterUpdate && !(typeof playing !== 'undefined' && playing)) {
-        dpcReloadAfterUpdate = false;
-        reloadForUpdatedShell();
-      } else checkDpcUpdates();
-    }
+    if (document.visibilityState !== 'visible') return;
+    applyPendingUpdateWhenSafe();
+    checkDpcUpdates();
   });
   setInterval(() => {
     if (document.visibilityState === 'visible') checkDpcUpdates();
-  }, 3*60*1000);
+  }, 3 * 60 * 1000);
 }
