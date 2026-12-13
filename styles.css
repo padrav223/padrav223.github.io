@@ -1832,3 +1832,20 @@ body:not(.home-view):not(.auth-view) #app.wrap{
   .product-detail-page .detail-heading-line .detail-artist{font-size:12px}
   .product-detail-page .detail-artwork-column .detail-favorite{font-size:11px;padding:6px 4px}
 }
+
+
+/* Le titre « À propos de ce contenu » reste sur une seule ligne. */
+.product-detail-page .detail-info .detail-description h2{
+  white-space:nowrap;
+  font-size:clamp(12px,3.2vw,16px);
+  letter-spacing:-.25px;
+}
+@media(max-width:600px){
+  .product-detail-page .detail-info .detail-description h2{
+    font-size:12px;
+    letter-spacing:-.35px;
+  }
+}
+@media(max-width:360px){
+  .product-detail-page .detail-info .detail-description h2{font-size:11px}
+}
