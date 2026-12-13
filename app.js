@@ -179,7 +179,7 @@ function pageDetail(id){
         <div class="detail-information">
           <span class="detail-eyebrow">DELIVREPARCHRIST · ${typeLabel.toUpperCase()}</span>
           <h1>${esc(p.title)}</h1>
-          <button class="detail-artist" type="button" data-artist="${esc(p.artist)}"><span aria-hidden="true">♫</span> ${esc(p.artist)} <span aria-hidden="true">↗</span></button>
+          <div class="detail-artist"><span aria-hidden="true">♫</span> ${esc(p.artist)} <span aria-hidden="true">↗</span></div>
           <div class="detail-social-proof"><span>♫ ${Number(p.salesCount||0)} achat(s)</span><span id="reviewSummary">Avis en chargement…</span></div>
           <p class="detail-description">${esc(p.desc||'Retrouvez ce contenu musical sur DELIVREPARCHRIST et soutenez directement son artiste.')}</p>
           <div class="detail-purchase-panel">
