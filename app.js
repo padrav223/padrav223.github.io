@@ -952,7 +952,7 @@ function tick(){
 document.addEventListener('click', async e => {
   const libraryFilter=e.target.closest('[data-library-filter]');
   if(libraryFilter){document.querySelectorAll('[data-library-filter]').forEach(b=>b.setAttribute('aria-pressed',b===libraryFilter?'true':'false'));updateLibraryView(libraryFilter.dataset.libraryFilter);return;}
-  const t = e.target.closest('[data-add],[data-remove],[data-clear-cart],[data-saspay-pay],[data-invoice-print],[data-favorite],[data-filter],[data-artist],[data-pay],[data-clear],[data-offline],[data-toggle],[data-prev],[data-next],[data-track],[data-player-track],[data-player-prev],[data-player-next],[data-player-repeat],[data-player-shuffle],[data-player-open],[data-player-collapse],[data-player-minimize],[data-player-restore],[data-player-close],[data-player-play]');
+  const t = e.target.closest('[data-add],[data-remove],[data-clear-cart],[data-saspay-pay],[data-invoice-print],[data-favorite],[data-filter],[data-artist],[data-pay],[data-clear],[data-offline],[data-toggle],[data-prev],[data-next],[data-track],[data-player-track],[data-player-prev],[data-player-next],[data-player-repeat],[data-player-shuffle],[data-player-open],[data-player-menu-toggle],[data-player-menu-close],[data-player-collapse],[data-player-minimize],[data-player-restore],[data-player-close],[data-player-play]');
   if (!t) return;
   if (t.dataset.add !== undefined) return addToCart(t.dataset.add);
   if (t.dataset.remove !== undefined){ state.cart = state.cart.filter(id => String(id) !== String(t.dataset.remove) && !isOwned(id)); persist(); return render(); }
