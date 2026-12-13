@@ -1508,14 +1508,7 @@ body:has(.full-player-page) #app.wrap{
 @media(min-width:1050px){#homeGrid>.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}}
 @media(max-width:370px){#homeGrid>.grid{gap:8px}#homeGrid .product-meta{padding:8px}#homeGrid .product-sales{font-size:9px}}
 
-/* Le lecteur plein écran reprend exactement l'identité noire et orange de DPC. */
-.full-player-page{color:var(--white)}
-.full-player-panel{background:radial-gradient(ellipse at 50% 0%,rgba(241,90,36,.16),transparent 52%),linear-gradient(160deg,#171311 0%,#0b0b0b 68%);border:1px solid rgba(255,133,78,.2);box-shadow:0 18px 55px #0007}
-.full-player-controls button#fullPlayerPlay{background:var(--orange);box-shadow:0 8px 25px rgba(241,90,36,.28)}
-.full-player-controls button.is-active,.full-player-kicker{color:#ff9868}
-.full-player-library-sheet{background:linear-gradient(160deg,#21150f,#101010 78%);border-color:rgba(255,151,91,.22)}
-.full-player-library-heading p,.full-player-library-arrow{color:#b9aaa2}
-.full-player-library-list .player-track.active{border-color:rgba(241,90,36,.65);background:rgba(241,90,36,.13)}
+
 
 /* Mini-lecteur : une seule ligne compacte, sans masquer les pochettes ni les boutons de navigation. */
 #persistentPlayer.persistent-player.is-minimized{
@@ -1541,4 +1534,10 @@ body:has(#persistentPlayer:not([hidden])){padding-bottom:calc(var(--nav) + env(s
 @media(min-width:800px){
  #persistentPlayer.persistent-player.is-minimized{left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:min(390px,calc(100% - 36px))!important;bottom:98px!important}
  body:has(#persistentPlayer:not([hidden])){padding-bottom:130px!important}
+}
+
+
+/* Grand lecteur : seule la teinte bleue du fond général est remplacée. */
+body:has(.full-player-page) #app.wrap{
+  background:linear-gradient(180deg,#24150f 0%,#1b100c 36%,#101010 100%);
 }
