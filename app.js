@@ -1072,7 +1072,7 @@ document.addEventListener('submit',async e=>{
 });
 /* ---------- Installation PWA : invitation à chaque visite ---------- */
 const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-const isStandalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isInstalledPWA = ['standalone','fullscreen','minimal-ui'].some(mode => window.matchMedia(`(display-mode: ${mode})`).matches) || navigator.standalone === true;
 let installPromptAvailable = false;
 
 function setupInstall(){
@@ -1083,8 +1083,8 @@ function setupInstall(){
   const later = $('#installClose');
   const laterText = $('#installCloseText');
   const help = $('#installHelp');
-  if (isStandalone) localStorage.setItem('dpc_pwa_installed','1');
-  if (!modal || isStandalone || localStorage.getItem('dpc_pwa_installed') === '1') return;
+  if (isInstalledPWA) localStorage.setItem('dpc_pwa_installed','1');
+  if (!modal || isInstalledPWA || localStorage.getItem('dpc_pwa_installed') === '1') return;
 
   const show = () => { modal.hidden = false; document.body.classList.add('install-modal-open'); };
   const hide = () => { modal.hidden = true; document.body.classList.remove('install-modal-open'); };
