@@ -1497,3 +1497,11 @@ body.home-view:not(.auth-view) .site-header .bar{height:82px;}
 body.home-view:not(.auth-view) .site-header .brand{width:min(310px,78vw);max-width:78vw;}
 body.home-view:not(.auth-view) .site-header .brand img{max-height:70px;}
 @media(max-width:380px){body.home-view:not(.auth-view) .site-header .bar{height:76px;}body.home-view:not(.auth-view) .site-header .brand{width: min(290px,80vw);max-width:80vw;}body.home-view:not(.auth-view) .site-header .brand img{max-height:64px;}}
+
+
+/* Accueil connecté : le logo remplit toute la largeur disponible de son emplacement. */
+body.home-view:not(.auth-view) .site-header .wrap{width:100%;max-width:none;padding-inline:12px;}
+body.home-view:not(.auth-view) .site-header .bar{height:86px;justify-content:center;gap:0;}
+body.home-view:not(.auth-view) .site-header .brand{display:flex;align-items:center;justify-content:center;flex:1 1 100%;width:100%;max-width:none;min-width:0;}
+body.home-view:not(.auth-view) .site-header .brand img{display:block;width:100%;height:auto;max-height:none;object-fit:contain;}
+@media(max-width:380px){body.home-view:not(.auth-view) .site-header .bar{height:78px;}body.home-view:not(.auth-view) .site-header .wrap{padding-inline:8px;}}
