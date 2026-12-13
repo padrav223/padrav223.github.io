@@ -1516,3 +1516,67 @@ body:not(.home-view):not(.auth-view) #app.wrap{
 body:not(.home-view):not(.auth-view) #app.wrap{
   padding-top:clamp(18px,3vh,26px)!important;
 }
+
+
+/* Fiche article — lecture claire avant achat */
+.product-detail-page{max-width:980px;margin:0 auto;padding:8px 0 28px}
+.detail-back{display:inline-flex;align-items:center;gap:8px;min-height:40px;margin:0 0 12px;color:var(--muted);font-size:14px;font-weight:650;text-decoration:none}
+.detail-back span{font-size:20px;color:var(--orange)}
+.product-detail-page .detail{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:clamp(22px,4vw,42px);padding:0;align-items:start}
+.detail-artwork-column{min-width:0}
+.detail-artwork{width:100%;max-width:280px;margin:0 auto}
+.detail-artwork .cover{width:100%;aspect-ratio:1/1;border-radius:16px;box-shadow:0 14px 34px rgba(0,0,0,.28)}
+.detail-artwork-column .favorite-detail{width:100%;margin-top:12px;min-height:42px}
+.detail-info{min-width:0}
+.detail-eyebrow{display:flex;align-items:center;flex-wrap:wrap;gap:9px;color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.detail-type{color:var(--orange)}
+.detail-info h1{margin:10px 0 12px;font-size:clamp(25px,4vw,36px);line-height:1.12;overflow-wrap:anywhere}
+.detail-artist{display:flex;flex-wrap:wrap;gap:8px;margin:0;color:var(--muted);font-size:14px}
+.detail-artist strong{color:#fff;font-weight:650}
+.detail-price-panel{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:20px 0 14px;padding:13px 15px;border:1px solid var(--line);border-radius:13px;background:var(--panel)}
+.detail-price-panel>span{color:var(--muted);font-size:13px}
+.detail-price-panel .price-big{margin:0;font-size:clamp(21px,4vw,27px);text-align:right}
+.detail-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
+.detail-buy-button{width:100%;min-height:48px;justify-content:center;font-weight:750}
+.detail-social-proof{display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:13px;color:var(--muted);font-size:12px}
+.detail-description{margin-top:22px;padding-top:17px;border-top:1px solid var(--line)}
+.detail-description h2,.detail-section-heading h2{margin:3px 0 8px;font-size:17px;line-height:1.25}
+.detail-description p{margin:0;color:#d2d2d2;font-size:14px;line-height:1.7;overflow-wrap:anywhere}
+.detail-content-section{margin:28px 0 0;padding:20px;border:1px solid var(--line);border-radius:15px;background:var(--panel)}
+.detail-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+.detail-section-heading .kicker,.detail-reviews .kicker{font-size:10px;letter-spacing:.12em}
+.detail-count{flex:0 0 auto;color:var(--muted);font-size:12px}
+.detail-track-list{list-style:none;margin:0;padding:0}
+.detail-track-list li{display:flex;align-items:center;gap:13px;min-height:48px;padding:10px 2px;border-top:1px solid var(--line)}
+.detail-track-number{display:grid;place-items:center;flex:0 0 28px;height:28px;border-radius:8px;background:var(--panel2);color:var(--orange);font-size:12px;font-weight:750}
+.detail-track-title{min-width:0;color:#eee;font-size:14px;overflow-wrap:anywhere}
+.detail-reviews{margin:24px 0 0;padding:18px}
+.detail-reviews .head{align-items:center}
+.detail-reviews .head h2{margin:3px 0 0;font-size:18px}
+@media(max-width:600px){
+ .product-detail-page{padding-top:2px}
+ .product-detail-page .detail{grid-template-columns:112px minmax(0,1fr);gap:14px;align-items:start}
+ .detail-artwork{max-width:none}
+ .detail-artwork .cover{border-radius:12px}
+ .detail-artwork-column .favorite-detail{min-height:38px;padding:0 5px;font-size:11px;white-space:normal;line-height:1.2}
+ .detail-info h1{font-size:clamp(20px,5.5vw,25px);margin:7px 0 8px}
+ .detail-eyebrow{gap:6px;font-size:10px}
+ .detail-artist{display:grid;gap:2px;font-size:12px}
+ .detail-price-panel{display:block;margin:12px 0 10px;padding:9px 10px}
+ .detail-price-panel>span{display:block;font-size:11px}
+ .detail-price-panel .price-big{margin-top:3px;text-align:left;font-size:21px}
+ .detail-buy-button{min-height:44px;padding:0 10px;font-size:13px}
+ .detail-social-proof{gap:5px 10px;margin-top:9px;font-size:10px}
+ .detail-description{margin-top:13px;padding-top:11px}
+ .detail-description h2{font-size:14px;margin-bottom:5px}
+ .detail-description p{font-size:12px;line-height:1.55}
+ .detail-content-section{margin-top:20px;padding:14px}
+ .detail-section-heading h2{font-size:16px}
+ .detail-reviews{margin-top:18px;padding:14px}
+ .detail-reviews .head h2{font-size:16px}
+}
+@media(max-width:360px){
+ .product-detail-page .detail{grid-template-columns:96px minmax(0,1fr);gap:11px}
+ .detail-info h1{font-size:19px}
+ .detail-artwork-column .favorite-detail{font-size:10px}
+}
