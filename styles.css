@@ -2420,3 +2420,47 @@ body:has(.full-player-page) #app.wrap{
   position:relative;
   z-index:1;
 }
+
+/* Correctif plein écran : le fond flou ne doit plus être enfermé dans la colonne du lecteur. */
+body:has(.full-player-page) #app.wrap{
+  width:100%!important;
+  max-width:none!important;
+  margin:0!important;
+  padding-left:0!important;
+  padding-right:0!important;
+}
+.full-player-page{
+  width:100%!important;
+  max-width:none!important;
+  margin:0!important;
+  overflow:visible!important;
+}
+.full-player-blur-layer{
+  position:fixed!important;
+  inset:0!important;
+  z-index:0!important;
+  width:100vw!important;
+  height:100dvh!important;
+  overflow:hidden!important;
+  pointer-events:none!important;
+}
+.full-player-blur-layer img{
+  width:100%!important;
+  height:100%!important;
+  object-fit:cover!important;
+  object-position:center!important;
+  filter:blur(32px) brightness(.30) saturate(.85)!important;
+  transform:scale(1.12)!important;
+}
+.full-player-page::after{
+  position:fixed!important;
+  z-index:0!important;
+  inset:0!important;
+  width:100vw!important;
+  height:100dvh!important;
+  background:linear-gradient(180deg,rgba(0,0,0,.28),rgba(0,0,0,.52))!important;
+}
+.full-player-page>*:not(.full-player-blur-layer){
+  position:relative;
+  z-index:1;
+}
