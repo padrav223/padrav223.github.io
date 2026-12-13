@@ -1,0 +1,80 @@
+/* DELIVREPARCHRIST — finition UX mobile/PWA */
+:root{--nav:76px}
+.site-header{display:none}
+body:has(#app .home-carousel) .site-header{display:block}
+body:not(:has(#app .home-carousel)) #app.wrap{
+  min-height:calc(100dvh - var(--nav) - env(safe-area-inset-bottom,0px));
+}
+body:has(#app .home-carousel) .site-header .bar{
+  min-height:68px;height:68px;
+}
+.site-header .brand{width:min(250px,68vw)}
+.site-header .brand img{max-height:54px;object-fit:contain}
+
+/* Navigation principale : zones tactiles confortables et état actif évident */
+.mobile-nav{
+  --nav-item-active:rgba(241,90,36,.11);
+  height:calc(var(--nav) + env(safe-area-inset-bottom,0px));
+  padding:6px 4px env(safe-area-inset-bottom,0px);
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  border-top:1px solid rgba(255,255,255,.11);
+  background:rgba(10,10,10,.98);
+}
+.mobile-nav a{
+  min-width:0;
+  min-height:54px;
+  gap:4px;
+  padding:5px 2px 4px;
+  border-radius:13px;
+  color:#a6a6a6;
+  font-size:12px;
+  font-weight:650;
+  line-height:1.15;
+  transition:background-color .18s ease,color .18s ease;
+}
+.mobile-nav a[aria-current="page"]{
+  color:#ff854f;
+  background:var(--nav-item-active);
+}
+.mobile-nav a[aria-current="page"]::before{
+  content:"";
+  position:absolute;
+  top:0;
+  left:50%;
+  width:25px;
+  height:3px;
+  border-radius:0 0 4px 4px;
+  transform:translateX(-50%);
+  background:var(--orange);
+}
+.mobile-nav svg{width:25px;height:25px;flex:0 0 25px;stroke-width:1.9}
+.mobile-nav .count{top:1px;left:calc(50% + 8px);min-width:19px;height:19px;font-size:10px}
+.mobile-nav a:active{background:rgba(255,255,255,.07)}
+.mobile-nav a:focus-visible{outline-offset:-2px}
+
+/* Éviter que le lecteur, les boutons ou les contenus soient masqués par la barre */
+body:has(.persistent-player:not([hidden])){padding-bottom:calc(var(--nav) + env(safe-area-inset-bottom,0px) + 72px)}
+body:has(.persistent-player:not([hidden]):not(.is-minimized)){padding-bottom:calc(var(--nav) + env(safe-area-inset-bottom,0px) + 170px)}
+.persistent-player{bottom:calc(var(--nav) + env(safe-area-inset-bottom,0px) + 8px)}
+.toast{bottom:calc(var(--nav) + env(safe-area-inset-bottom,0px) + 18px)}
+@media(min-width:800px){
+  :root{--nav:76px}
+  .mobile-nav{height:72px;padding:0 8px;bottom:18px}
+  .mobile-nav a{min-height:58px;font-size:12px}
+  .mobile-nav svg{width:25px;height:25px}
+  body:not(:has(#app .home-carousel)) #app.wrap{min-height:calc(100dvh - 120px)}
+}
+@media(max-width:360px){
+  :root{--nav:72px}
+  .mobile-nav a{font-size:11px;gap:3px}
+  .mobile-nav svg{width:23px;height:23px;flex-basis:23px}
+}
+@media(orientation:landscape) and (max-height:500px){
+  :root{--nav:56px}
+  .mobile-nav{height:calc(var(--nav) + env(safe-area-inset-bottom,0px))}
+  .mobile-nav a{min-height:42px;flex-direction:row;gap:6px;font-size:11px}
+  .mobile-nav svg{width:20px;height:20px;flex-basis:20px}
+}
+@media(prefers-reduced-motion:reduce){
+  .mobile-nav a{transition:none}
+}
