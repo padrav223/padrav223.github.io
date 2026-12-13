@@ -1606,16 +1606,17 @@ body:not(.home-view):not(.auth-view) #app.wrap{
 }
 
 
-/* Fiche article — photo plus présente et ligne secondaire favoris / description. */
+/* Fiche article — informations à droite et actions secondaires sur une seule ligne. */
 .product-detail-page .detail-info,
 .product-detail-page .detail-heading-line,
 .product-detail-page .detail-heading-line h1,
-.product-detail-page .detail-heading-line .detail-artist{text-align:left}
-.product-detail-page .detail-heading-line{justify-content:flex-start;align-items:flex-start}
-.product-detail-page .detail-heading-line .detail-type{align-self:flex-start}
-.detail-secondary-row{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:clamp(22px,4vw,42px);align-items:start;margin-top:14px}
+.product-detail-page .detail-heading-line .detail-artist{text-align:right}
+.product-detail-page .detail-heading-line{justify-content:flex-end;align-items:flex-end}
+.product-detail-page .detail-heading-line .detail-type{align-self:flex-end}
+.product-detail-page .detail-heading-line .detail-artist{justify-content:flex-end}
+.detail-secondary-row{display:grid;grid-template-columns:minmax(0,280px) minmax(0,1fr);gap:clamp(22px,4vw,42px);align-items:center;margin-top:14px}
 .detail-secondary-row .favorite-detail{width:100%;min-height:44px;margin:0}
-.detail-secondary-row .detail-description{min-width:0;margin:0;padding:0;border:0}
+.detail-secondary-row .detail-description{min-width:0;margin:0;padding:0;border:0;align-self:center}
 .detail-secondary-row .detail-description h2{margin:0 0 6px}
 .detail-secondary-row .detail-description p{text-align:left}
 @media(max-width:600px){
