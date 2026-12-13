@@ -1049,7 +1049,7 @@ document.addEventListener('submit',async e=>{
 });
 /* ---------- Installation PWA : invitation à chaque visite ---------- */
 const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-const isStandalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isStandalone = ['standalone','fullscreen','minimal-ui'].some(mode => window.matchMedia(`(display-mode: ${mode})`).matches) || navigator.standalone === true || new URLSearchParams(window.location.search).get('source') === 'pwa';
 let installPromptAvailable = false;
 
 function setupInstall(){
@@ -1100,9 +1100,10 @@ function setupInstall(){
     action.textContent = 'Installer maintenant';
     action.hidden = false;
     help.hidden = true;
+    show();
   });
   window.addEventListener('appinstalled', () => { hide(); localStorage.setItem('dpc_pwa_installed','1'); if(window.DPC_USER)setTimeout(maybePromptPushOnboarding,800); });
-  show();
+  if (isIOS) show();
 }
 
 /* ---------- Supabase : authentification et catalogue ---------- */
