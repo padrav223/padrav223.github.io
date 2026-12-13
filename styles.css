@@ -1446,7 +1446,6 @@ body:has(.full-player-page) #app.wrap{
 /* Bibliothèque du grand lecteur : panneau coulissant */
 .full-player-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .full-player-top-actions{display:flex;align-items:center;gap:8px}
-.full-player-library-open{width:42px;height:42px;display:grid;place-items:center;border:1px solid #ffffff30;border-radius:12px;background:#ffffff0d;color:#fff;font-size:22px}
 .full-player-library-open:active,.full-player-library-inline:active{background:#ffffff20}
 .full-player-library-inline{width:100%;display:flex;align-items:center;gap:13px;margin:0 0 18px;padding:14px 16px;border:1px solid #ffffff24;border-radius:15px;background:#ffffff0b;color:#fff;text-align:left}
 .full-player-library-inline>span:first-child{font-size:24px}

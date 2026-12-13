@@ -222,7 +222,7 @@ function pagePlayer(id){
   const p = pid(id);
   if (!p) return notFound();
   if (!isOwned(p.id)) return `<div class="empty"><div class="ico">🔒</div><h2>Réservé aux acheteurs</h2><p>Achetez ce contenu pour le retrouver dans votre bibliothèque.</p><a class="btn btn-primary" href="#produit/${p.id}">Voir la fiche</a></div>`;
-  return `<section class="full-player-page" aria-label="Lecteur musical"><div class="full-player-top"><a class="full-player-back" href="#bibliotheque" aria-label="Retour à la bibliothèque">‹ <span>Bibliothèque</span></a><span>LECTEUR</span><div class="full-player-top-actions"><button type="button" class="full-player-library-open" data-player-library-open aria-expanded="false" aria-controls="fullPlayerLibrary" aria-label="Afficher tous les sons de ma bibliothèque">☰</button><button type="button" class="full-player-collapse" data-player-collapse aria-label="Réduire le lecteur">⌄</button></div></div><section class="player-panel full-player-panel" id="playerContent" data-product-id="${esc(p.id)}"><div class="player-loading"><span class="ico">♫</span><p>Préparation de votre écoute sécurisée…</p></div></section><p class="full-player-security">Écoute sécurisée · Réservée aux acheteurs</p></section>`;
+  return `<section class="full-player-page" aria-label="Lecteur musical"><div class="full-player-top"><a class="full-player-back" href="#bibliotheque" aria-label="Retour à la bibliothèque">‹ <span>Bibliothèque</span></a><span>LECTEUR</span><div class="full-player-top-actions"><button type="button" class="full-player-collapse" data-player-collapse aria-label="Réduire le lecteur">⌄</button></div></div><section class="player-panel full-player-panel" id="playerContent" data-product-id="${esc(p.id)}"><div class="player-loading"><span class="ico">♫</span><p>Préparation de votre écoute sécurisée…</p></div></section><p class="full-player-security">Écoute sécurisée · Réservée aux acheteurs</p></section>`;
 }
 
 let dpcAutoPlayerKey=null,dpcAutoPlayerLoading=false,dpcLastPositionSave=0,dpcShuffleEnabled=false;
@@ -938,7 +938,7 @@ document.addEventListener('click', async e => {
     return downloadDpcProductOffline(id,t);
   }
   if(t.dataset.playerLibraryOpen!==undefined){const overlay=$('#fullPlayerLibrary');if(overlay){overlay.hidden=false;document.querySelectorAll('[data-player-library-open]').forEach(b=>b.setAttribute('aria-expanded','true'));overlay.querySelector('[data-player-library-close]')?.focus();}return;}
-  if(t.dataset.playerLibraryClose!==undefined){const overlay=$('#fullPlayerLibrary');if(overlay){overlay.hidden=true;document.querySelectorAll('[data-player-library-open]').forEach(b=>b.setAttribute('aria-expanded','false'));document.querySelector('.full-player-top [data-player-library-open]')?.focus();}return;}
+  if(t.dataset.playerLibraryClose!==undefined){const overlay=$('#fullPlayerLibrary');if(overlay){overlay.hidden=true;document.querySelectorAll('[data-player-library-open]').forEach(b=>b.setAttribute('aria-expanded','false'));document.querySelector('.full-player-library-inline[data-player-library-open]')?.focus();}return;}
   if(t.dataset.playerOpen!==undefined){const productId=dpcQueue[dpcQueueIndex]?.productId||dpcCurrentProductId;if(productId)location.hash='#lecteur/'+productId;return;}
   if(t.dataset.playerShuffle!==undefined)return toggleDpcShuffle();
   if(t.dataset.playerCollapse!==undefined){location.hash='#bibliotheque';return;}
