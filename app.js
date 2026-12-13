@@ -1277,16 +1277,32 @@ setupPersistentPlayer();
 render();
 if(DPC){syncDpcSession();loadDpcCatalog();setInterval(loadDpcCatalog,60000);}
 
-/* Mises à jour de l'application : vérification discrète, sans rechargement forcé.
-   Le nouveau Service Worker reste en attente jusqu'à la fermeture naturelle des
-   onglets ouverts. La nouvelle version est active à la prochaine ouverture. */
+/* Mise à jour fiable : ignore le cache HTTP du navigateur pour le worker,
+   active immédiatement le worker neuf puis recharge une seule fois l'interface. */
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')){
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./service-worker.js').then(reg=>{
-      reg.update().catch(()=>{});
-      setInterval(()=>{
-        if(document.visibilityState==='visible') reg.update().catch(()=>{});
-      },5*60*1000);
+  let dpcUpdateReloaded=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{
+    if(dpcUpdateReloaded)return;
+    dpcUpdateReloaded=true;
+    window.location.reload();
+  });
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('./service-worker.js',{updateViaCache:'none'}).then(reg=>{
+      const check=()=>reg.update().catch(()=>{});
+      check();
+      reg.addEventListener('updatefound',()=>{
+        const installing=reg.installing;
+        if(!installing)return;
+        installing.addEventListener('statechange',()=>{
+          if(installing.state==='installed'&&navigator.serviceWorker.controller&&reg.waiting){
+            reg.waiting.postMessage({type:'SKIP_WAITING'});
+          }
+        });
+      });
+      window.addEventListener('focus',check);
+      window.addEventListener('online',check);
+      document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')check();});
+      setInterval(()=>{if(document.visibilityState==='visible')check();},3*60*1000);
     }).catch(error=>console.warn('DELIVREPARCHRIST : vérification des mises à jour indisponible.',error));
   });
 }
