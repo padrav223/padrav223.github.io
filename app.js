@@ -6,6 +6,19 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money = n => new Intl.NumberFormat('fr-FR').format(n).replace(/\u202f/g,' ') + ' FCFA';
 const mmss = s => `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
+async function dpcNormalizeImage(file,width,height,quality=.88){
+ const bitmap=await createImageBitmap(file,{imageOrientation:'from-image'});
+ try{
+  const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
+  const ctx=canvas.getContext('2d',{alpha:true});if(!ctx)throw new Error('Traitement image indisponible.');
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+  const scale=Math.max(width/bitmap.width,height/bitmap.height),sw=width/scale,sh=height/scale,sx=(bitmap.width-sw)/2,sy=(bitmap.height-sh)/2;
+  ctx.drawImage(bitmap,sx,sy,sw,sh,0,0,width,height);
+  const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('Conversion image impossible.')),'image/webp',quality));
+  const ext=blob.type==='image/webp'?'webp':'png';
+  return new File([blob],(file.name||'image').replace(/\.[^.]+$/,'')+'.'+ext,{type:blob.type,lastModified:Date.now()});
+ }finally{bitmap.close?.();}
+}
 const pid = id => CATALOG.find(p => String(p.id) === String(id));
 
 const store = {
@@ -1043,9 +1056,9 @@ document.addEventListener('submit',async e=>{
   let avatar_url=state.profile?.avatar_url||window.DPC_USER.user_metadata?.avatar_url||null;
   if(file){
    if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>3145728)throw new Error('Photo invalide (JPG, PNG ou WebP, 3 Mo maximum).');
-   const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg',path=window.DPC_USER.id+'/profile-'+crypto.randomUUID()+'.'+ext;
+   const normalizedAvatar=await dpcNormalizeImage(file,512,512),ext=normalizedAvatar.type==='image/webp'?'webp':'png',path=window.DPC_USER.id+'/profile-'+crypto.randomUUID()+'.'+ext;
    // Nouveau chemin à chaque photo : évite l'écrasement Storage (upsert) qui déclenche des droits supplémentaires.
-   const up=await DPC.storage.from('dpc-avatars').upload(path,file,{upsert:false,contentType:file.type,cacheControl:'3600'});
+   const up=await DPC.storage.from('dpc-avatars').upload(path,normalizedAvatar,{upsert:false,contentType:normalizedAvatar.type,cacheControl:'3600'});
    if(up.error)throw up.error;
    avatar_url=DPC.storage.from('dpc-avatars').getPublicUrl(path).data.publicUrl+'?v='+Date.now();
   }
