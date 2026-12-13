@@ -142,20 +142,20 @@ function pageLibrary(){
   const singles=owned.filter(p=>p.type==='single');
   const instrumentals=owned.filter(p=>p.type==='instrumental');
   const favs=state.favorites.map(pid).filter(Boolean);
-  const head='<section class="page-top library-hero"><span class="kicker">Votre espace musical</span><h1>Ma bibliothèque</h1><p class="lead">Vos achats et vos favoris, toujours à portée de main.</p><div class="library-summary"><span>♫</span><div><b>'+owned.length+' contenu'+(owned.length>1?'s':'')+'</b><small>'+albums.length+' album'+(albums.length>1?'s':'')+' · '+singles.length+' single'+(singles.length>1?'s':'')+' · '+instrumentals.length+' instrumental'+(instrumentals.length>1?'es':'')+'</small></div></div></section>';
+  const head='<section class="page-top library-hero"><span class="kicker">Votre espace musical</span><h1>Ma bibliothèque</h1><div class="library-summary"><span>♫</span><div><b>'+owned.length+' achat'+(owned.length>1?'s':'')+'</b><small>'+albums.length+' album'+(albums.length>1?'s':'')+' · '+singles.length+' single'+(singles.length>1?'s':'')+' · '+instrumentals.length+' instrumental'+(instrumentals.length>1?'es':'')+'</small></div></div></section>';
   const activeAudio=$('#dpcAudio');
   const renderOwned=items=>items.length?'<div class="list library-list">'+items.map(p=>{
     const current=String(dpcCurrentProductId)===String(p.id)&&!!dpcQueue.length;
     const isPlaying=current&&activeAudio&&!activeAudio.paused;
     const downloaded=state.offline.some(x=>String(x)===String(p.id));
-    return '<div class="row library-row" data-library-item data-library-search="'+esc((p.title+' '+p.artist).toLocaleLowerCase('fr'))+'">'+thumb(p)+'<div class="info"><b>'+esc(p.title)+'</b><span>'+esc(p.artist)+'</span><small class="offline-state">'+(downloaded?'Disponible sur cet appareil':'Écoute en ligne')+'</small></div><div class="library-actions"><a class="library-play'+(isPlaying?' is-playing':'')+'" href="#lecteur/'+p.id+'" aria-label="'+(isPlaying?'En écoute : ':'Écouter ')+esc(p.title)+'"><span aria-hidden="true">'+(isPlaying?'♫':'▶')+'</span> Écouter</a><button class="library-offline-btn" type="button" data-offline="'+p.id+'">'+(downloaded?'Retirer':'Télécharger')+'</button></div></div>';
-  }).join('')+'</div>':'<div class="library-empty-inline">Aucun contenu dans cette catégorie pour le moment.</div>';
-  const empty='<div class="empty library-empty"><div class="ico">♫</div><h2>Votre bibliothèque vous attend</h2><p>Les albums et singles achetés apparaîtront ici. Découvrez les artistes et vos premières musiques.</p><a class="btn btn-primary" href="#boutique">Découvrir la musique</a></div>';
-  const favHtml=favs.length?'<div class="list library-list">'+favs.map(p=>'<div class="row library-row" data-library-item data-library-search="'+esc((p.title+' '+p.artist).toLocaleLowerCase('fr'))+'">'+thumb(p)+'<div class="info"><b>'+esc(p.title)+'</b><span>'+esc(p.artist)+'</span><a class="link" href="#produit/'+p.id+'">Voir le titre</a></div><button class="favorite-btn" type="button" data-favorite="'+p.id+'" aria-pressed="true" aria-label="Retirer des favoris">♥</button></div>').join('')+'</div>':'<div class="library-empty-inline">Ajoutez des titres à vos favoris depuis la boutique pour les retrouver ici.</div>';
+    return '<div class="row library-row" data-library-item data-library-type="'+esc(p.type)+'" data-library-search="'+esc((p.title+' '+p.artist).toLocaleLowerCase('fr'))+'">'+thumb(p)+'<div class="info"><b>'+esc(p.title)+'</b><span>'+esc(p.artist)+'</span><small class="offline-state">'+(downloaded?'Hors connexion':'En ligne')+'</small></div><div class="library-actions"><a class="library-play'+(isPlaying?' is-playing':'')+'" href="#lecteur/'+p.id+'" aria-label="'+(isPlaying?'En écoute : ':'Écouter ')+esc(p.title)+'"><span aria-hidden="true">'+(isPlaying?'♫':'▶')+'</span> Écouter</a><button class="library-offline-btn" type="button" data-offline="'+p.id+'">'+(downloaded?'Retirer':'Télécharger')+'</button></div></div>';
+  }).join('')+'</div>':'<div class="library-empty-inline">Vos achats apparaîtront ici après votre première commande.</div>';
+  const empty='<div class="empty library-empty"><div class="ico">♫</div><h2>Votre bibliothèque vous attend</h2><p>Vos albums et singles achetés seront regroupés ici.</p><a class="btn btn-primary" href="#boutique">Découvrir la musique</a></div>';
+  const favHtml=favs.length?'<div class="list library-list">'+favs.map(p=>'<div class="row library-row" data-library-item data-library-search="'+esc((p.title+' '+p.artist).toLocaleLowerCase('fr'))+'">'+thumb(p)+'<div class="info"><b>'+esc(p.title)+'</b><span>'+esc(p.artist)+'</span></div><button class="favorite-btn" type="button" data-favorite="'+p.id+'" aria-pressed="true" aria-label="Retirer des favoris">♥</button></div>').join('')+'</div>':'<div class="library-empty-inline">Vos titres favoris seront regroupés ici.</div>';
   const filters=[['all','Tout'],['album','Albums'],['single','Singles'],['instrumental','Instrumentales'],['favorite','Favoris']].map(([k,l],i)=>'<button type="button" class="library-filter" data-library-filter="'+k+'" aria-pressed="'+(i===0?'true':'false')+'">'+l+'</button>').join('');
-  return head+'<section class="library-tools"><label class="library-search"><span aria-hidden="true">⌕</span><input id="librarySearch" type="search" placeholder="Rechercher dans ma bibliothèque" aria-label="Rechercher dans ma bibliothèque"></label><div class="library-filters" role="group" aria-label="Filtrer la bibliothèque">'+filters+'</div></section>'
-    +(owned.length?'<section class="library-section" data-library-section="album"><div class="head"><div><h2>Mes albums</h2><small>Vos albums achetés</small></div><span class="account-count">'+albums.length+'</span></div>'+renderOwned(albums)+'<p class="library-no-results" hidden>Aucun résultat pour cette recherche.</p></section><section class="library-section" data-library-section="single"><div class="head"><div><h2>Mes singles</h2><small>Vos titres achetés</small></div><span class="account-count">'+singles.length+'</span></div>'+renderOwned(singles)+'<p class="library-no-results" hidden>Aucun résultat pour cette recherche.</p></section><section class="library-section" data-library-section="instrumental"><div class="head"><div><h2>Mes instrumentales</h2><small>Vos beats achetés</small></div><span class="account-count">'+instrumentals.length+'</span></div>'+renderOwned(instrumentals)+'<p class="library-no-results" hidden>Aucun résultat pour cette recherche.</p></section>':'<section class="library-section">'+empty+'</section>')
-    +'<section class="library-section" data-library-section="favorite"><div class="head"><div><h2>Mes favoris</h2><small>Les titres à retrouver facilement</small></div><span class="account-count">'+favs.length+'</span></div>'+favHtml+'<p class="library-no-results" hidden>Aucun résultat pour cette recherche.</p></section>';
+  return head+'<section class="library-tools"><label class="library-search"><span aria-hidden="true">⌕</span><input id="librarySearch" type="search" placeholder="Rechercher un titre ou un artiste" aria-label="Rechercher dans ma bibliothèque"></label><div class="library-filters" role="group" aria-label="Filtrer la bibliothèque">'+filters+'</div></section>'
+    +'<section class="library-section" data-library-section="purchased"><div class="head"><div><h2>Mes achats</h2><small>Albums, singles et instrumentales</small></div><span class="account-count">'+owned.length+'</span></div>'+(owned.length?renderOwned(owned):empty)+'<p class="library-no-results" hidden>Aucun résultat pour cette recherche.</p></section>'
+    +'<section class="library-section" data-library-section="favorite"><div class="head"><div><h2>Mes favoris</h2><small>Vos titres enregistrés</small></div><span class="account-count">'+favs.length+'</span></div>'+favHtml+'<p class="library-no-results" hidden>Aucun résultat pour cette recherche.</p></section>';
 }
 function pageDetail(id){
   const p = pid(id); if (!p) return notFound();
@@ -764,10 +764,15 @@ function updateLibraryView(selected){
   const filter=selected||active?.dataset.libraryFilter||'all';
   const query=String($('#librarySearch')?.value||'').trim().toLocaleLowerCase('fr');
   document.querySelectorAll('[data-library-section]').forEach(section=>{
-    const type=section.dataset.librarySection,visible=filter==='all'||filter===type;
+    const type=section.dataset.librarySection;
+    const visible=filter==='all'||(filter==='favorite'&&type==='favorite')||(filter!=='favorite'&&type==='purchased');
     section.hidden=!visible;if(!visible)return;
     let count=0;
-    section.querySelectorAll('[data-library-item]').forEach(item=>{const match=!query||(item.dataset.librarySearch||'').includes(query);item.hidden=!match;if(match)count++;});
+    section.querySelectorAll('[data-library-item]').forEach(item=>{
+      const matchesType=type!=='purchased'||filter==='all'||item.dataset.libraryType===filter;
+      const matchesQuery=!query||(item.dataset.librarySearch||'').includes(query);
+      item.hidden=!(matchesType&&matchesQuery);if(!item.hidden)count++;
+    });
     const empty=section.querySelector('.library-no-results');if(empty)empty.hidden=!query||count>0;
     const list=section.querySelector('.library-list');if(list)list.hidden=!!query&&count===0;
   });
