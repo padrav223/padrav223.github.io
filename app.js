@@ -12,6 +12,8 @@ const store = {
   get(key, fallback){ try { const v = JSON.parse(localStorage.getItem(key)); return v ?? fallback; } catch { return fallback; } },
   set(key, value){ try { localStorage.setItem(key, JSON.stringify(value)); } catch { /* stockage indisponible */ } }
 };
+// Recharge immédiatement le catalogue local pour afficher la bibliothèque et les fiches achetées sans réseau.
+CATALOG = store.get('dpc_catalog_cache', []);
 let state = {
   cart: store.get('dpc_cart', []),
   owned: store.get('dpc_owned', []),
