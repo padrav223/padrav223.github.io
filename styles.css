@@ -1313,3 +1313,71 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh;min-h
 .library-offline-btn:disabled{opacity:.55}
 .offline-state{display:block;color:var(--muted);font-size:11px;margin-top:3px}
 @media(max-width:480px){.library-actions{flex-direction:column;align-items:stretch;gap:5px}.library-actions .library-play,.library-offline-btn{min-height:36px;padding:0 9px;font-size:12px}}
+
+
+/* Lecteur DPC — véritable écran immersif, inspiré des lecteurs musicaux natifs */
+body:has(.full-player-page){padding:0!important;overflow:hidden}
+body:has(.full-player-page)>.site-header,
+body:has(.full-player-page)>.footer,
+body:has(.full-player-page)>.mobile-nav{display:none!important}
+body:has(.full-player-page) #app.wrap{
+  position:fixed;inset:0;z-index:60;width:100%;height:100vh;height:100dvh;
+  min-height:0;max-width:none;margin:0;padding:0!important;overflow-y:auto;overflow-x:hidden;
+  overscroll-behavior:contain;background:linear-gradient(180deg,#102f43 0%,#102b3a 36%,#101719 100%);
+}
+.full-player-page{
+  width:100%;max-width:none;min-height:100%;margin:0;padding:
+    max(12px,env(safe-area-inset-top,0px))
+    max(20px,env(safe-area-inset-right,0px))
+    max(28px,env(safe-area-inset-bottom,0px))
+    max(20px,env(safe-area-inset-left,0px));
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-start;
+  color:#fff;background:transparent;
+}
+.full-player-top{
+  width:100%;max-width:760px;flex:0 0 auto;margin:0 auto clamp(14px,2.5vh,24px);
+  min-height:46px;color:#fff;font-size:12px;letter-spacing:.08em;
+}
+.full-player-back,.full-player-collapse{color:#fff}
+.full-player-back{font-size:15px}
+.full-player-collapse{width:42px;height:42px;border-color:#ffffff30;background:#ffffff0d;font-size:25px}
+.full-player-panel{
+  width:100%;max-width:760px;flex:1 0 auto;min-height:0;margin:0 auto;padding:0;
+  display:flex;flex-direction:column;align-items:center;gap:0;
+  border:0;border-radius:0;background:transparent;box-shadow:none;
+}
+.full-player-art{
+  width:min(82vw, min(430px, 43svh));max-width:430px;aspect-ratio:1;
+  flex:0 0 auto;margin:0 auto clamp(24px,5vh,52px);border-radius:16px;
+  box-shadow:0 18px 48px #0007;overflow:hidden;
+}
+.full-player-art .cover{width:100%;height:100%;background-size:cover;background-position:center}
+.full-player-info{width:100%;max-width:650px}
+.full-player-kicker{font-size:11px;color:#ff9a61}
+.full-player-info h1{text-align:left;margin:7px 0 3px;font-size:clamp(22px,5vw,30px);font-weight:800}
+.full-player-info>p{text-align:left;font-size:15px;color:#c6cdd0}
+.full-player-progress{width:100%;margin:22px 0 8px}
+.full-player-progress input{height:22px;accent-color:#fff}
+.full-player-times{font-size:12px;color:#d0d5d8}
+.full-player-controls{width:100%;justify-content:space-between;gap:clamp(8px,3vw,28px);margin:24px 0 30px}
+.full-player-controls button{width:48px;height:48px;min-height:48px;font-size:25px;color:#fff}
+.full-player-controls button#fullPlayerPlay{
+  width:76px;height:76px;min-height:76px;background:#fff;color:#050505;font-size:31px;box-shadow:none
+}
+.full-player-queue-head{width:100%;margin-top:auto;padding-top:18px}
+.full-player-queue-head strong{font-size:17px}
+.full-player-queue-head span{font-size:12px}
+.full-player-panel .player-track-list{padding-bottom:12px}
+.full-player-panel .player-track{min-height:58px;background:#ffffff0a;border-color:#ffffff18}
+.full-player-panel .player-track b{font-size:13px}
+.full-player-panel .player-track small{font-size:11px}
+.full-player-security{color:#b7c1c6;font-size:10px;margin:8px 0 0}
+@media(max-height:700px){
+  .full-player-art{width:min(66vw, min(330px, 38svh));margin-bottom:18px}
+  .full-player-controls{margin:14px 0 18px}
+  .full-player-controls button#fullPlayerPlay{width:64px;height:64px;min-height:64px}
+}
+@media(min-width:700px){
+  .full-player-page{justify-content:center;padding-top:24px;padding-bottom:24px}
+  .full-player-art{width:min(38vw,430px);margin-bottom:30px}
+}
