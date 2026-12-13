@@ -1758,3 +1758,20 @@ body:not(.home-view):not(.auth-view) #app.wrap{
   .product-detail-page .detail-secondary-row .detail-description h2{font-size:14px}
   .product-detail-page .detail-secondary-row .detail-description p{font-size:11px}
 }
+
+
+/* Fiche produit — libellé interprète au-dessus du nom. */
+.product-detail-page .detail-heading-line .detail-artist{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  justify-content:start;
+  justify-items:start;
+  align-items:start;
+  gap:2px;
+  text-align:left;
+}
+.product-detail-page .detail-heading-line .detail-artist span,
+.product-detail-page .detail-heading-line .detail-artist strong{
+  display:block;
+  text-align:left;
+}
