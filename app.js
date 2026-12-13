@@ -1313,16 +1313,27 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     dpcAudioElement.addEventListener('ended', applyPendingUpdateWhenSafe);
   }
 
+  let dpcUpdateRegistration = null;
+  let dpcUpdateCheckInFlight = false;
+
   const checkDpcUpdates = async () => {
+    if (dpcUpdateCheckInFlight || document.visibilityState !== 'visible') return;
+    dpcUpdateCheckInFlight = true;
     try {
-      const registration = await navigator.serviceWorker.register('./service-worker.js', {
-        updateViaCache: 'none'
-      });
-      await registration.update();
-      if (registration.waiting) registration.waiting.postMessage({ type: 'SKIP_WAITING' });
+      if (!dpcUpdateRegistration) {
+        dpcUpdateRegistration = await navigator.serviceWorker.register('./service-worker.js', {
+          updateViaCache: 'none'
+        });
+      }
+      await dpcUpdateRegistration.update();
+      if (dpcUpdateRegistration.waiting) {
+        dpcUpdateRegistration.waiting.postMessage({ type: 'SKIP_WAITING' });
+      }
     } catch (error) {
       // Une indisponibilité réseau ne doit jamais empêcher l'ouverture de l'application.
       console.warn('DELIVREPARCHRIST : vérification des mises à jour indisponible.', error);
+    } finally {
+      dpcUpdateCheckInFlight = false;
     }
   };
 
@@ -1336,5 +1347,5 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   });
   setInterval(() => {
     if (document.visibilityState === 'visible') checkDpcUpdates();
-  }, 3 * 60 * 1000);
+  }, 15 * 1000);
 }
