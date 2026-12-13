@@ -1257,16 +1257,43 @@ setupPersistentPlayer();
 render();
 if(DPC){syncDpcSession();loadDpcCatalog();setInterval(loadDpcCatalog,60000);}
 
-/* Mises à jour de l'application : vérification discrète, sans rechargement forcé.
-   Le nouveau Service Worker reste en attente jusqu'à la fermeture naturelle des
-   onglets ouverts. La nouvelle version est active à la prochaine ouverture. */
+/* Mises à jour PWA : vérification sans désinstallation.
+   Une nouvelle version du Service Worker prend le contrôle dès que possible.
+   On recharge l'interface uniquement hors lecture audio pour ne pas couper la musique. */
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')){
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./service-worker.js').then(reg=>{
-      reg.update().catch(()=>{});
-      setInterval(()=>{
-        if(document.visibilityState==='visible') reg.update().catch(()=>{});
-      },5*60*1000);
-    }).catch(error=>console.warn('DELIVREPARCHRIST : vérification des mises à jour indisponible.',error));
+  let dpcReloadAfterUpdate = false;
+  let dpcReloadScheduled = false;
+  const reloadForUpdatedShell = () => {
+    if (dpcReloadScheduled) return;
+    if (typeof playing !== 'undefined' && playing) {
+      dpcReloadAfterUpdate = true;
+      return;
+    }
+    dpcReloadScheduled = true;
+    location.reload();
+  };
+  navigator.serviceWorker.addEventListener('controllerchange', reloadForUpdatedShell);
+  const checkDpcUpdates = async () => {
+    try {
+      const reg = await navigator.serviceWorker.register('./service-worker.js', {updateViaCache:'none'});
+      await reg.update();
+      if (reg.waiting) reg.waiting.postMessage({type:'SKIP_WAITING'});
+    } catch(error) {
+      console.warn('DELIVREPARCHRIST : vérification des mises à jour indisponible.',error);
+    }
+  };
+  window.addEventListener('load', checkDpcUpdates, {once:true});
+  window.addEventListener('focus', checkDpcUpdates);
+  window.addEventListener('online', checkDpcUpdates);
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible') {
+      if (dpcReloadAfterUpdate && !(typeof playing !== 'undefined' && playing)) {
+        dpcReloadAfterUpdate = false;
+        reloadForUpdatedShell();
+      } else checkDpcUpdates();
+    }
   });
+  setInterval(() => {
+    if (document.visibilityState === 'visible') checkDpcUpdates();
+  }, 3*60*1000);
 }
