@@ -2464,3 +2464,152 @@ body:has(.full-player-page) #app.wrap{
   position:relative;
   z-index:1;
 }
+
+
+/* Grand lecteur — finition professionnelle : marges, rythme et alignements.
+   Présentation uniquement ; aucun comportement audio n'est modifié. */
+.full-player-page{
+  padding-left:clamp(20px,5.5vw,34px)!important;
+  padding-right:clamp(20px,5.5vw,34px)!important;
+}
+.full-player-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  width:100%;
+  max-width:620px;
+  min-height:42px;
+  margin:0 auto clamp(8px,1.5vh,14px)!important;
+}
+.full-player-back{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  min-height:40px;
+  padding:0 4px;
+  font-size:14px;
+  text-decoration:none;
+}
+.full-player-collapse{
+  width:40px;
+  height:40px;
+  border-radius:50%;
+  background:rgba(255,255,255,.08)!important;
+}
+.full-player-panel{
+  width:100%;
+  max-width:620px;
+  margin:0 auto!important;
+  align-items:center;
+  padding-top:clamp(10px,2vh,18px)!important;
+}
+.full-player-art{
+  width:min(72vw,31dvh,310px)!important;
+  margin:0 auto clamp(18px,2.8vh,26px)!important;
+  border-radius:14px!important;
+  overflow:hidden;
+}
+.full-player-art .cover{border-radius:14px!important}
+.full-player-info{
+  width:100%;
+  max-width:560px;
+  margin:0 auto;
+  text-align:left;
+}
+.full-player-info h1{
+  margin:0 0 7px!important;
+  font-size:clamp(23px,5.5vw,29px)!important;
+  line-height:1.2;
+  letter-spacing:-.025em;
+  overflow-wrap:anywhere;
+}
+.full-player-info>p{
+  margin:0!important;
+  color:rgba(255,255,255,.76);
+  font-size:14px!important;
+  line-height:1.45;
+}
+.full-player-progress{
+  width:100%;
+  margin:clamp(18px,3vh,26px) 0 8px!important;
+}
+.full-player-times{
+  display:flex;
+  justify-content:space-between;
+  padding:0 2px;
+  font-size:11px;
+  font-variant-numeric:tabular-nums;
+  color:rgba(255,255,255,.72);
+}
+.full-player-controls{
+  width:100%;
+  justify-content:space-between;
+  max-width:420px;
+  margin:clamp(15px,2.6vh,23px) auto 0!important;
+}
+.full-player-queue-scroll{
+  width:100%;
+  max-width:620px;
+  margin:clamp(18px,2.8vh,26px) auto 0!important;
+  padding:0 0 calc(12px + env(safe-area-inset-bottom,0px));
+  box-sizing:border-box;
+}
+.full-player-queue-heading{
+  position:sticky;
+  top:0;
+  z-index:2;
+  margin-bottom:4px;
+  padding:12px 2px 11px!important;
+  background:linear-gradient(180deg,rgba(12,12,12,.62),rgba(12,12,12,.18));
+  backdrop-filter:blur(12px);
+  -webkit-backdrop-filter:blur(12px);
+}
+.full-player-queue-heading strong{font-size:14px!important;letter-spacing:.01em}
+.full-player-queue-heading span{font-size:11px!important;color:rgba(255,255,255,.66)!important}
+.full-player-queue-list .player-track{
+  display:grid;
+  grid-template-columns:30px minmax(0,1fr) 24px;
+  align-items:center;
+  gap:12px;
+  min-height:62px;
+  padding:11px 4px!important;
+  border-bottom:1px solid rgba(255,255,255,.12)!important;
+}
+.full-player-queue-list .player-track>span:nth-child(2){
+  display:flex;
+  min-width:0;
+  flex-direction:column;
+  gap:4px;
+}
+.full-player-queue-list .player-track b{
+  font-size:13px!important;
+  line-height:1.35;
+  overflow-wrap:anywhere;
+}
+.full-player-queue-list .player-track small{
+  font-size:11px!important;
+  line-height:1.35;
+  color:rgba(255,255,255,.68)!important;
+  overflow-wrap:anywhere;
+}
+.full-player-queue-list .player-track-number{
+  color:rgba(255,255,255,.56);
+  font-size:11px;
+  font-variant-numeric:tabular-nums;
+  text-align:center;
+}
+.full-player-queue-list .player-track>span:last-child{
+  text-align:center;
+  color:rgba(255,255,255,.8);
+}
+@media(max-height:680px){
+  .full-player-page{padding-top:calc(5px + env(safe-area-inset-top,0px))!important}
+  .full-player-top{margin-bottom:4px!important}
+  .full-player-art{width:min(56vw,24dvh,230px)!important;margin-bottom:12px!important}
+  .full-player-queue-scroll{margin-top:12px!important}
+}
+@media(orientation:landscape) and (max-height:500px){
+  .full-player-page{padding-left:24px!important;padding-right:24px!important}
+  .full-player-panel{max-width:540px}
+  .full-player-art{width:min(30vh,190px)!important;margin-bottom:8px!important}
+}
