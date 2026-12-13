@@ -1467,3 +1467,78 @@ body:has(.full-player-page) #app.wrap{
 .full-player-library-list .player-track.active{border-color:#ff8a50;background:#ff8a5018}
 @keyframes dpc-library-rise{from{transform:translateY(24px);opacity:.7}to{transform:translateY(0);opacity:1}}
 @media(prefers-reduced-motion:reduce){.full-player-library-sheet{animation:none}}
+
+
+/* Harmonisation visuelle — correctifs 1 à 5 */
+.home-carousel{aspect-ratio:16/6;min-height:168px;max-height:300px;margin:16px 0 10px;border-radius:18px;background:#100b09}
+.hero-slide img{object-position:62% 45%;transform:scale(1.015)}
+.hero-slide::after{background:linear-gradient(90deg,rgba(0,0,0,.88) 0%,rgba(0,0,0,.68) 38%,rgba(0,0,0,.16) 76%,rgba(0,0,0,.04) 100%)}
+.ad-overlay{left:clamp(15px,3.5vw,42px);max-width:min(60%,520px);gap:8px}
+.ad-kicker{font-size:9px;letter-spacing:.11em;padding:5px 9px}
+.ad-overlay strong{font-size:clamp(18px,3vw,31px);line-height:1.12;max-width:100%;overflow-wrap:anywhere}
+.ad-overlay small{font-size:clamp(11px,1.35vw,14px);max-width:34ch}
+.carousel-dots{bottom:9px}
+@media(max-width:560px){
+ .home-carousel{aspect-ratio:16/7;min-height:158px;max-height:190px;margin:12px 0 9px;border-radius:14px}
+ .hero-slide img{object-position:64% 44%}
+ .hero-slide::after{background:linear-gradient(90deg,rgba(0,0,0,.9) 0%,rgba(0,0,0,.7) 48%,rgba(0,0,0,.12) 100%)}
+ .ad-overlay{left:14px;max-width:61%;gap:5px}
+ .ad-kicker{font-size:8px;padding:4px 7px}
+ .ad-overlay strong{font-size:clamp(17px,5vw,22px);line-height:1.08}
+ .ad-overlay small{font-size:10px;line-height:1.25;max-width:25ch}
+}
+
+/* Les visuels restent forts, mais les titres et prix ne se mélangent plus aux textes imprimés sur les pochettes. */
+.product{height:100%;border-radius:17px;background:linear-gradient(160deg,#171717,#101010);border-color:#2b2b2b}
+.product-cover-wrap,.product-link{display:block;min-width:0;overflow:hidden}
+.cover{isolation:isolate;background-position:center;background-size:cover}
+.cover::after{content:"";position:absolute;inset:38% 0 0;z-index:1;pointer-events:none;background:linear-gradient(180deg,transparent 0%,rgba(0,0,0,.18) 35%,rgba(0,0,0,.78) 100%)}
+.cover-badge{z-index:2;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.product-meta{min-width:0;flex:1;gap:4px;padding:11px 11px 12px}
+.product-title{font-size:14px;line-height:1.25;min-height:2.5em}
+.product-artist{font-size:12px;line-height:1.25}
+#homeGrid>.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+#homeGrid .product-meta{padding:10px;gap:4px;align-items:stretch}
+#homeGrid .product-title{font-size:13px;line-height:1.25;min-height:2.5em}
+#homeGrid .product-artist{font-size:11px;line-height:1.2}
+#homeGrid .product-foot{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px;margin-top:auto;padding-top:7px}
+#homeGrid .product-foot>.price{font-size:clamp(11px,2.8vw,14px);line-height:1.2;white-space:normal;overflow-wrap:anywhere}
+#homeGrid .product-sales{font-size:10px;line-height:1.2;white-space:nowrap;color:#aaa}
+@media(min-width:700px){#homeGrid>.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}#homeGrid .product-meta{padding:12px}#homeGrid .product-title{font-size:14px}}
+@media(min-width:1050px){#homeGrid>.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}}
+@media(max-width:370px){#homeGrid>.grid{gap:8px}#homeGrid .product-meta{padding:8px}#homeGrid .product-sales{font-size:9px}}
+
+/* Le lecteur plein écran reprend exactement l'identité noire et orange de DPC. */
+.full-player-page{color:var(--white)}
+.full-player-panel{background:radial-gradient(ellipse at 50% 0%,rgba(241,90,36,.16),transparent 52%),linear-gradient(160deg,#171311 0%,#0b0b0b 68%);border:1px solid rgba(255,133,78,.2);box-shadow:0 18px 55px #0007}
+.full-player-controls button#fullPlayerPlay{background:var(--orange);box-shadow:0 8px 25px rgba(241,90,36,.28)}
+.full-player-controls button.is-active,.full-player-kicker{color:#ff9868}
+.full-player-library-sheet{background:linear-gradient(160deg,#21150f,#101010 78%);border-color:rgba(255,151,91,.22)}
+.full-player-library-heading p,.full-player-library-arrow{color:#b9aaa2}
+.full-player-library-list .player-track.active{border-color:rgba(241,90,36,.65);background:rgba(241,90,36,.13)}
+
+/* Mini-lecteur : une seule ligne compacte, sans masquer les pochettes ni les boutons de navigation. */
+#persistentPlayer.persistent-player.is-minimized{
+ left:9px!important;right:9px!important;bottom:calc(var(--nav) + env(safe-area-inset-bottom,0px) + 5px)!important;
+ width:auto!important;height:54px!important;min-height:54px!important;max-height:54px!important;
+ padding:6px 9px!important;border-radius:14px!important;
+ background:linear-gradient(110deg,rgba(34,25,21,.98),rgba(15,15,15,.98))!important;
+ border:1px solid rgba(255,137,79,.25)!important;box-shadow:0 5px 22px #0009!important;
+}
+#persistentPlayer.is-minimized .persistent-player-main{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;gap:8px!important;align-items:center!important}
+#persistentPlayer.is-minimized .persistent-player-meta{min-width:0!important;display:flex!important;flex-direction:column!important;gap:2px!important}
+#persistentPlayer.is-minimized .persistent-player-meta strong{font-size:12px!important;line-height:1.2!important}
+#persistentPlayer.is-minimized .persistent-player-meta span{font-size:10px!important;line-height:1.15!important}
+#persistentPlayer.is-minimized .persistent-player-window{display:none!important}
+#persistentPlayer.is-minimized .persistent-player-actions{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:3px!important}
+#persistentPlayer.is-minimized .persistent-player-actions button{display:grid!important;width:29px!important;height:32px!important;min-height:32px!important;padding:0!important;font-size:14px!important}
+#persistentPlayer.is-minimized .persistent-player-actions button#persistentPlayerPlay{width:36px!important;height:36px!important;background:var(--orange)!important;color:#fff!important;font-size:14px!important}
+#persistentPlayer.is-minimized .persistent-player-actions button[data-player-prev],
+#persistentPlayer.is-minimized .persistent-player-actions button[data-player-next]{color:#eee!important;font-size:13px!important}
+#persistentPlayer.is-minimized .persistent-player-actions button[data-player-repeat]{display:none!important}
+#persistentPlayer.is-minimized .persistent-player-progress{display:none!important}
+body:has(#persistentPlayer:not([hidden])){padding-bottom:calc(var(--nav) + env(safe-area-inset-bottom,0px) + 76px)!important}
+@media(min-width:800px){
+ #persistentPlayer.persistent-player.is-minimized{left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:min(390px,calc(100% - 36px))!important;bottom:98px!important}
+ body:has(#persistentPlayer:not([hidden])){padding-bottom:130px!important}
+}
