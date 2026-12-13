@@ -1776,3 +1776,59 @@ body:not(.home-view):not(.auth-view) #app.wrap{
   display:block;
   text-align:left;
 }
+
+
+/* Fiche single — rapprocher la description du titre et équilibrer les tailles. */
+.product-detail-page .detail-artwork-column .detail-favorite{
+  display:block;
+  width:100%;
+  min-height:44px;
+  margin:12px 0 0;
+  padding:8px 10px;
+  font-size:13px;
+  line-height:1.25;
+}
+.product-detail-page .detail-info .detail-description{
+  width:100%;
+  min-width:0;
+  margin:12px 0 0;
+  padding:0;
+  border:0;
+  text-align:left;
+}
+.product-detail-page .detail-info .detail-description h2{
+  margin:0 0 5px;
+  font-size:clamp(16px,3.8vw,20px);
+  line-height:1.25;
+  text-align:left;
+}
+.product-detail-page .detail-info .detail-description p{
+  margin:0;
+  font-size:13px;
+  line-height:1.5;
+  text-align:left;
+}
+.product-detail-page .detail-heading-line .detail-type{
+  font-size:11px;
+  padding:6px 10px;
+}
+@media(max-width:600px){
+  .product-detail-page .detail-heading-line{gap:7px}
+  .product-detail-page .detail-heading-line h1{font-size:clamp(21px,5.6vw,26px)}
+  .product-detail-page .detail-heading-line .detail-artist{font-size:13px;line-height:1.4}
+  .product-detail-page .detail-social-proof{margin-top:8px;gap:5px 8px}
+  .product-detail-page .detail-artwork-column .detail-favorite{
+    min-height:42px;
+    margin-top:10px;
+    padding:7px 6px;
+    font-size:12px;
+  }
+  .product-detail-page .detail-info .detail-description{margin-top:10px}
+  .product-detail-page .detail-info .detail-description h2{font-size:15px;margin-bottom:4px}
+  .product-detail-page .detail-info .detail-description p{font-size:12px;line-height:1.45}
+}
+@media(max-width:360px){
+  .product-detail-page .detail-heading-line h1{font-size:20px}
+  .product-detail-page .detail-heading-line .detail-artist{font-size:12px}
+  .product-detail-page .detail-artwork-column .detail-favorite{font-size:11px;padding:6px 4px}
+}
