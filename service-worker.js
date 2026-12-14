@@ -1,6 +1,6 @@
 /* DELIVREPARCHRIST — PWA update & offline strategy */
 /* Notifications compactes : logo DPC transparent, sans grande image ni badge carré. */
-const CACHE = 'dpc-v7.31-20261214';
+const CACHE = 'dpc-v7.32-20261214';
 const SHELL = [
   './', './index.html', './styles.css?v=20261214-01', './app.js?v=20261214-01',
   './supabase-config.js', './manifest.webmanifest',
@@ -47,7 +47,7 @@ self.addEventListener('push', event => {
     body: data.body || 'Découvrez les nouveautés.',
     icon: './assets/dpc-notification.svg',
     tag: data.tag || 'dpc-announcement',
-    renotify: true,
+    renotify: false,
     data: { url: data.url || './#accueil' }
   };
   event.waitUntil(self.registration.showNotification(data.title || 'DELIVREPARCHRIST', options));
