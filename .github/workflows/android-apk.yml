@@ -73,7 +73,11 @@ jobs:
               send "y\r"
               exp_continue
             }
-            -re {(?m).*[?:]\\s*$} {
+            -re {(?i)(domain|url path|name|package id|application id|launcher name|start url|host|theme color|background color|display mode|orientation|signing key|key alias|key password|keystore):.*$} {
+              send "\r"
+              exp_continue
+            }
+            -re {(?m).*[?].*$} {
               send "\r"
               exp_continue
             }
