@@ -57,7 +57,7 @@ async function loadBuyerProfiles(){
  const ids=[...new Set(notifications.map(n=>n.data?.buyer_id).filter(Boolean))];
  buyerProfiles={};if(!ids.length)return;
  const {data,error}=await app.from('profiles').select('id,full_name,phone').in('id',ids);
- if(!error)(data||[]).forEach(p=>buyerProfiles[p.id]=p);
+ if(!error)(data||[]).forEach(p=>buyerProfiles[p.id]=p);if(isSuperadmin){const result=await app.functions.invoke('dpc-admin-users',{body:{action:'list'}});if(!result.error&&!result.data?.error)(result.data?.users||[]).forEach(u=>{buyerProfiles[u.id]={...(buyerProfiles[u.id]||{}),email:u.email,full_name:buyerProfiles[u.id]?.full_name||u.full_name,phone:buyerProfiles[u.id]?.phone||u.phone};});}
 }
 function updateNotificationBadge(){
  const count=notifications.filter(n=>!n.read_at).length,badge=$('#notificationBadge');
@@ -67,7 +67,7 @@ function notificationsMarkup(){
  const unread=notifications.filter(n=>!n.read_at).length;
  return '<section class="panel"><div class="panel-head"><div><h2>Achats et ventes</h2><p class="sub">'+notifications.length+' notification(s) · '+unread+' non lue(s). Actualisation automatique.</p></div><button class="action-btn" id="refreshNotifications">Actualiser</button></div>'+
  (notifications.length?'<div class="notification-list">'+notifications.map(n=>{
- const buyer=buyerProfiles[n.data?.buyer_id],name=buyer?.full_name||'Acheteur DPC',phone=buyer?.phone||'',stamp=new Date(n.created_at).toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short'});
+ const buyer=buyerProfiles[n.data?.buyer_id],name=buyer?.full_name||'Acheteur DPC',email=buyer?.email||'',phone=buyer?.phone||'',stamp=new Date(n.created_at).toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short'});
  return '<article class="notification-item '+(!n.read_at?'unread':'')+'"><span class="notification-icon">♫</span><div class="notification-copy"><div class="notification-title"><strong>'+esc(n.title||'Nouvelle vente')+'</strong><span class="notification-state">'+(!n.read_at?'Non lue':'Lue')+'</span></div><p>'+esc(n.body||'Achat confirmé')+'</p><small>Acheteur : '+esc(name)+(phone?' · '+esc(phone):'')+'</small><small>'+stamp+' · Réf. '+esc(String(n.order_id||'').slice(0,8).toUpperCase())+'</small></div><div class="notification-actions">'+(!n.read_at?'<button class="action-btn" data-notification-read="'+n.id+'">Marquer comme lue</button>':'')+'</div></article>';
  }).join('')+'</div>':'<div class="empty">Aucune vente à afficher pour le moment.</div>')+'</section>';
 }
