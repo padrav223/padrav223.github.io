@@ -1070,7 +1070,27 @@ document.addEventListener('click', async e => {
   if (t.dataset.remove !== undefined){ state.cart = state.cart.filter(id => String(id) !== String(t.dataset.remove) && !isOwned(id)); persist(); return render(); }
   if (t.dataset.clearCart !== undefined){ state.cart=[]; persist(); toast('Panier vidé.'); return render(); }
   if (t.dataset.invoicePrint !== undefined){ return printDpcInvoice(t.dataset.invoicePrint); }
-  if (t.dataset.saspayPay !== undefined) {
+  function dpcPaymentCountryHint(){
+  try{
+    const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';
+    const byZone={
+      'Africa/Bamako':'ML','Africa/Abidjan':'CI','Africa/Dakar':'SN','Africa/Ouagadougou':'BF',
+      'Africa/Niamey':'NE','Africa/Lome':'TG','Africa/Porto-Novo':'BJ','Africa/Conakry':'GN',
+      'Africa/Monrovia':'LR','Africa/Freetown':'SL','Africa/Accra':'GH','Africa/Lagos':'NG',
+      'Africa/Douala':'CM','Africa/Kinshasa':'CD','Africa/Nairobi':'KE','Africa/Kampala':'UG',
+      'Africa/Dar_es_Salaam':'TZ','Africa/Maputo':'MZ','Africa/Cairo':'EG','Africa/Casablanca':'MA',
+      'Africa/Tunis':'TN','Africa/Algiers':'DZ','Africa/Tripoli':'LY','Africa/Khartoum':'SD',
+      'Africa/Johannesburg':'ZA','Europe/Paris':'FR','Europe/Brussels':'BE','Europe/London':'GB',
+      'America/New_York':'US','America/Los_Angeles':'US','America/Toronto':'CA'
+    };
+    if(byZone[tz])return byZone[tz];
+    const locale=Intl.DateTimeFormat().resolvedOptions().locale||navigator.language||'';
+    const match=locale.match(/[-_]([A-Z]{2})(?:$|[-_])/);
+    return match?match[1]:'';
+  }catch{return '';}
+}
+
+if (t.dataset.saspayPay !== undefined) {
     if (!DPC || !window.DPC_USER) return toast('Connectez-vous pour effectuer un paiement.');
     const products=state.cart.filter(id=>!isOwned(id)).map(pid).filter(Boolean);
     if(!products.length)return toast('Votre panier est vide.');
@@ -1078,7 +1098,8 @@ document.addEventListener('click', async e => {
     if(!valid)return toast('Un article du panier est invalide. Actualisez la boutique.');
     t.disabled=true;const original=t.textContent;t.textContent='Préparation du paiement…';
     try{
-      const {data,error}=await DPC.functions.invoke('dpc-saspay-checkout',{body:{product_ids:products.map(p=>p.id)}});
+      const country_code=dpcPaymentCountryHint();
+      const {data,error}=await DPC.functions.invoke('dpc-saspay-checkout',{body:{product_ids:products.map(p=>p.id),country_code}});
       if(error||!data?.checkout_url)throw new Error(data?.error||error?.message||'Impossible de préparer le paiement.');
       location.assign(data.checkout_url);
     }catch(err){t.disabled=false;t.textContent=original;toast(err.message||'Paiement indisponible.');}
