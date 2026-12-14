@@ -156,3 +156,19 @@ td small{display:block;color:#929aa5;font-size:11px;margin-top:3px}
 .product-edit-history h3{margin:0 0 10px}.product-edit-history p{display:flex;justify-content:space-between;gap:12px;padding:8px 0;margin:0;border-bottom:1px solid #252525}
 .product-edit-history small{color:#999}
 @media(max-width:640px){.product-edit-modal{padding:8px}.product-edit-dialog{padding:16px;border-radius:14px}.edit-track-row{grid-template-columns:1fr}.product-edit-head{align-items:center}}
+
+/* Centre de notifications des ventes */
+.notification-badge{display:inline-grid;place-items:center;min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:#b77a4d;color:#fff;font-size:10px;font-weight:800;margin-left:auto}
+.notification-badge[hidden]{display:none}
+.notification-list{display:grid;gap:10px}
+.notification-item{display:flex;align-items:flex-start;gap:13px;padding:16px;border:1px solid #30363e;border-radius:14px;background:#171b20}
+.notification-item.unread{border-color:#765239;background:linear-gradient(110deg,#282018,#171b20)}
+.notification-icon{display:grid;place-items:center;flex:0 0 38px;height:38px;border-radius:12px;background:#35271d;color:#f0bd91;font-size:20px}
+.notification-copy{min-width:0;flex:1}
+.notification-title{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.notification-title strong{font-size:13px;color:#f3f4f6}
+.notification-state{font-size:10px;color:#c9a17e}
+.notification-copy p{margin:7px 0;color:#e1e5e9;font-size:13px}
+.notification-copy small{display:block;color:#9ba2ac;font-size:11px;margin-top:4px;overflow-wrap:anywhere}
+.notification-actions{display:flex;align-items:center}
+@media(max-width:650px){.notification-item{padding:12px;gap:9px;flex-wrap:wrap}.notification-icon{flex-basis:32px;height:32px}.notification-actions{width:100%;padding-left:41px}}
