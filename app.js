@@ -1491,15 +1491,22 @@ function bindDpcForms(){
     submit.disabled=true;const originalLabel=submit.textContent;submit.textContent='Connexion…';
     try{
       const f=new FormData(lf);
+      const email=String(f.get('email')||'').trim();
+      const password=String(f.get('password')||'');
       localStorage.setItem('dpc_remember_session',f.get('remember')==='on'?'true':'false');
-      const {data,error}=await DPC.auth.signInWithPassword({email:String(f.get('email')).trim(),password:String(f.get('password'))});
+      const {data,error}=await DPC.auth.signInWithPassword({email,password});
       if(error){toast(error.message);return;}
       if(!data?.user){toast('Supabase n’a pas retourné de compte utilisateur. Réessayez.');return;}
+      // Afficher immédiatement l’espace membre : ne pas attendre les requêtes de profil,
+      // achats ou fichiers hors ligne pour confirmer visuellement la connexion.
       window.DPC_USER=data.user;
       dpcAuthReady=true;
-      location.hash='#accueil';
-      await syncDpcSession();
-      if(window.DPC_USER?.id===data.user.id)toast('Connexion réussie.');
+      location.hash='#compte';
+      render();
+      toast('Connexion réussie. Bienvenue dans votre espace.');
+      // Synchronisation secondaire : une erreur de données ne doit pas masquer la session.
+      syncDpcSession().then(()=>{if(window.DPC_USER?.id===data.user.id)render();})
+        .catch(error=>console.warn('Données du compte non synchronisées :',error));
     }catch(error){
       console.error('Connexion DPC :',error);
       toast(error?.message||'Connexion impossible. Vérifiez votre réseau puis réessayez.');
