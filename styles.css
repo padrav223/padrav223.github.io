@@ -2820,3 +2820,9 @@ body.auth-view{
 body.auth-view .footer{
   margin-bottom:0!important;
 }
+
+
+/* Accueil : rapprocher la bannière partenaire de l'en-tête, sans déplacer les autres pages. */
+body.home-view #app > .home-carousel{
+  margin-top:0!important;
+}
