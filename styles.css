@@ -2726,3 +2726,76 @@ body:has(.full-player-page) #app.wrap{
   .full-player-library-trigger{margin-top:14px}
 }
 @media(prefers-reduced-motion:reduce){.full-player-drawer{transition:none}}
+
+
+/* File d'attente musicale en bottom sheet, inspirée du lecteur de référence. */
+.full-player-drawer-backdrop{
+  position:fixed!important;inset:0!important;z-index:110!important;
+  width:100vw;height:100dvh;border:0;background:rgba(0,10,18,.66);
+  backdrop-filter:blur(2px);
+}
+.full-player-drawer{
+  display:flex!important;position:fixed!important;z-index:111!important;
+  left:0;right:0;top:auto;bottom:0;width:100%;
+  max-width:760px;height:auto;max-height:min(78dvh,760px);
+  margin:0 auto;padding:8px 22px calc(16px + env(safe-area-inset-bottom,0px));
+  box-sizing:border-box;flex-direction:column;gap:0;
+  color:#fff;background:#202020;border:0;border-radius:24px 24px 0 0;
+  box-shadow:0 -18px 60px #0008;transform:translateY(105%);
+  transition:transform .28s cubic-bezier(.2,.75,.25,1);visibility:hidden;
+}
+.full-player-drawer.is-open{transform:translateY(0);visibility:visible}
+.full-player-sheet-handle{
+  display:grid;place-items:center;flex:0 0 24px;width:100%;
+  border:0;background:transparent;padding:0;cursor:pointer;
+}
+.full-player-sheet-handle span{display:block;width:56px;height:5px;border-radius:8px;background:#777}
+.full-player-drawer-head{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 0 16px;border:0;
+}
+.full-player-drawer-head>div{display:flex;flex-direction:column;gap:6px;min-width:0}
+.full-player-drawer-head strong{font-size:22px;color:#fff}
+.full-player-drawer-head small{font-size:13px;color:#bdbdbd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.full-player-drawer-head button{
+  flex:0 0 38px;width:38px;height:38px;border:0;border-radius:50%;
+  background:#303030;color:#fff;font-size:24px;
+}
+.full-player-now-playing{
+  display:grid;grid-template-columns:58px minmax(0,1fr) 42px;align-items:center;gap:14px;
+  padding:8px 0 14px;border-bottom:1px solid #3b3b3b;
+}
+.full-player-now-playing .cover,.full-player-now-playing img{
+  display:block;width:58px;height:58px;object-fit:cover;border-radius:7px;
+}
+.full-player-now-playing>div{display:flex;min-width:0;flex-direction:column;gap:5px}
+.full-player-now-playing strong{font-size:16px;color:#20c878;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.full-player-now-playing small{font-size:13px;color:#bdbdbd}
+.full-player-now-playing>span{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#fff;color:#111;font-size:18px}
+.full-player-drawer-list{
+  flex:1 1 auto;min-height:80px;max-height:36dvh;overflow-y:auto;overscroll-behavior:contain;
+  padding:8px 0 4px;
+}
+.full-player-drawer-list .player-track{
+  display:grid;grid-template-columns:0 minmax(0,1fr) 30px;align-items:center;gap:0;
+  width:100%;min-height:72px;padding:10px 0;border:0;background:transparent;color:#fff;text-align:left;
+}
+.full-player-drawer-list .player-track-number{display:none}
+.full-player-drawer-list .player-track>span:nth-child(2){display:flex;min-width:0;flex-direction:column;gap:5px}
+.full-player-drawer-list .player-track b{font-size:16px;font-weight:500}
+.full-player-drawer-list .player-track small{font-size:13px;color:#aaa}
+.full-player-drawer-list .player-track>span:last-child{text-align:center;color:#777;font-size:20px}
+.full-player-sheet-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding-top:10px}
+.full-player-sheet-actions button{
+  display:flex;min-height:76px;align-items:center;justify-content:center;flex-direction:column;gap:5px;
+  border:0;border-radius:14px;background:#343434;color:#fff;font-size:13px;
+}
+.full-player-sheet-actions button strong{font-size:26px;line-height:1}
+.full-player-sheet-actions button.is-active{color:#20c878}
+.full-player-sheet-actions button.is-active span{color:#20c878}
+@media(max-height:680px){
+  .full-player-drawer{max-height:84dvh}
+  .full-player-drawer-list{max-height:29dvh}
+  .full-player-sheet-actions button{min-height:58px}
+}
+@media(prefers-reduced-motion:reduce){.full-player-drawer{transition:none}}
