@@ -1387,7 +1387,12 @@ async function syncDpcSession(){
   try{
     const {data:{session}}=await DPC.auth.getSession();
     if(syncVersion!==dpcSessionSyncVersion)return;
-    window.DPC_USER=session?.user||null;dpcAuthReady=true;
+    // Ne jamais effacer un utilisateur déjà authentifié à cause d'une lecture de session
+    // momentanément vide (stockage mobile/sessionStorage encore en cours de synchronisation).
+    if(session?.user)window.DPC_USER=session.user;
+    else if(window.DPC_USER){dpcAuthReady=true;console.warn('Session DPC temporairement indisponible : utilisateur connecté conservé.');return;}
+    else window.DPC_USER=null;
+    dpcAuthReady=true;
     if(!window.DPC_USER){clearPersistentPlayer();dpcAutoPlayerKey=null;state.profile=null;state.owned=[];state.favorites=[];state.loyaltyPoints=0;state.cart=[];persist();if(['bibliotheque','lecteur','panier','factures'].includes(currentRoute().name))location.hash='#compte';const pf=document.getElementById('profileForm');if(!pf||pf.hidden)render();return;}
     const uid=window.DPC_USER.id;
     if(!await dpcPresencePing()||syncVersion!==dpcSessionSyncVersion)return;
