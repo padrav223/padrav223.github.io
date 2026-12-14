@@ -2847,10 +2847,11 @@ body.home-view #app > .home-carousel{
   background:transparent!important;color:#ff7041;text-align:left;overflow:hidden;
 }
 .full-player-drawer-list .player-track.is-current .queue-mini-spectrum{display:flex;align-items:center;justify-content:center;gap:3px;width:24px;height:24px}
-.full-player-drawer-list .player-track.is-current .queue-mini-spectrum i{display:block;width:3px;height:7px;border-radius:3px;background:#ff7041;animation:dpcQueueSpectrum .8s ease-in-out infinite alternate}
-.full-player-drawer-list .player-track.is-current .queue-mini-spectrum i:nth-child(2){height:15px;animation-delay:-.5s}
-.full-player-drawer-list .player-track.is-current .queue-mini-spectrum i:nth-child(3){height:10px;animation-delay:-.25s}
-.full-player-drawer-list .player-track.is-current .queue-mini-spectrum i:nth-child(4){height:18px;animation-delay:-.65s}
+.full-player-drawer-list .player-track.is-current .queue-mini-spectrum i{display:block;width:3px;height:4px;border-radius:3px;background:#ff7041;transform:scaleY(.7)}
+.full-player-drawer-list .player-track.is-current.is-playing .queue-mini-spectrum i{animation:dpcQueueSpectrum .8s ease-in-out infinite alternate}
+.full-player-drawer-list .player-track.is-current.is-playing .queue-mini-spectrum i:nth-child(2){height:15px;animation-delay:-.5s}
+.full-player-drawer-list .player-track.is-current.is-playing .queue-mini-spectrum i:nth-child(3){height:10px;animation-delay:-.25s}
+.full-player-drawer-list .player-track.is-current.is-playing .queue-mini-spectrum i:nth-child(4){height:18px;animation-delay:-.65s}
 @keyframes dpcQueueSpectrum{from{transform:scaleY(.35)}to{transform:scaleY(1)}}
 .full-player-drawer-list .player-track.is-current .queue-track-copy{display:flex;flex-direction:column;gap:4px;min-width:0;overflow:hidden}
 .full-player-drawer-list .player-track.is-current .queue-track-copy b,
@@ -2858,4 +2859,4 @@ body.home-view #app > .home-carousel{
 .full-player-drawer-list .player-track.is-current .queue-track-copy b{font-size:15px;line-height:1.3}
 .full-player-drawer-list .player-track.is-current .queue-track-copy small{font-size:12px;line-height:1.3;color:#aaa}
 .full-player-drawer-list .player-track.is-current .queue-playing-label{font-size:9px;letter-spacing:.06em;white-space:nowrap;color:#ff9a78}
-@media(prefers-reduced-motion:reduce){.full-player-drawer-list .player-track.is-current .queue-mini-spectrum i{animation:none}}
+@media(prefers-reduced-motion:reduce){.full-player-drawer-list .player-track.is-current.is-playing .queue-mini-spectrum i{animation:none}}
