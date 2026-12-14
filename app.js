@@ -1298,11 +1298,26 @@ async function queueOwnedPlayer(){
   try{await loadPlayerTracks(ids[0],true);if(dpcQueue.length)dpcAutoPlayerKey=key;}
   finally{dpcAutoPlayerLoading=false;}
 }
+async function dpcPresencePing(){
+  if(!DPC||!window.DPC_USER)return true;
+  const {error}=await DPC.rpc('dpc_touch_last_seen');
+  if(error&&/Compte suspendu/i.test(error.message||'')){
+    window.DPC_USER=null;
+    await DPC.auth.signOut({scope:'local'});
+    dpcAuthReady=true;
+    location.hash='#compte';
+    toast('Votre compte a été suspendu. Contactez le support DELIVREPARCHRIST.');
+    render();
+    return false;
+  }
+  return !error;
+}
 async function syncDpcSession(){
   if(!DPC){dpcAuthReady=true;return;}
   const {data:{session}} = await DPC.auth.getSession();
   window.DPC_USER = session?.user || null;
   dpcAuthReady = true;
+  if(window.DPC_USER&&!await dpcPresencePing())return;
   if(!window.DPC_USER && ['bibliotheque','lecteur','panier','factures'].includes(currentRoute().name)) location.hash = '#compte';
   if(window.DPC_USER){const uid=window.DPC_USER.id;const [pr,pu,fa,ll]=await Promise.all([DPC.from('profiles').select('full_name,phone,avatar_url').eq('id',uid).maybeSingle(),DPC.from('purchases').select('product_id').eq('user_id',uid),DPC.from('favorite_products').select('product_id').eq('user_id',uid),DPC.from('dpc_loyalty_ledger').select('points').eq('user_id',uid)]);state.profile=pr.data||null;state.loyaltyPoints=ll.error?state.loyaltyPoints:(ll.data||[]).reduce((sum,row)=>sum+Number(row.points||0),0);state.owned=pu.error?store.get('dpc_owned',state.owned):(pu.data||[]).map(x=>x.product_id);state.cart=state.cart.filter(id=>!isOwned(id));persist();state.favorites=fa.error?store.get('dpc_favorites',state.favorites):[...new Set([...(fa.data||[]).map(x=>String(x.product_id)),...store.get('dpc_favorites',[]).map(String)])];await refreshDpcOfflineProducts();if(!state.owned.length){clearPersistentPlayer();dpcAutoPlayerKey=null;}else queueOwnedPlayer();}else{clearPersistentPlayer();dpcAutoPlayerKey=null;state.profile=null;state.owned=[];state.favorites=[];state.loyaltyPoints=0;}const profileForm=document.getElementById('profileForm');if(!profileForm||profileForm.hidden)render();if(window.DPC_USER)setTimeout(maybePromptPushOnboarding,900);
 }
@@ -1419,7 +1434,7 @@ if (!location.hash) location.hash = '#accueil';
 setupInstall();
 setupPersistentPlayer();
 render();
-if(DPC){syncDpcSession();loadDpcCatalog();setInterval(loadDpcCatalog,60000);}
+if(DPC){syncDpcSession();loadDpcCatalog();setInterval(loadDpcCatalog,60000);setInterval(()=>{if(window.DPC_USER)dpcPresencePing();},120000);}
 
 /* Mises à jour PWA : détection régulière, activation immédiate et rechargement sûr.
    La lecture audio n'est jamais interrompue : le rechargement attend pause/fin du morceau. */
