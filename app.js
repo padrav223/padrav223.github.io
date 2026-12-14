@@ -1667,21 +1667,11 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     }
   };
 
-  // Vérifier la version dès l'exécution du script à l'ouverture du PWA,
-  // sans attendre le premier cycle de 15 secondes.
-  checkDpcUpdates();
-  window.addEventListener('pageshow', checkDpcUpdates);
-  window.addEventListener('focus', checkDpcUpdates);
-  window.addEventListener('online', checkDpcUpdates);
-  document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState !== 'visible') return;
-    applyPendingUpdateWhenSafe();
-    checkDpcUpdates();
-  });
+  // Ne pas lancer de vérification/rechargement au tout premier affichage :
+  // laisser l'utilisateur terminer l'ouverture et la connexion au PWA.
+  // La première vérification démarre après 15 secondes, puis continue au même rythme.
   setInterval(() => {
     if (document.visibilityState !== 'visible') return;
-    // Si une mise à jour a été détectée pendant une saisie ou une lecture,
-    // réessayer automatiquement dès que l'écran redevient sûr.
     applyPendingUpdateWhenSafe();
     checkDpcUpdates();
   }, 15 * 1000);
