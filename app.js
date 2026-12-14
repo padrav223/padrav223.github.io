@@ -392,6 +392,10 @@ async function downloadDpcProductOffline(productId,button){
         await dpcOfflinePut('downloads',progress);
       }
       let offset=progress.nextIndex*CHUNK_SIZE;
+      const storageCheck=await navigator.storage?.estimate?.().catch(()=>null);
+      const remainingBytes=total-offset;
+      const availableBytes=Number(storageCheck?.quota||0)-Number(storageCheck?.usage||0);
+      if(storageCheck?.quota&&availableBytes<remainingBytes+5*1024*1024)throw new Error('Espace insuffisant pour terminer cette piste. Libérez de la mémoire puis reprenez le téléchargement.');
       while(offset<total){
         if(!navigator.onLine)throw new Error('Connexion interrompue. '+Math.floor(offset/total*100)+' % conservés : relancez le téléchargement pour reprendre.');
         const end=Math.min(total-1,offset+CHUNK_SIZE-1);
