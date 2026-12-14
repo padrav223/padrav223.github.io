@@ -237,7 +237,7 @@ function pagePlayer(id){
   const p = pid(id);
   if (!p) return notFound();
   if (!isOwned(p.id)) return `<div class="empty"><div class="ico">🔒</div><h2>Réservé aux acheteurs</h2><p>Achetez ce contenu pour le retrouver dans votre bibliothèque.</p><a class="btn btn-primary" href="#produit/${p.id}">Voir la fiche</a></div>`;
-  return `<section class="full-player-page" aria-label="Lecteur musical"><div class="full-player-top"><a class="full-player-back" href="#bibliotheque" aria-label="Retour à la bibliothèque">‹ <span>Bibliothèque</span></a><span aria-hidden="true"></span><button type="button" class="full-player-collapse" data-player-collapse aria-label="Réduire le lecteur">⌄</button></div><section class="player-panel full-player-panel" id="playerContent" data-product-id="${esc(p.id)}"><div class="player-loading"><span class="ico">♫</span><p>Préparation de votre écoute sécurisée…</p></div></section><p class="full-player-security">Écoute sécurisée · Réservée aux acheteurs</p></section>`;
+  return `<section class="full-player-page" aria-label="Lecteur musical"><div class="full-player-top"><a class="full-player-back" href="#bibliotheque" aria-label="Retour à la bibliothèque">‹ <span>Bibliothèque</span></a><span class="full-player-heading">LECTEUR</span><button type="button" class="full-player-collapse" data-player-collapse aria-label="Réduire le lecteur">⌄</button></div><section class="player-panel full-player-panel" id="playerContent" data-product-id="${esc(p.id)}"><div class="player-loading"><span class="ico">♫</span><p>Préparation de votre écoute sécurisée…</p></div></section><p class="full-player-security">Écoute sécurisée · Réservée aux acheteurs</p></section>`;
 }
 
 let dpcAutoPlayerKey=null,dpcAutoPlayerLoading=false,dpcLastPositionSave=0,dpcShuffleEnabled=false;
@@ -462,10 +462,14 @@ function renderPlayerQueue(host){
     '<div class="full-player-info"><span class="full-player-kicker">'+esc(track.productTitle||p.title)+'</span><h1 id="fullPlayerTitle">'+esc(track.title||p.title)+'</h1><p id="fullPlayerArtist">'+esc(track.artist||p.artist)+'</p>'+
     '<div class="full-player-progress"><input id="fullPlayerSeek" type="range" min="0" max="1000" value="'+Math.round(elapsed*10)+'" step="1" aria-label="Position dans le morceau" '+(!duration?'disabled':'')+'><div class="full-player-times"><span id="fullPlayerElapsed">'+formatPlayerTime(elapsed)+'</span><span id="fullPlayerDuration">'+formatPlayerTime(duration)+'</span></div></div>'+
     '<div class="full-player-controls"><button type="button" data-player-shuffle aria-label="Lecture aléatoire" aria-pressed="'+String(dpcShuffleEnabled)+'" class="'+(dpcShuffleEnabled?'is-active':'')+'">⤨</button><button type="button" data-player-prev aria-label="Titre précédent">|‹</button><button type="button" id="fullPlayerPlay" data-player-play aria-label="'+(audio?.paused?'Lecture':'Pause')+'">'+(audio?.paused?'▶':'Ⅱ')+'</button><button type="button" data-player-next aria-label="Titre suivant">›|</button><button type="button" data-player-repeat aria-label="Mode répétition" aria-pressed="'+String(dpcRepeatMode!=='off')+'">'+(dpcRepeatMode==='one'?'↻¹':'↻')+'</button></div>'+
-    '<div class="full-player-queue-scroll" aria-label="Musiques achetées">'+
-      '<div class="full-player-queue-heading"><strong>Ma bibliothèque</strong><span>'+dpcQueue.length+' titres achetés</span></div>'+
-      '<div class="player-track-list full-player-queue-list">'+dpcQueue.map((t,i)=>'<button type="button" class="player-track '+(i===dpcQueueIndex?'active':'')+'" data-player-track="'+i+'"><span class="player-track-number">'+String(i+1).padStart(2,'0')+'</span><span><b>'+esc(t.title||('Piste '+(i+1)))+'</b><small>'+esc((t.productTitle?t.productTitle+' · ':'')+(t.artist||''))+'</small></span><span>'+(i===dpcQueueIndex&&!audio?.paused?'♫':'▶')+'</span></button>').join('')+'</div>'+
-    '</div></div>';
+    '<button type="button" class="full-player-library-trigger" data-player-menu-toggle aria-expanded="false" aria-controls="fullPlayerLibraryMenu">'+
+      '<span class="full-player-library-label"><strong>Ma bibliothèque</strong><small>'+dpcQueue.length+' titre'+(dpcQueue.length>1?'s':'')+' disponible'+(dpcQueue.length>1?'s':'')+'</small></span>'+
+      '<span class="full-player-library-icon" aria-hidden="true">☰</span><span class="full-player-library-chevron" aria-hidden="true">›</span></button>'+
+    '<button type="button" class="full-player-drawer-backdrop" data-player-menu-close aria-label="Fermer le menu" hidden></button>'+
+    '<aside class="full-player-drawer" id="fullPlayerLibraryMenu" aria-label="Ma bibliothèque" aria-hidden="true" inert>'+
+      '<div class="full-player-drawer-head"><div><strong>Ma bibliothèque</strong><small>'+dpcQueue.length+' titre'+(dpcQueue.length>1?'s':'')+' disponible'+(dpcQueue.length>1?'s':'')+'</small></div><button type="button" data-player-menu-close aria-label="Fermer">×</button></div>'+
+      '<div class="full-player-drawer-list">'+dpcQueue.map((t,i)=>'<button type="button" class="player-track '+(i===dpcQueueIndex?'active':'')+'" data-player-track="'+i+'"><span class="player-track-number">'+String(i+1).padStart(2,'0')+'</span><span><b>'+esc(t.title||('Piste '+(i+1)))+'</b><small>'+esc((t.productTitle?t.productTitle+' · ':'')+(t.artist||''))+'</small></span><span>'+(i===dpcQueueIndex&&!audio?.paused?'♫':'▶')+'</span></button>').join('')+'</div>'+
+    '</aside></div>';
   host._tracks=dpcQueue;
   const playerPage=host.closest('.full-player-page');
   if(playerPage){
