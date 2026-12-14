@@ -2799,3 +2799,24 @@ body:has(.full-player-page) #app.wrap{
   .full-player-sheet-actions button{min-height:58px}
 }
 @media(prefers-reduced-motion:reduce){.full-player-drawer{transition:none}}
+
+
+/* Correctifs observés sur mobile : restaurer les icônes du bouton bibliothèque
+   et supprimer la réserve de navigation sous l'écran de connexion. */
+.full-player-library-trigger .full-player-library-icon,
+.full-player-library-trigger .full-player-library-chevron{
+  display:grid!important;
+  flex:0 0 auto!important;
+}
+.full-player-library-trigger .full-player-library-icon{
+  width:34px!important;height:38px!important;
+}
+.full-player-library-trigger .full-player-library-chevron{
+  display:block!important;
+}
+body.auth-view{
+  padding-bottom:0!important;
+}
+body.auth-view .footer{
+  margin-bottom:0!important;
+}
