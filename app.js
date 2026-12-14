@@ -680,7 +680,10 @@ function setupPersistentPlayer(){
   if(!audio||audio.dataset.bound)return;
   audio.dataset.bound='1';
   audio.addEventListener('play',()=>{saveDpcPlayback(true);updatePersistentPlayer();});
+  audio.addEventListener('playing',()=>{if(navigator.mediaSession)navigator.mediaSession.playbackState='playing';saveDpcPlayback(false);updatePersistentPlayer();});
   audio.addEventListener('pause',()=>{saveDpcPlayback(true);updatePersistentPlayer();});
+  audio.addEventListener('emptied',()=>{if(navigator.mediaSession)navigator.mediaSession.playbackState='none';});
+  audio.addEventListener('waiting',()=>{if(navigator.mediaSession)navigator.mediaSession.playbackState=audio.paused?'paused':'playing';});
   audio.addEventListener('ended',()=>{
     if(dpcRepeatMode==='one'){audio.currentTime=0;audio.play().catch(()=>{});return;}
     if(dpcQueueIndex<dpcQueue.length-1 || dpcRepeatMode==='all')playNextTrack();
@@ -697,8 +700,19 @@ function setupPersistentPlayer(){
   audio.addEventListener('loadedmetadata',updatePersistentPlayer);
   audio.addEventListener('durationchange',updatePersistentPlayer);
   if(navigator.mediaSession){
-    const actions={play:()=>audio.play().catch(()=>{}),pause:()=>audio.pause(),previoustrack:playPreviousTrack,nexttrack:playNextTrack};
+    const seekBy=seconds=>{if(!Number.isFinite(audio.duration))return;audio.currentTime=Math.max(0,Math.min(audio.duration,audio.currentTime+seconds));};
+    const actions={
+      play:()=>{if(audio.src)audio.play().catch(()=>{});},
+      pause:()=>audio.pause(),
+      stop:()=>audio.pause(),
+      previoustrack:playPreviousTrack,
+      nexttrack:playNextTrack,
+      seekbackward:details=>seekBy(-(Number(details?.seekOffset)||10)),
+      seekforward:details=>seekBy(Number(details?.seekOffset)||10),
+      seekto:details=>{if(Number.isFinite(Number(details?.seekTime))&&Number.isFinite(audio.duration))audio.currentTime=Math.max(0,Math.min(audio.duration,Number(details.seekTime)));updatePersistentPlayer();}
+    };
     Object.entries(actions).forEach(([name,handler])=>{try{navigator.mediaSession.setActionHandler(name,handler);}catch{}});
+    try{navigator.mediaSession.setPositionState({duration:audio.duration||0,playbackRate:audio.playbackRate||1,position:audio.currentTime||0});}catch{}
   }
 }
 function clearPersistentPlayer(){
