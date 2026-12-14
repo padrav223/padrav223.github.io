@@ -111,7 +111,7 @@ async function publishContent(e){
    const updated=await app.from('products').update({is_published:true}).eq('id',attempt.id);
    if(updated.error)throw updated.error;
   }
-  try{localStorage.removeItem(ATTEMPT_KEY;}catch(_){}
+  try{localStorage.removeItem(ATTEMPT_KEY);}catch(_){}
   set(100,publish?'Publication en ligne.':'Brouillon enregistré.');
   toast(type==='album'?'Album enregistré avec '+files.length+' piste(s).':type==='instrumental'?'Instrumentale enregistrée.':'Single enregistré.');
   if(publish){const coverUrl=app.storage.from('dpc-covers').getPublicUrl(attempt.coverPath).data.publicUrl;sendDpcPush(type==='album'?'Nouvel album publié':type==='instrumental'?'Nouvelle instrumentale publiée':'Nouveau single publié',title+' — '+artist+' · '+money(price),'#produit/'+attempt.id,{image:coverUrl,tag:'dpc-publication-'+attempt.id});}
