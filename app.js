@@ -1216,7 +1216,7 @@ document.addEventListener('change',e=>{
 });
 // Account actions use delegated events so they survive re-rendering.
 document.addEventListener('click',e=>{const b=e.target.closest('#showProfileEditor');if(!b)return;const form=document.getElementById('profileForm');if(!form)return;const opening=form.hidden;form.hidden=!opening;b.setAttribute('aria-expanded',opening?'true':'false');b.textContent=opening?'Fermer la modification':'Modifier mon profil';if(opening)form.querySelector('input[name="full_name"]')?.focus();});
-document.addEventListener('click',async e=>{const b=e.target.closest('#logoutBtn');if(!b)return;e.preventDefault();b.disabled=true;b.textContent='Déconnexion…';const uid=window.DPC_USER?.id;if(uid)try{localStorage.removeItem('dpc_playback_'+uid);}catch{}++dpcSessionSyncVersion;window.DPC_USER=null;dpcAuthReady=true;clearPersistentPlayer();dpcAutoPlayerKey=null;state.profile=null;state.favorites=[];state.owned=[];state.loyaltyPoints=0;state.cart=[];persist();authMode='login';location.hash='#compte';render();try{const {error}=await DPC.auth.signOut({scope:'local'});if(error)throw error;toast('Vous êtes déconnecté.');}catch(err){toast(err.message||'Déconnexion impossible.');syncDpcSession();}});
+document.addEventListener('click',async e=>{const b=e.target.closest('#logoutBtn');if(!b)return;e.preventDefault();b.disabled=true;b.textContent='Déconnexion…';const uid=window.DPC_USER?.id;if(uid)try{localStorage.removeItem('dpc_playback_'+uid);}catch{}++dpcSessionSyncVersion;window.DPC_USER=null;dpcAuthReady=true;clearPersistentPlayer();dpcAutoPlayerKey=null;state.profile=null;state.favorites=[];state.owned=[];state.loyaltyPoints=0;state.cart=[];persist();authMode='login';location.hash='#compte';render();try{localStorage.setItem('dpc_signout_origin','bouton-deconnexion');const {error}=await DPC.auth.signOut({scope:'local'});if(error)throw error;toast('Vous êtes déconnecté.');}catch(err){toast(err.message||'Déconnexion impossible.');syncDpcSession();}});
 document.addEventListener('submit',async e=>{
   if(e.target.id!=='reviewForm')return;
   e.preventDefault();
@@ -1346,7 +1346,7 @@ const dpcAuthStorage={
 const DPC = window.supabase && window.DPC_SUPABASE_URL && window.DPC_SUPABASE_KEY
   ? window.supabase.createClient(window.DPC_SUPABASE_URL, window.DPC_SUPABASE_KEY,{auth:{storage:dpcAuthStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}) : null;
 // Diagnostic temporaire : identifie l'origine d'un signOut côté application.
-if(DPC){const dpcOriginalSignOut=DPC.auth.signOut.bind(DPC.auth);DPC.auth.signOut=async(...args)=>{try{const stack=String(new Error().stack||'');const source=stack.includes('dpcPresencePing')?'presence':stack.includes('logoutBtn')?'bouton-deconnexion':'autre';localStorage.setItem('dpc_signout_diag',source+'|'+new Date().toISOString());}catch{}return dpcOriginalSignOut(...args);};}
+if(DPC){const dpcOriginalSignOut=DPC.auth.signOut.bind(DPC.auth);DPC.auth.signOut=async(...args)=>{try{const stack=String(new Error().stack||'');const source=localStorage.getItem('dpc_signout_origin')||'appel-externe-ou-indirect';localStorage.removeItem('dpc_signout_origin');localStorage.setItem('dpc_signout_diag',source+'|'+new Date().toISOString());localStorage.setItem('dpc_signout_stack',stack);console.warn('[DPC AUTH DIAGNOSTIC] signOut déclenché:',source,stack);}catch{}return dpcOriginalSignOut(...args);};}
 window.DPC_USER = null;
 let dpcAuthReady = !DPC;
 // Évite qu'une lecture de session au démarrage efface l'écran pendant la connexion.
@@ -1366,6 +1366,7 @@ async function dpcPresencePing(){
     if(!error)return true;
     if(/Compte suspendu/i.test(error.message||'')){
       window.DPC_USER=null;
+      localStorage.setItem('dpc_signout_origin','compte-suspendu-presence');
       await DPC.auth.signOut({scope:'local'});
       dpcAuthReady=true;
       location.hash='#compte';
@@ -1528,7 +1529,7 @@ function bindDpcForms(){
 const originalRender=render;
 render=function(){originalRender();bindDpcForms();setupHomeCarousel();};
 if(DPC){
-  const dpcSignOutDiag=localStorage.getItem('dpc_signout_diag');if(dpcSignOutDiag){localStorage.removeItem('dpc_signout_diag');setTimeout(()=>toast('Diagnostic déconnexion : '+dpcSignOutDiag.split('|')[0]),1800);}
+  const dpcSignOutDiag=localStorage.getItem('dpc_signout_diag');if(dpcSignOutDiag){localStorage.removeItem('dpc_signout_diag');setTimeout(()=>toast('Diagnostic déconnexion : '+dpcSignOutDiag.split('|')[0]+' (origine exacte enregistrée)'),1800);}
   DPC.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){++dpcSessionSyncVersion;window.DPC_USER=null;dpcAuthReady=true;clearPersistentPlayer();dpcAutoPlayerKey=null;state.profile=null;state.owned=[];state.favorites=[];state.loyaltyPoints=0;state.cart=[];persist();location.hash='#compte';render();return;}if(session?.user&&(event==='SIGNED_IN'||event==='INITIAL_SESSION'||event==='TOKEN_REFRESHED')){window.DPC_USER=session.user;dpcAuthReady=true;}if(event==='SIGNED_IN'&&dpcLoginInProgress)return;setTimeout(syncDpcSession,0);});
   let dpcFocusRefreshAt=0;
   const refreshAfterReturn=()=>{if(document.visibilityState==='hidden'||!window.DPC_USER)return;const profileForm=document.getElementById('profileForm'),avatarInput=document.getElementById('avatarFile');if((profileForm&&!profileForm.hidden)||(avatarInput&&avatarInput.files&&avatarInput.files.length))return;const now=Date.now();if(now-dpcFocusRefreshAt<4000)return;dpcFocusRefreshAt=now;syncDpcSession();};
