@@ -1380,6 +1380,44 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
 
   let dpcUpdateRegistration = null;
   let dpcUpdateCheckInFlight = false;
+  let dpcShellSignatures = null;
+  const dpcShellFiles = ['./index.html', './app.js', './styles.css'];
+
+  // Le Service Worker seul ne suffit pas : les fichiers de l'application peuvent
+  // changer sans que service-worker.js change. On surveille donc aussi les versions
+  // réellement publiées, sans télécharger à nouveau tout le code toutes les 15 s.
+  const readDpcShellSignatures = async () => {
+    const entries = await Promise.all(dpcShellFiles.map(async path => {
+      const url = new URL(path, location.href);
+      url.searchParams.set('_dpc_check', String(Date.now()));
+      const response = await fetch(url.href, {
+        method: 'HEAD',
+        cache: 'no-store',
+        credentials: 'same-origin'
+      });
+      if (!response.ok) throw new Error('Contrôle de version impossible pour ' + path);
+      const etag = response.headers.get('etag') || '';
+      const modified = response.headers.get('last-modified') || '';
+      const length = response.headers.get('content-length') || '';
+      return [path, etag + '|' + modified + '|' + length].join(':');
+    }));
+    return entries.join('\n');
+  };
+
+  const checkDpcShellFiles = async () => {
+    try {
+      const latest = await readDpcShellSignatures();
+      if (dpcShellSignatures === null) {
+        dpcShellSignatures = latest;
+      } else if (latest !== dpcShellSignatures) {
+        dpcShellSignatures = latest;
+        reloadForUpdatedShell();
+      }
+    } catch (error) {
+      // Les contrôles de version sont silencieux et réessayés au prochain cycle.
+      console.warn('DELIVREPARCHRIST : comparaison de version indisponible.', error);
+    }
+  };
 
   const checkDpcUpdates = async () => {
     if (dpcUpdateCheckInFlight || document.visibilityState !== 'visible') return;
@@ -1394,6 +1432,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
       if (dpcUpdateRegistration.waiting) {
         dpcUpdateRegistration.waiting.postMessage({ type: 'SKIP_WAITING' });
       }
+      await checkDpcShellFiles();
     } catch (error) {
       // Une indisponibilité réseau ne doit jamais empêcher l'ouverture de l'application.
       console.warn('DELIVREPARCHRIST : vérification des mises à jour indisponible.', error);
