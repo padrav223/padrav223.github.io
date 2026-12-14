@@ -856,10 +856,10 @@ body.install-modal-open{overflow:hidden}
   display:flex;
   flex-direction:column;
   align-items:stretch;
-  gap:7px;
+  gap:4px;
   width:100%;
-  margin-top:auto;
-  padding-top:6px;
+  margin-top:3px;
+  padding-top:2px;
 }
 #grid .product-foot>.price{
   display:block;
