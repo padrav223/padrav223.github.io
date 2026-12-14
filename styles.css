@@ -2826,3 +2826,14 @@ body.auth-view .footer{
 body.home-view #app > .home-carousel{
   margin-top:0!important;
 }
+
+
+/* File d'attente : distinguer clairement le morceau actuellement diffusé. */
+.full-player-drawer-list .player-track.is-current{
+  display:grid;grid-template-columns:34px minmax(0,1fr) 28px;align-items:center;gap:10px;
+  width:100%;padding:12px 14px;border:1px solid rgba(255,112,65,.55);border-radius:12px;
+  background:rgba(255,112,65,.12);color:#ff7041;text-align:left;cursor:default;
+}
+.full-player-drawer-list .player-track.is-current .player-track-number,
+.full-player-drawer-list .player-track.is-current>span:last-child{color:#ff7041;font-weight:800;text-align:center}
+.full-player-drawer-list .player-track.is-current small{color:#ff9a78}
