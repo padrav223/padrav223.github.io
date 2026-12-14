@@ -909,13 +909,6 @@ function updateLibraryView(selected){
 }
 function render(){
   const authenticated = !!window.DPC_USER;
-  const authHeaderLink = document.querySelector('#dpcAuthHeaderLink');
-  if (authHeaderLink) {
-    const authHeaderLabel = authHeaderLink.querySelector('#dpcAuthHeaderLabel');
-    if (authHeaderLabel) authHeaderLabel.textContent = authenticated ? 'Mon compte' : 'Connexion';
-    authHeaderLink.setAttribute('aria-label', authenticated ? 'Ouvrir mon compte' : 'Se connecter ou créer un compte');
-    authHeaderLink.href = '#compte';
-  }
   document.body.classList.toggle('auth-view', !authenticated);
   let {name, id} = currentRoute();
   // Mode visiteur : seules les pages publiques du catalogue et les informations
@@ -929,11 +922,11 @@ function render(){
   const mobileNav = document.querySelector('.mobile-nav');
   mobileNav.hidden = false;
   mobileNav.querySelectorAll('[data-route]').forEach(link => {
-    const visible = authenticated || ['accueil','boutique'].includes(link.dataset.route);
+    const visible = authenticated || ['accueil','boutique','compte'].includes(link.dataset.route);
     link.hidden = !visible;
     link.style.display = visible ? '' : 'none';
   });
-  mobileNav.style.gridTemplateColumns = authenticated ? '' : 'repeat(2,minmax(0,1fr))';
+  mobileNav.style.gridTemplateColumns = authenticated ? '' : 'repeat(3,minmax(0,1fr))';
   let html;
   if (name === 'produit') html = pageDetail(id);
   else if (name === 'lecteur') html = pagePlayer(id);
