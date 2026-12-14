@@ -1360,17 +1360,26 @@ async function queueOwnedPlayer(){
 }
 async function dpcPresencePing(){
   if(!DPC||!window.DPC_USER)return true;
-  const {error}=await DPC.rpc('dpc_touch_last_seen');
-  if(error&&/Compte suspendu/i.test(error.message||'')){
-    window.DPC_USER=null;
-    await DPC.auth.signOut({scope:'local'});
-    dpcAuthReady=true;
-    location.hash='#compte';
-    toast('Votre compte a été suspendu. Contactez le support DELIVREPARCHRIST.');
-    render();
-    return false;
+  try{
+    const {error}=await DPC.rpc('dpc_touch_last_seen');
+    if(!error)return true;
+    if(/Compte suspendu/i.test(error.message||'')){
+      window.DPC_USER=null;
+      await DPC.auth.signOut({scope:'local'});
+      dpcAuthReady=true;
+      location.hash='#compte';
+      toast('Votre compte a été suspendu. Contactez le support DELIVREPARCHRIST.');
+      render();
+      return false;
+    }
+    // Une erreur réseau ou technique de présence ne doit pas bloquer une
+    // authentification déjà validée par Supabase. Les règles RLS restent actives.
+    console.warn('Vérification de présence DPC indisponible :',error.message);
+    return true;
+  }catch(error){
+    console.warn('Vérification de présence DPC interrompue :',error);
+    return true;
   }
-  return !error;
 }
 async function syncDpcSession(){
   if(!DPC){dpcAuthReady=true;return;}
@@ -1478,10 +1487,25 @@ function bindDpcForms(){
   });
   const lf=$('#loginForm'); if(lf) lf.addEventListener('submit',async e=>{
     e.preventDefault(); if(!DPC) return toast('Connexion serveur indisponible.');
-    const submit=lf.querySelector('[type=submit]'); submit.disabled=true;
-    const f=new FormData(lf);localStorage.setItem('dpc_remember_session',f.get('remember')==='on'?'true':'false');const {data,error}=await DPC.auth.signInWithPassword({email:String(f.get('email')).trim(),password:String(f.get('password'))});
-    submit.disabled=false;
-    if(error) return toast(error.message); window.DPC_USER=data.user; location.hash='#accueil'; await syncDpcSession(); toast('Connexion réussie.');
+    const submit=lf.querySelector('[type=submit]'); if(submit.disabled)return;
+    submit.disabled=true;const originalLabel=submit.textContent;submit.textContent='Connexion…';
+    try{
+      const f=new FormData(lf);
+      localStorage.setItem('dpc_remember_session',f.get('remember')==='on'?'true':'false');
+      const {data,error}=await DPC.auth.signInWithPassword({email:String(f.get('email')).trim(),password:String(f.get('password'))});
+      if(error){toast(error.message);return;}
+      if(!data?.user){toast('Supabase n’a pas retourné de compte utilisateur. Réessayez.');return;}
+      window.DPC_USER=data.user;
+      dpcAuthReady=true;
+      location.hash='#accueil';
+      await syncDpcSession();
+      if(window.DPC_USER?.id===data.user.id)toast('Connexion réussie.');
+    }catch(error){
+      console.error('Connexion DPC :',error);
+      toast(error?.message||'Connexion impossible. Vérifiez votre réseau puis réessayez.');
+    }finally{
+      if(submit.isConnected){submit.disabled=false;submit.textContent=originalLabel;}
+    }
   });
 }
 const originalRender=render;
