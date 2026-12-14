@@ -1515,7 +1515,7 @@ function bindDpcForms(){
       window.DPC_USER=data.user;
       dpcLoginInProgress=false;
       dpcAuthReady=true;
-      location.hash='#compte';
+      location.hash='#accueil';
       render();
       toast('Connexion réussie. Bienvenue dans votre espace.');
       // Synchronisation secondaire : une erreur de données ne doit pas masquer la session.
