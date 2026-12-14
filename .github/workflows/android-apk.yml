@@ -37,7 +37,8 @@ jobs:
 
       - name: Accept Android SDK licenses and install build components
         run: |
-          yes | sdkmanager --licenses
+          set -euo pipefail
+          yes | sdkmanager --licenses || true
           sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Install Bubblewrap and Expect
@@ -54,6 +55,7 @@ jobs:
       - name: Generate Android TWA project non-interactively
         timeout-minutes: 15
         run: |
+          set -euo pipefail
           mkdir -p android
           keytool -genkeypair -v \
             -keystore "$GITHUB_WORKSPACE/android/android-keystore" \
@@ -61,20 +63,36 @@ jobs:
             -storepass android -keypass android \
             -dname "CN=DELIVREPARCHRIST, OU=Android, O=DELIVREPARCHRIST, C=ML" \
             -noprompt
+
           cat > /tmp/bubblewrap-init.exp <<'EOF'
+          log_user 1
           set timeout 840
           spawn bubblewrap init --manifest=https://app.delivreparchrist.net/manifest.webmanifest --directory=android
           expect {
-            -re {(?i)(domain|url path):\s*$} { send "\r"; exp_continue }
-            -re {(?i)(application name|launcher name|package id|start url|icon url|theme color|background color|orientation|display mode):\s*$} { send "\r"; exp_continue }
-            -re {(?i)\?} { send "\r"; exp_continue }
-            timeout { puts stderr "Timeout pendant les questions Bubblewrap"; exit 124 }
-            eof {}
+            -re {(?i)(accept|agree).*(license|terms)|\(y/n\)|\[y/n\]} {
+              send "y\r"
+              exp_continue
+            }
+            -re {(?m).*[?:]\\s*$} {
+              send "\r"
+              exp_continue
+            }
+            eof {
+              set result [wait]
+              set status [lindex $result 3]
+              if {$status != 0} {
+                puts stderr "Bubblewrap init a échoué avec le code $status"
+                exit $status
+              }
+            }
+            timeout {
+              puts stderr "Bubblewrap n'a pas terminé ses questions dans le délai imparti."
+              exit 124
+            }
           }
-          catch wait result
-          exit [lindex $result 3]
           EOF
           expect /tmp/bubblewrap-init.exp
+          test -s android/twa-manifest.json
 
       - name: Set stable Android application ID
         run: |
