@@ -65,8 +65,9 @@ jobs:
           set timeout 840
           spawn bubblewrap init --manifest=https://app.delivreparchrist.net/manifest.webmanifest --directory=android
           expect {
-            -re {(?i)(domain|url path):\\s*$} { send "\\r"; exp_continue }
-            -re {:\\s*$} { send "\\r"; exp_continue }
+            -re {(?i)(domain|url path):\s*$} { send "\r"; exp_continue }
+            -re {(?i)(application name|launcher name|package id|start url|icon url|theme color|background color|orientation|display mode):\s*$} { send "\r"; exp_continue }
+            -re {(?i)\?} { send "\r"; exp_continue }
             timeout { puts stderr "Timeout pendant les questions Bubblewrap"; exit 124 }
             eof {}
           }
