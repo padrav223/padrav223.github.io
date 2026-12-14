@@ -13,7 +13,7 @@ permissions:
 jobs:
   build-apk:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -34,33 +34,42 @@ jobs:
         with:
           packages: platform-tools
 
-      - name: Install Bubblewrap
-        run: npm install --global @bubblewrap/cli
+      - name: Install Bubblewrap and Expect
+        run: |
+          npm install --global @bubblewrap/cli
+          sudo apt-get update
+          sudo apt-get install -y expect
 
       - name: Configure Bubblewrap to use installed Android tools
         run: |
           mkdir -p "$HOME/.bubblewrap"
           printf '{"jdkPath":"%s","androidSdkPath":"%s"}' "$JAVA_HOME" "$ANDROID_HOME" > "$HOME/.bubblewrap/config.json"
 
-      - name: Prepare test signing key
+      - name: Generate Android TWA project non-interactively
+        timeout-minutes: 15
         run: |
           mkdir -p android
           keytool -genkeypair -v \
-            -keystore android/android-keystore \
-            -alias android \
-            -keyalg RSA -keysize 2048 -validity 10000 \
+            -keystore "$GITHUB_WORKSPACE/android/android-keystore" \
+            -alias android -keyalg RSA -keysize 2048 -validity 10000 \
             -storepass android -keypass android \
-            -dname "CN=DELIVREPARCHRIST Test, OU=Android, O=DELIVREPARCHRIST, C=ML" \
+            -dname "CN=DELIVREPARCHRIST, OU=Android, O=DELIVREPARCHRIST, C=ML" \
             -noprompt
-
-      - name: Generate Android TWA project
-        run: |
-          mkdir -p android
-          yes "" | bubblewrap init \
-            --manifest=https://app.delivreparchrist.net/manifest.webmanifest \
-            --directory=android
-        env:
-          CI: "true"
+          cat > /tmp/bubblewrap-init.exp <<'EOF'
+          set timeout 840
+          spawn bubblewrap init --manifest=https://app.delivreparchrist.net/manifest.webmanifest --directory=android
+          for {set i 0} {$i < 17} {incr i} {
+            expect {
+              -re {\\?} { send "\\r"; exp_continue }
+              timeout { puts stderr "Timeout pendant les questions Bubblewrap"; exit 124 }
+              eof { break }
+            }
+          }
+          expect eof
+          catch wait result
+          exit [lindex $result 3]
+          EOF
+          expect /tmp/bubblewrap-init.exp
 
       - name: Set stable Android application ID
         run: |
@@ -73,9 +82,10 @@ jobs:
           chmod +x gradlew
 
       - name: Build installable debug APK
+        timeout-minutes: 25
         run: |
           cd android
-          ./gradlew --no-daemon assembleDebug
+          ./gradlew --no-daemon --stacktrace assembleDebug
 
       - name: Upload test APK
         uses: actions/upload-artifact@v4
