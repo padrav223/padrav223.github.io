@@ -262,9 +262,16 @@ const DPC_OFFLINE_DB='dpc-offline-v1';
 function openDpcOfflineDB(){
   return new Promise((resolve,reject)=>{
     if(!('indexedDB' in window))return reject(new Error('Le stockage privé hors connexion n’est pas pris en charge.'));
-    const request=indexedDB.open(DPC_OFFLINE_DB,1);
-    request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains('tracks'))db.createObjectStore('tracks',{keyPath:'key'});if(!db.objectStoreNames.contains('keys'))db.createObjectStore('keys',{keyPath:'key'});};
-    request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error||new Error('Stockage indisponible.'));
+    const request=indexedDB.open(DPC_OFFLINE_DB,2);
+    request.onupgradeneeded=()=>{
+      const db=request.result;
+      if(!db.objectStoreNames.contains('tracks'))db.createObjectStore('tracks',{keyPath:'key'});
+      if(!db.objectStoreNames.contains('keys'))db.createObjectStore('keys',{keyPath:'key'});
+      if(!db.objectStoreNames.contains('downloads'))db.createObjectStore('downloads',{keyPath:'key'});
+      if(!db.objectStoreNames.contains('chunks'))db.createObjectStore('chunks',{keyPath:'key'});
+    };
+    request.onsuccess=()=>resolve(request.result);
+    request.onerror=()=>reject(request.error||new Error('Stockage indisponible.'));
   });
 }
 async function dpcOfflineRequest(storeName,mode,operation){
@@ -304,8 +311,20 @@ async function dpcOfflineObjectUrl(track){
   const record=await dpcOfflineGet('tracks',uid+':'+track.id);
   if(!record)throw new Error('Ce titre n’est pas téléchargé sur cet appareil.');
   const key=await getDpcOfflineKey(uid);
-  const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv:record.iv},key,record.cipher);
-  track._offlineUrl=URL.createObjectURL(new Blob([clear],{type:record.mime||'audio/mpeg'}));
+  let parts=[];
+  if(record.chunked){
+    const rows=await dpcOfflineAll('chunks');
+    const chunks=rows.filter(x=>x.downloadKey===record.key).sort((a,b)=>a.index-b.index);
+    if(chunks.length!==record.chunkCount)throw new Error('Le téléchargement hors connexion est incomplet. Reconnectez-vous pour le reprendre.');
+    for(const chunk of chunks){
+      const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv:chunk.iv},key,chunk.cipher);
+      parts.push(new Uint8Array(clear));
+    }
+  }else{
+    const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv:record.iv},key,record.cipher);
+    parts=[clear];
+  }
+  track._offlineUrl=URL.createObjectURL(new Blob(parts,{type:record.mime||'audio/mpeg'}));
   track.offline=true;return track._offlineUrl;
 }
 async function refreshDpcOfflineProducts(){
@@ -317,7 +336,12 @@ async function removeDpcOfflineProduct(productId,button){
   if(button)button.disabled=true;
   try{
     const uid=window.DPC_USER.id,records=await getDpcOfflineRecords(uid,productId);
-    for(const record of records)await dpcOfflineDelete('tracks',record.key);
+    const allChunks=await dpcOfflineAll('chunks'),allDownloads=await dpcOfflineAll('downloads');
+    for(const record of records){
+      await dpcOfflineDelete('tracks',record.key);
+      for(const chunk of allChunks.filter(x=>x.downloadKey===record.key))await dpcOfflineDelete('chunks',chunk.key);
+    }
+    for(const download of allDownloads.filter(x=>x.userId===uid&&String(x.productId)===String(productId)))await dpcOfflineDelete('downloads',download.key);
     state.offline=await dpcOfflineProductIds(uid);persist();
     toast('Téléchargement retiré de cet appareil.');render();
   }catch(error){if(button)button.disabled=false;toast(error.message||'Suppression impossible.');}
@@ -338,32 +362,81 @@ async function downloadDpcProductOffline(productId,button){
     const existing=await getDpcOfflineRecords(uid,productId);
     const already=new Set(existing.map(x=>String(x.trackId)));
     const tracks=result.data.filter(x=>!already.has(String(x.id)));
-    if(!tracks.length){state.offline=await dpcOfflineProductIds(uid);persist();toast('Cette musique est déjà disponible hors connexion.');if(button){button.disabled=false;}render();return;}
-    const expected=Number(estimate?.quota||0)-Number(estimate?.usage||0);
-    if(expected>0&&expected<8*1024*1024)throw new Error('Espace de stockage insuffisant sur le téléphone.');
-    const key=await getDpcOfflineKey(uid),product=pid(productId);let saved=0;
+    if(!tracks.length){state.offline=await dpcOfflineProductIds(uid);persist();toast('Cette musique est déjà disponible hors connexion.');if(button)button.disabled=false;render();return;}
+    const free=Number(estimate?.quota||0)-Number(estimate?.usage||0);
+    if(estimate?.quota&&free<8*1024*1024)throw new Error('Espace de stockage insuffisant sur le téléphone.');
+    const key=await getDpcOfflineKey(uid),product=pid(productId);
+    const CHUNK_SIZE=1024*1024;
+    let saved=0;
     for(let i=0;i<tracks.length;i++){
-      const track=tracks[i];
-      if(button)button.textContent='Téléchargement '+(i+1)+'/'+tracks.length+'…';
+      const track=tracks[i],downloadKey=uid+':'+track.id;
+      if(button)button.textContent='Préparation '+(i+1)+'/'+tracks.length+'…';
+      // Chaque piste est autorisée côté serveur avant son transfert. Les requêtes Range
+      // permettent de reprendre au dernier bloc chiffré déjà validé.
       const grant=await DPC.functions.invoke('dpc-audio-stream',{body:{action:'create',track_id:track.id}});
       if(grant.error||!grant.data?.stream_url)throw new Error('Le serveur n’a pas autorisé le téléchargement de '+(track.title||'la piste')+'.');
-      const response=await fetch(grant.data.stream_url,{method:'GET',cache:'no-store',credentials:'omit'});
-      if(!response.ok)throw new Error('Téléchargement interrompu ('+response.status+'). Réessayez avec une meilleure connexion.');
-      const expectedBytes=Number(response.headers.get('Content-Length')||0),storageNow=await navigator.storage?.estimate?.().catch(()=>null),freeBytes=Number(storageNow?.quota||0)-Number(storageNow?.usage||0);
-      if(expectedBytes&&freeBytes>0&&freeBytes<expectedBytes+5*1024*1024)throw new Error('Espace insuffisant pour enregistrer cette piste. Libérez de la mémoire puis réessayez.');
-      const mime=response.headers.get('Content-Type')||'audio/mpeg';
+      let streamUrl=grant.data.stream_url;
+      const head=await fetch(streamUrl,{method:'HEAD',cache:'no-store',credentials:'omit'});
+      if(!head.ok)throw new Error('Impossible de préparer le téléchargement ('+head.status+').');
+      const total=Number(head.headers.get('Content-Length')||0);
+      if(!Number.isSafeInteger(total)||total<=0)throw new Error('La taille de cette piste ne peut pas être vérifiée. Réessayez avec une meilleure connexion.');
+      const mime=head.headers.get('Content-Type')||'audio/mpeg';
       if(!mime.toLowerCase().startsWith('audio/')&&!mime.toLowerCase().includes('octet-stream'))throw new Error('Le serveur n’a pas renvoyé un fichier audio valide.');
-      const bytes=await response.arrayBuffer();
-      if(!bytes.byteLength)throw new Error('Le fichier audio reçu est vide.');
-      const iv=crypto.getRandomValues(new Uint8Array(12));
-      const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,bytes);
-      await dpcOfflinePut('tracks',{key:uid+':'+track.id,userId:uid,trackId:String(track.id),productId:String(productId),title:track.title||product?.title||'Musique',productTitle:product?.title||'Musique',artist:product?.artist||'',trackNumber:Number(track.track_number)||1,mime,iv,cipher,size:bytes.byteLength,savedAt:Date.now()});
+      let progress=await dpcOfflineGet('downloads',downloadKey);
+      if(progress&&(progress.totalBytes!==total||progress.mime!==mime)){
+        const stale=await dpcOfflineAll('chunks');
+        for(const chunk of stale.filter(x=>x.downloadKey===downloadKey))await dpcOfflineDelete('chunks',chunk.key);
+        await dpcOfflineDelete('downloads',downloadKey);progress=null;
+      }
+      if(!progress){
+        progress={key:downloadKey,userId:uid,trackId:String(track.id),productId:String(productId),totalBytes:total,mime,chunkSize:CHUNK_SIZE,nextIndex:0,createdAt:Date.now()};
+        await dpcOfflinePut('downloads',progress);
+      }
+      let offset=progress.nextIndex*CHUNK_SIZE;
+      while(offset<total){
+        if(!navigator.onLine)throw new Error('Connexion interrompue. '+Math.floor(offset/total*100)+' % conservés : relancez le téléchargement pour reprendre.');
+        const end=Math.min(total-1,offset+CHUNK_SIZE-1);
+        let response=await fetch(streamUrl,{method:'GET',headers:{Range:'bytes='+offset+'-'+end},cache:'no-store',credentials:'omit'});
+        if(response.status===401){
+          const renewed=await DPC.functions.invoke('dpc-audio-stream',{body:{action:'create',track_id:track.id}});
+          if(renewed.error||!renewed.data?.stream_url)throw new Error('Autorisation expirée. Reconnectez-vous puis reprenez le téléchargement.');
+          streamUrl=renewed.data.stream_url;
+          response=await fetch(streamUrl,{method:'GET',headers:{Range:'bytes='+offset+'-'+end},cache:'no-store',credentials:'omit'});
+        }
+        if(response.status!==206)throw new Error('Le serveur ne permet pas de reprendre ce téléchargement (HTTP '+response.status+'). Les blocs déjà reçus sont conservés.');
+        const contentRange=response.headers.get('Content-Range')||'';
+        const match=contentRange.match(/^bytes (\d+)-(\d+)\/(\d+)$/i);
+        if(!match||Number(match[1])!==offset||Number(match[2])!==end||Number(match[3])!==total)throw new Error('Réponse de téléchargement invalide. Les blocs déjà reçus sont conservés.');
+        const bytes=await response.arrayBuffer();
+        if(bytes.byteLength!==end-offset+1)throw new Error('Bloc audio incomplet. Relancez pour reprendre le téléchargement.');
+        const iv=crypto.getRandomValues(new Uint8Array(12));
+        const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,bytes);
+        // Écrire le bloc avant d'avancer le curseur : en cas de fermeture brutale,
+        // le pire cas est de retélécharger un seul bloc, jamais toute la piste.
+        const index=progress.nextIndex,chunkKey=downloadKey+':'+index;
+        await dpcOfflinePut('chunks',{key:chunkKey,downloadKey,index,iv,cipher,size:bytes.byteLength});
+        progress={...progress,nextIndex:index+1,updatedAt:Date.now()};
+        await dpcOfflinePut('downloads',progress);
+        offset=progress.nextIndex*CHUNK_SIZE;
+        const percent=Math.min(100,Math.floor(offset/total*100));
+        if(button)button.textContent='Téléchargement '+percent+' % · '+(i+1)+'/'+tracks.length;
+      }
+      const chunks=(await dpcOfflineAll('chunks')).filter(x=>x.downloadKey===downloadKey);
+      if(chunks.length!==progress.nextIndex||chunks.reduce((sum,x)=>sum+x.size,0)!==total)throw new Error('Vérification des blocs échouée. Relancez le téléchargement.');
+      // Enregistrement final : le lecteur déchiffre les blocs en mémoire et crée
+      // une URL Blob interne. Aucun fichier n'est écrit dans les téléchargements Android.
+      await dpcOfflinePut('tracks',{key:downloadKey,userId:uid,trackId:String(track.id),productId:String(productId),title:track.title||product?.title||'Musique',productTitle:product?.title||'Musique',artist:product?.artist||'',trackNumber:Number(track.track_number)||1,mime,size:total,chunked:true,chunkCount:chunks.length,savedAt:Date.now()});
+      await dpcOfflineDelete('downloads',downloadKey);
       saved++;
     }
     state.offline=await dpcOfflineProductIds(uid);persist();
     toast(saved+' piste(s) enregistrée(s) dans cet appareil. Écoute hors connexion activée.');
     render();
-  }catch(error){console.error('Téléchargement hors connexion :',error);toast(error.message||'Téléchargement impossible.');if(button){button.disabled=false;button.textContent=state.offline.includes(String(productId))?'Retirer du téléphone':'Télécharger';}}
+  }catch(error){
+    console.error('Téléchargement hors connexion :',error);
+    toast(error.message||'Téléchargement interrompu. Les blocs déjà reçus seront repris au prochain essai.');
+    if(button){button.disabled=false;button.textContent='Reprendre le téléchargement';}
+  }
 }
 async function loadOfflinePlayerTracks(productId,host){
   const uid=window.DPC_USER?.id;if(!uid)return false;
