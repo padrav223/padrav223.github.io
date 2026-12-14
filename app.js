@@ -1345,6 +1345,8 @@ const dpcAuthStorage={
 };
 const DPC = window.supabase && window.DPC_SUPABASE_URL && window.DPC_SUPABASE_KEY
   ? window.supabase.createClient(window.DPC_SUPABASE_URL, window.DPC_SUPABASE_KEY,{auth:{storage:dpcAuthStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}) : null;
+// Diagnostic temporaire : identifie l'origine d'un signOut côté application.
+if(DPC){const dpcOriginalSignOut=DPC.auth.signOut.bind(DPC.auth);DPC.auth.signOut=async(...args)=>{try{const stack=String(new Error().stack||'');const source=stack.includes('dpcPresencePing')?'presence':stack.includes('logoutBtn')?'bouton-deconnexion':'autre';localStorage.setItem('dpc_signout_diag',source+'|'+new Date().toISOString());}catch{}return dpcOriginalSignOut(...args);};}
 window.DPC_USER = null;
 let dpcAuthReady = !DPC;
 // Évite qu'une lecture de session au démarrage efface l'écran pendant la connexion.
@@ -1526,6 +1528,7 @@ function bindDpcForms(){
 const originalRender=render;
 render=function(){originalRender();bindDpcForms();setupHomeCarousel();};
 if(DPC){
+  const dpcSignOutDiag=localStorage.getItem('dpc_signout_diag');if(dpcSignOutDiag){localStorage.removeItem('dpc_signout_diag');setTimeout(()=>toast('Diagnostic déconnexion : '+dpcSignOutDiag.split('|')[0]),1800);}
   DPC.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){++dpcSessionSyncVersion;window.DPC_USER=null;dpcAuthReady=true;clearPersistentPlayer();dpcAutoPlayerKey=null;state.profile=null;state.owned=[];state.favorites=[];state.loyaltyPoints=0;state.cart=[];persist();location.hash='#compte';render();return;}if(session?.user&&(event==='SIGNED_IN'||event==='INITIAL_SESSION'||event==='TOKEN_REFRESHED')){window.DPC_USER=session.user;dpcAuthReady=true;}if(event==='SIGNED_IN'&&dpcLoginInProgress)return;setTimeout(syncDpcSession,0);});
   let dpcFocusRefreshAt=0;
   const refreshAfterReturn=()=>{if(document.visibilityState==='hidden'||!window.DPC_USER)return;const profileForm=document.getElementById('profileForm'),avatarInput=document.getElementById('avatarFile');if((profileForm&&!profileForm.hidden)||(avatarInput&&avatarInput.files&&avatarInput.files.length))return;const now=Date.now();if(now-dpcFocusRefreshAt<4000)return;dpcFocusRefreshAt=now;syncDpcSession();};
