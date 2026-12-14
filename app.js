@@ -1346,6 +1346,9 @@ async function loadDpcCatalog(){
     window.DPC_ACTIVE_POPUPS=(promoResult.data||[]).filter(x=>x.popup_enabled);maybeShowDpcPopup();
     const changed=JSON.stringify(next)!==JSON.stringify(CATALOG),adsChanged=JSON.stringify(window.DPC_ADVERTISEMENTS)!==window.DPC_ADVERTISEMENTS_SNAPSHOT;window.DPC_ADVERTISEMENTS_SNAPSHOT=JSON.stringify(window.DPC_ADVERTISEMENTS);
     CATALOG=next;
+    const previousCartLength=state.cart.length;
+    state.cart=state.cart.filter(id=>!pid(id)?.isFree);
+    if(state.cart.length!==previousCartLength)persist();
     store.set('dpc_catalog_cache',next);
     if(state.owned.length)queueOwnedPlayer();
     if((changed||adsChanged) && ['accueil','boutique','bibliotheque','lecteur'].includes(currentRoute().name)){
