@@ -1384,6 +1384,8 @@ async function dpcPresencePing(){
   }
 }
 async function syncDpcSession(){
+  // Une synchronisation de démarrage ne doit jamais concurrencer une connexion manuelle.
+  if(dpcLoginInProgress)return;
   if(!DPC){dpcAuthReady=true;return;}
   const syncVersion=++dpcSessionSyncVersion;
   try{
@@ -1497,6 +1499,8 @@ function bindDpcForms(){
     e.preventDefault(); if(!DPC) return toast('Connexion serveur indisponible.');
     const submit=lf.querySelector('[type=submit]'); if(submit.disabled)return;
     submit.disabled=true;const originalLabel=submit.textContent;submit.textContent='Connexion…';
+    // Invalide toute restauration de session démarrée avant cette tentative de connexion.
+    ++dpcSessionSyncVersion;
     dpcLoginInProgress=true;
     try{
       const f=new FormData(lf);
