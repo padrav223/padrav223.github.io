@@ -1,8 +1,8 @@
 /* DELIVREPARCHRIST — PWA update & offline strategy */
 /* Notifications compactes : logo DPC transparent, sans grande image ni badge carré. */
-const CACHE = 'dpc-v7.40-20261214-auth-origin';
+const CACHE = 'dpc-v7.41-20261214-auth-safe';
 const SHELL = [
-  './', './index.html', './styles.css?v=20261214-catalog3', './app.js?v=20261214-authorigin2',
+  './', './index.html', './styles.css?v=20261214-catalog3', './app.js?v=20261214-authsafe3',
   './supabase-config.js', './manifest.webmanifest',
   './assets/logo-delivreparchrist.jpg', './assets/logo-delivreparchrist.svg', './assets/dpc-notification.svg', './assets/hero-worship.jpg', './assets/family-auth.jpg',
   './assets/cover-adoration.jpg', './assets/cover-louange.jpg', './assets/cover-fidele.jpg', './assets/cover-mafoi.jpg',
