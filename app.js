@@ -808,12 +808,16 @@ function updateLibraryView(selected){
   });
 }
 function render(){
-  document.body.classList.toggle('auth-view', !window.DPC_USER);
-  document.body.classList.toggle('home-view', currentRoute().name === 'accueil');
+  const authenticated = !!window.DPC_USER;
+  document.body.classList.toggle('auth-view', !authenticated);
   let {name, id} = currentRoute();
+  // L'application est entièrement réservée aux membres : sans session,
+  // seule la page de connexion / création de compte est accessible.
+  if (!authenticated) { name = 'compte'; id = undefined; }
+  document.body.classList.toggle('home-view', authenticated && name === 'accueil');
   const protectedRoutes = ['bibliotheque','lecteur','panier','factures'];
-  if (!window.DPC_USER && protectedRoutes.includes(name)) { if (dpcAuthReady) location.hash = '#compte'; name = 'compte'; id = undefined; }
-  document.querySelector('.mobile-nav').hidden = false;
+  if (!authenticated && protectedRoutes.includes(name)) { if (dpcAuthReady) location.hash = '#compte'; name = 'compte'; id = undefined; }
+  document.querySelector('.mobile-nav').hidden = !authenticated;
   let html;
   if (name === 'produit') html = pageDetail(id);
   else if (name === 'lecteur') html = pagePlayer(id);
