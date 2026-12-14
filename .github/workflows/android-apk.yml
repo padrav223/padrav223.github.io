@@ -64,14 +64,12 @@ jobs:
           cat > /tmp/bubblewrap-init.exp <<'EOF'
           set timeout 840
           spawn bubblewrap init --manifest=https://app.delivreparchrist.net/manifest.webmanifest --directory=android
-          for {set i 0} {$i < 17} {incr i} {
-            expect {
-              -re {\\?} { send "\\r" }
-              timeout { puts stderr "Timeout pendant les questions Bubblewrap"; exit 124 }
-              eof { break }
-            }
+          expect {
+            -re {(?i)(domain|url path):\\s*$} { send "\\r"; exp_continue }
+            -re {:\\s*$} { send "\\r"; exp_continue }
+            timeout { puts stderr "Timeout pendant les questions Bubblewrap"; exit 124 }
+            eof {}
           }
-          expect eof
           catch wait result
           exit [lindex $result 3]
           EOF
