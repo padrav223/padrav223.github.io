@@ -207,7 +207,7 @@ function pageDetail(id){
         </div>
       </section>
       <div class="detail-secondary-row">
-        <button class="favorite-detail detail-favorite" type="button" data-favorite="${p.id}" aria-pressed="${state.favorites.includes(String(p.id))}">${favoriteLabel}</button>
+        ${window.DPC_USER ? `<button class="favorite-detail detail-favorite" type="button" data-favorite="${p.id}" aria-pressed="${state.favorites.includes(String(p.id))}">${favoriteLabel}</button>` : ''}
         ${description ? `<div class="detail-description"><h2>À propos de ce contenu</h2><p>${esc(description)}</p></div>` : ''}
       </div>
       ${tracks}
@@ -911,13 +911,19 @@ function render(){
   const authenticated = !!window.DPC_USER;
   document.body.classList.toggle('auth-view', !authenticated);
   let {name, id} = currentRoute();
-  // L'application est entièrement réservée aux membres : sans session,
-  // seule la page de connexion / création de compte est accessible.
-  if (!authenticated) { name = 'compte'; id = undefined; }
-  document.body.classList.toggle('home-view', authenticated && name === 'accueil');
+  // Mode visiteur : seules les pages publiques du catalogue et les informations
+  // générales restent accessibles. Les espaces membres ne sont jamais affichés.
   const protectedRoutes = ['bibliotheque','lecteur','panier','factures'];
-  if (!authenticated && protectedRoutes.includes(name)) { if (dpcAuthReady) location.hash = '#compte'; name = 'compte'; id = undefined; }
-  document.querySelector('.mobile-nav').hidden = !authenticated;
+  if (!authenticated && protectedRoutes.includes(name)) {
+    name = 'accueil'; id = undefined;
+    if (dpcAuthReady && location.hash !== '#accueil') location.hash = '#accueil';
+  }
+  document.body.classList.toggle('home-view', name === 'accueil');
+  const mobileNav = document.querySelector('.mobile-nav');
+  mobileNav.hidden = false;
+  mobileNav.querySelectorAll('[data-route]').forEach(link => {
+    link.hidden = !authenticated && !['accueil','boutique'].includes(link.dataset.route);
+  });
   let html;
   if (name === 'produit') html = pageDetail(id);
   else if (name === 'lecteur') html = pagePlayer(id);
@@ -1048,6 +1054,7 @@ async function claimFreeProduct(id,button){
   await syncDpcSession();await loadDpcCatalog();toast(data?.already_owned?'Ce titre est déjà dans votre bibliothèque.':'Titre ajouté gratuitement à votre bibliothèque.');render();
 }
 function addToCart(id){
+  if(!window.DPC_USER){authMode='signup';location.hash='#compte';toast('Créez un compte ou connectez-vous pour continuer votre achat.');return;}
   id = String(id);
   if(pid(id)?.isFree)return toast('Ce titre est gratuit : utilisez « Obtenir gratuitement ».');
   if (isOwned(id)) return toast('Vous possédez déjà ce contenu.');
