@@ -211,7 +211,7 @@ async function loadUsers(){
  if($('#userCountSuspended'))$('#userCountSuspended').textContent=String(userDirectory.filter(u=>u.is_suspended).length);
  if(data?.truncated&&status)status.textContent='Affichage limité aux 1 000 comptes les plus récents. '+userDirectory.length+' compte(s) chargés.';
  renderUserRows();
- $('#refreshUsers')?.addEventListener('click',loadUsers);
+ if($('#refreshUsers'))$('#refreshUsers').onclick=loadUsers;
  $('#userSearch')?.addEventListener('input',renderUserRows);
  $('#userFilter')?.addEventListener('change',renderUserRows);
 }
