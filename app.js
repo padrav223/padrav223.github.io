@@ -141,7 +141,7 @@ function pageHome(){
     </section>`;
 }
 function pageShop(){
-  const f=[['all','Tout'],['album','Albums'],['single','Singles'],['instrumental','Instrumentales / Beats']].map(([k,l])=>`<button class="filter" data-filter="${k}" aria-pressed="${filter===k}">${l}</button>`).join('');
+  const f=[['instrumental','Instrumentales / Beats'],['album','Albums'],['single','Singles'],['all','Tout']].map(([k,l])=>`<button class="filter" data-filter="${k}" aria-pressed="${filter===k}">${l}</button>`).join('');
   return `
     ${artistStripMarkup()}
     ${searchMarkup()}
