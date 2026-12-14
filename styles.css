@@ -2884,3 +2884,22 @@ body.home-view #app > .home-carousel{
 .full-player-drawer-list .player-track.is-current.is-playing .queue-mini-spectrum i:nth-child(4){height:18px;animation-delay:-.65s}
 .full-player-drawer-list .player-track .queue-track-handle{grid-column:4;text-align:center;color:#555;font-size:24px;line-height:1}
 @media(prefers-reduced-motion:reduce){.full-player-drawer-list .player-track.is-current.is-playing .queue-mini-spectrum i{animation:none}}
+
+
+/* Spectre vertical : quatre colonnes fines de hauteurs variables, alignées sur leur base. */
+.full-player-drawer-list .player-track.is-current .queue-mini-spectrum{
+  display:flex!important;flex-direction:row!important;align-items:flex-end!important;justify-content:center!important;
+  gap:3px!important;width:22px!important;height:22px!important;min-width:22px!important;
+}
+.full-player-drawer-list .player-track.is-current .queue-mini-spectrum i{
+  display:block!important;flex:0 0 3px!important;width:3px!important;height:6px!important;min-height:3px!important;
+  border-radius:3px!important;background:#20c878!important;transform-origin:center bottom!important;transform:scaleY(.65);
+}
+.full-player-drawer-list .player-track.is-current .queue-mini-spectrum i:nth-child(2){height:13px!important}
+.full-player-drawer-list .player-track.is-current .queue-mini-spectrum i:nth-child(3){height:9px!important}
+.full-player-drawer-list .player-track.is-current .queue-mini-spectrum i:nth-child(4){height:18px!important}
+.full-player-drawer-list .player-track.is-current.is-playing .queue-mini-spectrum i{animation:dpcQueueSpectrum .65s ease-in-out infinite alternate!important}
+.full-player-drawer-list .player-track.is-current.is-playing .queue-mini-spectrum i:nth-child(2){animation-delay:-.35s!important}
+.full-player-drawer-list .player-track.is-current.is-playing .queue-mini-spectrum i:nth-child(3){animation-delay:-.18s!important}
+.full-player-drawer-list .player-track.is-current.is-playing .queue-mini-spectrum i:nth-child(4){animation-delay:-.5s!important}
+@media(prefers-reduced-motion:reduce){.full-player-drawer-list .player-track.is-current.is-playing .queue-mini-spectrum i{animation:none!important}}
