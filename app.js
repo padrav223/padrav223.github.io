@@ -813,7 +813,7 @@ function render(){
   let {name, id} = currentRoute();
   const protectedRoutes = ['bibliotheque','lecteur','panier','factures'];
   if (!window.DPC_USER && protectedRoutes.includes(name)) { if (dpcAuthReady) location.hash = '#compte'; name = 'compte'; id = undefined; }
-  document.querySelector('.mobile-nav').hidden = !window.DPC_USER;
+  document.querySelector('.mobile-nav').hidden = false;
   let html;
   if (name === 'produit') html = pageDetail(id);
   else if (name === 'lecteur') html = pagePlayer(id);
