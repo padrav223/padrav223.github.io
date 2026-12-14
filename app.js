@@ -33,7 +33,7 @@ let state = {
 const persist = () => { store.set('dpc_cart', state.cart); store.set('dpc_owned', state.owned); store.set('dpc_offline', state.offline); };
 const isOwned = id => state.owned.some(x => String(x) === String(id));
 const cartTotal = () => state.cart.filter(id => !isOwned(id)).map(pid).filter(Boolean).reduce((s, p) => s + p.price, 0);
-const priceHTML = p => p && p.promoPrice && p.promoPrice < p.basePrice ? '<span class="promo-price"><del>'+money(p.basePrice)+'</del><strong>'+money(p.promoPrice)+'</strong></span>' : money(p?.price || 0);
+const priceHTML = p => p?.isFree ? '<span class="free-price">Gratuit</span>' : p && p.promoPrice && p.promoPrice < p.basePrice ? '<span class="promo-price"><del>'+money(p.basePrice)+'</del><strong>'+money(p.promoPrice)+'</strong></span>' : money(p?.price || 0);
 
 let filter = 'all', query = '', selectedArtist = '', timer = null, pos = 0, playing = false, trackIdx = 0, deferredInstall = null;
 let dpcQueue = [], dpcQueueIndex = 0, dpcCurrentProductId = null, dpcRefreshing = false, dpcRepeatMode = 'off', dpcPlayerMinimized = false;
@@ -53,6 +53,7 @@ function thumb(p){ const src=artworkUrl(p); return `<div class="thumb" role="img
 
 function actionFor(p){
   if (isOwned(p.id)) return `<a class="btn btn-primary card-main-action" href="#lecteur/${p.id}">Écouter</a>`;
+  if (p.isFree) return window.DPC_USER ? `<button class="btn btn-primary card-main-action" data-free-claim="${p.id}">Obtenir gratuitement</button>` : `<a class="btn btn-primary card-main-action" href="#compte">Se connecter</a>`;
   if (state.cart.includes(p.id)) return `<a class="btn btn-ghost card-main-action" href="#panier">Voir le panier</a>`;
   return `<button class="btn btn-primary card-main-action" data-add="${p.id}" aria-label="Acheter ${esc(p.title)}">Acheter</button>`;
 }
@@ -177,9 +178,11 @@ function pageDetail(id){
   const trackCount = Number(p.tracks) || trackRows.length || 1;
   const actions = owned
     ? `<a class="btn btn-primary detail-buy-button" href="#lecteur/${p.id}">Écouter maintenant</a>`
-    : inCart
-      ? `<a class="btn btn-primary detail-buy-button" href="#panier">Voir mon panier</a>`
-      : `<button class="btn btn-primary detail-buy-button" type="button" data-add="${p.id}">Ajouter au panier</button>`;
+    : p.isFree
+      ? (window.DPC_USER ? `<button class="btn btn-primary detail-buy-button" type="button" data-free-claim="${p.id}">Ajouter gratuitement à ma bibliothèque</button>` : `<a class="btn btn-primary detail-buy-button" href="#compte">Se connecter pour obtenir ce titre</a>`)
+      : inCart
+        ? `<a class="btn btn-primary detail-buy-button" href="#panier">Voir mon panier</a>`
+        : `<button class="btn btn-primary detail-buy-button" type="button" data-add="${p.id}">Ajouter au panier</button>`;
   const favoriteLabel = state.favorites.includes(String(p.id)) ? "♥ Dans mes favoris" : "♡ Ajouter aux favoris";
   const tracks = trackRows.length > 1 ? `
     <section class="detail-content-section" aria-label="Liste des pistes">
@@ -1022,8 +1025,17 @@ function toast(msg){
   clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2200);
 }
 
+async function claimFreeProduct(id,button){
+  if(!DPC||!window.DPC_USER)return toast('Connectez-vous pour obtenir ce titre gratuitement.');
+  if(isOwned(id))return toast('Ce titre est déjà dans votre bibliothèque.');
+  if(button){button.disabled=true;button.textContent='Ajout…';}
+  const {data,error}=await DPC.functions.invoke('dpc-free-claim',{body:{product_id:String(id)}});
+  if(error||data?.error){if(button){button.disabled=false;button.textContent='Obtenir gratuitement';}return toast(data?.error||error?.message||'Impossible d’obtenir ce titre.');}
+  await syncDpcSession();await loadDpcCatalog();toast(data?.already_owned?'Ce titre est déjà dans votre bibliothèque.':'Titre ajouté gratuitement à votre bibliothèque.');render();
+}
 function addToCart(id){
   id = String(id);
+  if(pid(id)?.isFree)return toast('Ce titre est gratuit : utilisez « Obtenir gratuitement ».');
   if (isOwned(id)) return toast('Vous possédez déjà ce contenu.');
   if (state.cart.includes(id)) return toast('Déjà dans votre panier.');
   state.cart.push(id); persist();
@@ -1051,9 +1063,9 @@ function tick(){
 document.addEventListener('click', async e => {
   const libraryFilter=e.target.closest('[data-library-filter]');
   if(libraryFilter){document.querySelectorAll('[data-library-filter]').forEach(b=>b.setAttribute('aria-pressed',b===libraryFilter?'true':'false'));updateLibraryView(libraryFilter.dataset.libraryFilter);return;}
-  const t = e.target.closest('[data-add],[data-remove],[data-clear-cart],[data-saspay-pay],[data-invoice-print],[data-favorite],[data-filter],[data-artist],[data-pay],[data-clear],[data-offline],[data-toggle],[data-prev],[data-next],[data-track],[data-player-track],[data-player-prev],[data-player-next],[data-player-repeat],[data-player-shuffle],[data-player-open],[data-player-menu-toggle],[data-player-menu-close],[data-player-collapse],[data-player-minimize],[data-player-restore],[data-player-close],[data-player-play]');
+  const t = e.target.closest('[data-add],[data-free-claim],[data-remove],[data-clear-cart],[data-saspay-pay],[data-invoice-print],[data-favorite],[data-filter],[data-artist],[data-pay],[data-clear],[data-offline],[data-toggle],[data-prev],[data-next],[data-track],[data-player-track],[data-player-prev],[data-player-next],[data-player-repeat],[data-player-shuffle],[data-player-open],[data-player-menu-toggle],[data-player-menu-close],[data-player-collapse],[data-player-minimize],[data-player-restore],[data-player-close],[data-player-play]');
   if (!t) return;
-  if (t.dataset.add !== undefined) return addToCart(t.dataset.add);
+  if (t.dataset.freeClaim !== undefined) return claimFreeProduct(t.dataset.freeClaim,t);\n  if (t.dataset.add !== undefined) return addToCart(t.dataset.add);
   if (t.dataset.remove !== undefined){ state.cart = state.cart.filter(id => String(id) !== String(t.dataset.remove) && !isOwned(id)); persist(); return render(); }
   if (t.dataset.clearCart !== undefined){ state.cart=[]; persist(); toast('Panier vidé.'); return render(); }
   if (t.dataset.invoicePrint !== undefined){ return printDpcInvoice(t.dataset.invoicePrint); }
@@ -1323,14 +1335,14 @@ async function syncDpcSession(){
 }
 async function loadDpcCatalog(){
   if(!DPC) return;
-  const [catalogResult,promoResult,adsResult]=await Promise.all([DPC.from('products').select('id,product_type,title,artist_name,description,price_xof,cover_path,is_published,sales_count,created_at').eq('is_published',true).order('created_at',{ascending:false}),DPC.from('promotions').select('id,product_id,title,discount_type,discount_value,starts_at,ends_at,popup_enabled,popup_message,popup_frequency').eq('is_active',true).lte('starts_at',new Date().toISOString()).gt('ends_at',new Date().toISOString()),DPC.from('dpc_advertisements').select('id,title,subtitle,image_path,target_url,sort_order').eq('is_active',true).or('starts_at.is.null,starts_at.lte.'+new Date().toISOString()).or('ends_at.is.null,ends_at.gt.'+new Date().toISOString()).order('sort_order',{ascending:true})]);
+  const [catalogResult,promoResult,adsResult]=await Promise.all([DPC.from('products').select('id,product_type,title,artist_name,description,price_xof,is_free,cover_path,is_published,sales_count,created_at').eq('is_published',true).order('created_at',{ascending:false}),DPC.from('promotions').select('id,product_id,title,discount_type,discount_value,starts_at,ends_at,popup_enabled,popup_message,popup_frequency').eq('is_active',true).lte('starts_at',new Date().toISOString()).gt('ends_at',new Date().toISOString()),DPC.from('dpc_advertisements').select('id,title,subtitle,image_path,target_url,sort_order').eq('is_active',true).or('starts_at.is.null,starts_at.lte.'+new Date().toISOString()).or('ends_at.is.null,ends_at.gt.'+new Date().toISOString()).order('sort_order',{ascending:true})]);
   const {data,error}=catalogResult;
   if(error){console.warn('Catalogue Supabase:',error.message);const cached=store.get('dpc_catalog_cache',[]);if(cached.length){CATALOG=cached;if(state.owned.length)queueOwnedPlayer();if(['accueil','boutique','bibliotheque','lecteur'].includes(currentRoute().name))render();}return;}window.DPC_ADVERTISEMENTS=(adsResult.data||[]).map(a=>{const target=String(a.target_url||'').trim();let safe='';if(target){try{const u=new URL(target);if(['https:','http:'].includes(u.protocol))safe=u.href;}catch{}}return {...a,target_url:safe,image_url:DPC.storage.from('dpc-ads').getPublicUrl(a.image_path).data.publicUrl};});
   if(data){
     const promoByProduct=new Map((promoResult.data||[]).map(x=>[String(x.product_id),x]));
     const trackResult=data.length?await DPC.from('tracks').select('product_id,title,track_number').in('product_id',data.map(x=>x.id)).order('track_number',{ascending:true}):{data:[]};
     const tracksByProduct=new Map();(trackResult.data||[]).forEach(t=>{const key=String(t.product_id);if(!tracksByProduct.has(key))tracksByProduct.set(key,[]);tracksByProduct.get(key).push({title:t.title,number:t.track_number});});
-    const next=data.map(p=>{const base=Number(p.price_xof)||0,pr=promoByProduct.get(String(p.id));let discounted=base;if(pr){discounted=pr.discount_type==='percentage'?Math.max(1,Math.round(base*(100-Number(pr.discount_value))/100)):Math.max(1,base-Number(pr.discount_value));}const trackList=tracksByProduct.get(String(p.id))||[];return {id:p.id,type:p.product_type,title:p.title,artist:p.artist_name,price:discounted,basePrice:base,promoPrice:discounted<base?discounted:null,promoTitle:pr?.title||'',tracks:trackList.length||1,trackList,art:p.cover_path||'cover-adoration.jpg',desc:p.description||'',salesCount:p.sales_count||0,remote:true};});
+    const next=data.map(p=>{const base=Number(p.price_xof)||0,pr=promoByProduct.get(String(p.id));let discounted=base;if(pr){discounted=pr.discount_type==='percentage'?Math.max(1,Math.round(base*(100-Number(pr.discount_value))/100)):Math.max(1,base-Number(pr.discount_value));}const trackList=tracksByProduct.get(String(p.id))||[];return {id:p.id,type:p.product_type,title:p.title,artist:p.artist_name,isFree:p.is_free===true,price:discounted,basePrice:base,promoPrice:discounted<base?discounted:null,promoTitle:pr?.title||'',tracks:trackList.length||1,trackList,art:p.cover_path||'cover-adoration.jpg',desc:p.description||'',salesCount:p.sales_count||0,remote:true};});
     window.DPC_ACTIVE_POPUPS=(promoResult.data||[]).filter(x=>x.popup_enabled);maybeShowDpcPopup();
     const changed=JSON.stringify(next)!==JSON.stringify(CATALOG),adsChanged=JSON.stringify(window.DPC_ADVERTISEMENTS)!==window.DPC_ADVERTISEMENTS_SNAPSHOT;window.DPC_ADVERTISEMENTS_SNAPSHOT=JSON.stringify(window.DPC_ADVERTISEMENTS);
     CATALOG=next;
