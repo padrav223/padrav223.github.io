@@ -913,22 +913,19 @@ function render(){
   const authenticated = !!window.DPC_USER;
   document.body.classList.toggle('auth-view', !authenticated);
   let {name, id} = currentRoute();
-  // Mode visiteur : seules les pages publiques du catalogue et les informations
-  // générales restent accessibles. Les espaces membres ne sont jamais affichés.
-  const protectedRoutes = ['bibliotheque','lecteur','panier','factures'];
-  if (!authenticated && protectedRoutes.includes(name)) {
-    name = 'accueil'; id = undefined;
-    if (dpcAuthReady && location.hash !== '#accueil') location.hash = '#accueil';
+  // Sans session, l'application revient à l'écran de connexion / création de compte.
+  if (!authenticated) {
+    name = 'compte'; id = undefined;
+    if (location.hash !== '#compte') location.hash = '#compte';
   }
-  document.body.classList.toggle('home-view', name === 'accueil');
+  document.body.classList.toggle('home-view', authenticated && name === 'accueil');
   const mobileNav = document.querySelector('.mobile-nav');
-  mobileNav.hidden = false;
+  mobileNav.hidden = !authenticated;
   mobileNav.querySelectorAll('[data-route]').forEach(link => {
-    const visible = authenticated || ['accueil','boutique','compte'].includes(link.dataset.route);
-    link.hidden = !visible;
-    link.style.display = visible ? '' : 'none';
+    link.hidden = !authenticated;
+    link.style.display = authenticated ? '' : 'none';
   });
-  mobileNav.style.gridTemplateColumns = authenticated ? '' : 'repeat(3,minmax(0,1fr))';
+  mobileNav.style.gridTemplateColumns = '';
   let html;
   if (name === 'produit') html = pageDetail(id);
   else if (name === 'lecteur') html = pagePlayer(id);
@@ -1219,7 +1216,7 @@ document.addEventListener('change',e=>{
 });
 // Account actions use delegated events so they survive re-rendering.
 document.addEventListener('click',e=>{const b=e.target.closest('#showProfileEditor');if(!b)return;const form=document.getElementById('profileForm');if(!form)return;const opening=form.hidden;form.hidden=!opening;b.setAttribute('aria-expanded',opening?'true':'false');b.textContent=opening?'Fermer la modification':'Modifier mon profil';if(opening)form.querySelector('input[name="full_name"]')?.focus();});
-document.addEventListener('click',async e=>{const b=e.target.closest('#logoutBtn');if(!b)return;e.preventDefault();b.disabled=true;b.textContent='Déconnexion…';const uid=window.DPC_USER?.id;if(uid)try{localStorage.removeItem('dpc_playback_'+uid);}catch{}++dpcSessionSyncVersion;window.DPC_USER=null;dpcAuthReady=true;clearPersistentPlayer();dpcAutoPlayerKey=null;state.profile=null;state.favorites=[];state.owned=[];state.loyaltyPoints=0;state.cart=[];persist();authMode='login';location.hash='#accueil';render();try{const {error}=await DPC.auth.signOut({scope:'local'});if(error)throw error;toast('Vous êtes déconnecté.');}catch(err){toast(err.message||'Déconnexion impossible.');syncDpcSession();}});
+document.addEventListener('click',async e=>{const b=e.target.closest('#logoutBtn');if(!b)return;e.preventDefault();b.disabled=true;b.textContent='Déconnexion…';const uid=window.DPC_USER?.id;if(uid)try{localStorage.removeItem('dpc_playback_'+uid);}catch{}++dpcSessionSyncVersion;window.DPC_USER=null;dpcAuthReady=true;clearPersistentPlayer();dpcAutoPlayerKey=null;state.profile=null;state.favorites=[];state.owned=[];state.loyaltyPoints=0;state.cart=[];persist();authMode='login';location.hash='#compte';render();try{const {error}=await DPC.auth.signOut({scope:'local'});if(error)throw error;toast('Vous êtes déconnecté.');}catch(err){toast(err.message||'Déconnexion impossible.');syncDpcSession();}});
 document.addEventListener('submit',async e=>{
   if(e.target.id!=='reviewForm')return;
   e.preventDefault();
@@ -1396,7 +1393,7 @@ async function syncDpcSession(){
     else if(window.DPC_USER){dpcAuthReady=true;console.warn('Session DPC temporairement indisponible : utilisateur connecté conservé.');return;}
     else window.DPC_USER=null;
     dpcAuthReady=true;
-    if(!window.DPC_USER){clearPersistentPlayer();dpcAutoPlayerKey=null;state.profile=null;state.owned=[];state.favorites=[];state.loyaltyPoints=0;state.cart=[];persist();location.hash='#accueil';const pf=document.getElementById('profileForm');const authForm=document.getElementById('loginForm')||document.getElementById('signupForm');if(!authForm&&(!pf||pf.hidden))render();return;}
+    if(!window.DPC_USER){clearPersistentPlayer();dpcAutoPlayerKey=null;state.profile=null;state.owned=[];state.favorites=[];state.loyaltyPoints=0;state.cart=[];persist();location.hash='#compte';const pf=document.getElementById('profileForm');const authForm=document.getElementById('loginForm')||document.getElementById('signupForm');if(!authForm&&(!pf||pf.hidden))render();return;}
     const uid=window.DPC_USER.id;
     if(!await dpcPresencePing()||syncVersion!==dpcSessionSyncVersion)return;
     const [pr,pu,fa,ll]=await Promise.all([DPC.from('profiles').select('full_name,phone,avatar_url').eq('id',uid).maybeSingle(),DPC.from('purchases').select('product_id').eq('user_id',uid),DPC.from('favorite_products').select('product_id').eq('user_id',uid),DPC.from('dpc_loyalty_ledger').select('points').eq('user_id',uid)]);
@@ -1529,7 +1526,7 @@ function bindDpcForms(){
 const originalRender=render;
 render=function(){originalRender();bindDpcForms();setupHomeCarousel();};
 if(DPC){
-  DPC.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){++dpcSessionSyncVersion;window.DPC_USER=null;dpcAuthReady=true;clearPersistentPlayer();dpcAutoPlayerKey=null;state.profile=null;state.owned=[];state.favorites=[];state.loyaltyPoints=0;state.cart=[];persist();location.hash='#accueil';render();return;}if(session?.user&&(event==='SIGNED_IN'||event==='INITIAL_SESSION'||event==='TOKEN_REFRESHED')){window.DPC_USER=session.user;dpcAuthReady=true;}if(event==='SIGNED_IN'&&dpcLoginInProgress)return;setTimeout(syncDpcSession,0);});
+  DPC.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){++dpcSessionSyncVersion;window.DPC_USER=null;dpcAuthReady=true;clearPersistentPlayer();dpcAutoPlayerKey=null;state.profile=null;state.owned=[];state.favorites=[];state.loyaltyPoints=0;state.cart=[];persist();location.hash='#compte';render();return;}if(session?.user&&(event==='SIGNED_IN'||event==='INITIAL_SESSION'||event==='TOKEN_REFRESHED')){window.DPC_USER=session.user;dpcAuthReady=true;}if(event==='SIGNED_IN'&&dpcLoginInProgress)return;setTimeout(syncDpcSession,0);});
   let dpcFocusRefreshAt=0;
   const refreshAfterReturn=()=>{if(document.visibilityState==='hidden'||!window.DPC_USER)return;const profileForm=document.getElementById('profileForm'),avatarInput=document.getElementById('avatarFile');if((profileForm&&!profileForm.hidden)||(avatarInput&&avatarInput.files&&avatarInput.files.length))return;const now=Date.now();if(now-dpcFocusRefreshAt<4000)return;dpcFocusRefreshAt=now;syncDpcSession();};
   window.addEventListener('focus',refreshAfterReturn);
@@ -1544,7 +1541,7 @@ window.addEventListener('beforeunload',()=>saveDpcPlayback(true));
 
 $('#year').textContent = new Date().getFullYear();
 // À chaque lancement du PWA, repartir de l'accueil plutôt que de restaurer l'onglet Profil.
-location.hash = '#accueil';
+location.hash = '#compte';
 setupInstall();
 setupPersistentPlayer();
 render();
