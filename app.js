@@ -1563,9 +1563,9 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
 
   // Ne jamais recharger pendant une authentification, un paiement ou une saisie active.
   const isDpcSensitiveFlow = () => {
-    const hash = String(location.hash || '').toLowerCase();
-    // L'écran de connexion ne bloque pas une mise à jour en arrière-plan.
-    // Seule une saisie réellement active (champ dans un formulaire) la diffère.
+    // Ne jamais recharger pendant la restauration Supabase ou une connexion.
+    // Le PWA doit conserver le contexte jusqu'à ce que l'état d'authentification soit stable.
+    if (dpcLoginInProgress || !dpcAuthReady) return true;
     if (document.querySelector(
       '#checkoutForm, #paymentForm, [data-payment-in-progress="true"], .saspay-checkout:not([hidden])'
     )) return true;
