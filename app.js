@@ -469,7 +469,6 @@ function renderPlayerQueue(host){
     '<aside class="full-player-drawer" id="fullPlayerLibraryMenu" aria-label="File d’attente" aria-hidden="true" inert>'+
       '<button type="button" class="full-player-sheet-handle" data-player-menu-close aria-label="Fermer"><span></span></button>'+
       '<div class="full-player-drawer-head"><div><strong>File d’attente</strong><small>Lecture en cours : '+esc(track.productTitle||p.title)+'</small></div><button type="button" data-player-menu-close aria-label="Fermer">×</button></div>'+
-      '<div class="full-player-now-playing">'+cover(p)+'<div><strong>'+esc(track.title||p.title)+'</strong><small>'+esc(track.artist||p.artist)+'</small></div><span>▶</span></div>'+
       '<div class="full-player-drawer-list">'+dpcQueue.map((t,i)=>i===dpcQueueIndex?('<div class="player-track active is-current" aria-current="true"><span class="queue-mini-spectrum" aria-label="Lecture en cours"><i></i><i></i><i></i><i></i></span><span class="queue-track-copy"><b>'+esc(t.title||('Piste '+(i+1)))+'</b><small>'+esc((t.productTitle?t.productTitle+' · ':'')+(t.artist||''))+'</small></span><span class="queue-playing-label">EN COURS</span></div>'):('<button type="button" class="player-track" data-player-track="'+i+'"><span class="player-track-number">'+String(i+1).padStart(2,'0')+'</span><span><b>'+esc(t.title||('Piste '+(i+1)))+'</b><small>'+esc((t.productTitle?t.productTitle+' · ':'')+(t.artist||''))+'</small></span><span>⠿</span></button>')).join('')+'</div>'+
     '</aside></div>';
   host._tracks=dpcQueue;
@@ -521,6 +520,8 @@ function updatePersistentPlayer(){
   if($('#playerElapsed'))$('#playerElapsed').textContent=formatPlayerTime(elapsed);
   if($('#playerDuration'))$('#playerDuration').textContent=formatPlayerTime(duration);
   document.querySelectorAll('[data-player-track]').forEach((b,i)=>b.classList.toggle('active',i===dpcQueueIndex));
+  const currentQueueRow=$('.full-player-drawer-list .player-track.is-current');
+  if(currentQueueRow)currentQueueRow.classList.toggle('is-playing',!audio.paused&&!audio.ended);
   if($('#playerTrackTitle'))$('#playerTrackTitle').textContent=track.title||p.title;
   const fullSeek=$('#fullPlayerSeek');
   if(fullSeek){fullSeek.max=String(Math.max(1,Math.round(duration*10)));if(document.activeElement!==fullSeek)fullSeek.value=String(Math.min(Number(fullSeek.max),Math.round(elapsed*10)));fullSeek.disabled=!duration;}
