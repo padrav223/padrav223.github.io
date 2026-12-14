@@ -1655,7 +1655,10 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     }
   };
 
-  window.addEventListener('load', checkDpcUpdates, { once: true });
+  // Vérifier la version dès l'exécution du script à l'ouverture du PWA,
+  // sans attendre le premier cycle de 15 secondes.
+  checkDpcUpdates();
+  window.addEventListener('pageshow', checkDpcUpdates);
   window.addEventListener('focus', checkDpcUpdates);
   window.addEventListener('online', checkDpcUpdates);
   document.addEventListener('visibilitychange', () => {
