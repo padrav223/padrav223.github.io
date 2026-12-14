@@ -142,3 +142,17 @@ td small{display:block;color:#929aa5;font-size:11px;margin-top:3px}
 #userSearch{min-height:44px}
 @media(max-width:900px){.shell{padding:0 18px}.admin-layout{grid-template-columns:1fr;gap:17px}.admin-sidebar{min-height:0}.admin-workspace .dashboard-head{align-items:flex-start}.users-table{min-width:900px}}
 @media(max-width:650px){.shell{padding:0 13px}.topbar{height:70px}.main{padding-top:18px}.admin-sidebar{padding:8px;border-radius:14px}.admin-sidebar .tab{min-height:40px;font-size:11px}.admin-workspace .dashboard-head h1{font-size:26px}.admin-workspace .stats{gap:8px}.admin-workspace .stat{padding:13px;min-height:88px}.admin-workspace .stat strong{font-size:21px}.panel{padding:15px}.users-intro h2{font-size:19px}.users-intro p{font-size:12px}.users-stats .stat{min-height:90px}.quick-action{min-height:102px}.overview-grid{gap:8px}}
+
+/* Gestion avancée du catalogue */
+.catalog-actions{display:flex;gap:6px;flex-wrap:wrap}
+.product-edit-modal{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.72);backdrop-filter:blur(8px);display:grid;place-items:center;padding:18px;overflow:auto}
+.product-edit-modal[hidden]{display:none}
+.product-edit-dialog{width:min(860px,100%);max-height:min(92vh,1000px);overflow:auto;background:#111;border:1px solid #343434;border-radius:20px;padding:24px;box-shadow:0 24px 80px rgba(0,0,0,.5)}
+.product-edit-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:20px}
+.product-edit-head h2{margin:6px 0}.product-edit-head .sub{margin:0}
+.edit-track-list{display:grid;gap:12px;margin:12px 0 22px}
+.edit-track-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:14px;border:1px solid #333;border-radius:12px;background:#171717}
+.product-edit-history{border-top:1px solid #333;margin-top:20px;padding-top:16px}
+.product-edit-history h3{margin:0 0 10px}.product-edit-history p{display:flex;justify-content:space-between;gap:12px;padding:8px 0;margin:0;border-bottom:1px solid #252525}
+.product-edit-history small{color:#999}
+@media(max-width:640px){.product-edit-modal{padding:8px}.product-edit-dialog{padding:16px;border-radius:14px}.edit-track-row{grid-template-columns:1fr}.product-edit-head{align-items:center}}
