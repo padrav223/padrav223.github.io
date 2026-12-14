@@ -1350,6 +1350,8 @@ const DPC = window.supabase && window.DPC_SUPABASE_URL && window.DPC_SUPABASE_KE
   ? window.supabase.createClient(window.DPC_SUPABASE_URL, window.DPC_SUPABASE_KEY,{auth:{storage:dpcAuthStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}) : null;
 window.DPC_USER = null;
 let dpcAuthReady = !DPC;
+// Évite qu'une lecture de session au démarrage efface l'écran pendant la connexion.
+let dpcLoginInProgress = false;
 async function queueOwnedPlayer(){
   if(!DPC||!window.DPC_USER||!state.owned.length||!CATALOG.length||dpcAutoPlayerLoading)return;
   const ids=state.owned.map(String).sort(),key=window.DPC_USER.id+':'+ids.join(',');
@@ -1387,6 +1389,7 @@ async function syncDpcSession(){
   try{
     const {data:{session}}=await DPC.auth.getSession();
     if(syncVersion!==dpcSessionSyncVersion)return;
+    if(dpcLoginInProgress&&!session?.user){dpcAuthReady=true;return;}
     // Ne jamais effacer un utilisateur déjà authentifié à cause d'une lecture de session
     // momentanément vide (stockage mobile/sessionStorage encore en cours de synchronisation).
     if(session?.user)window.DPC_USER=session.user;
@@ -1494,17 +1497,19 @@ function bindDpcForms(){
     e.preventDefault(); if(!DPC) return toast('Connexion serveur indisponible.');
     const submit=lf.querySelector('[type=submit]'); if(submit.disabled)return;
     submit.disabled=true;const originalLabel=submit.textContent;submit.textContent='Connexion…';
+    dpcLoginInProgress=true;
     try{
       const f=new FormData(lf);
       const email=String(f.get('email')||'').trim();
       const password=String(f.get('password')||'');
       localStorage.setItem('dpc_remember_session',f.get('remember')==='on'?'true':'false');
       const {data,error}=await DPC.auth.signInWithPassword({email,password});
-      if(error){toast(error.message);return;}
-      if(!data?.user){toast('Supabase n’a pas retourné de compte utilisateur. Réessayez.');return;}
+      if(error){dpcLoginInProgress=false;toast(error.message);return;}
+      if(!data?.user){dpcLoginInProgress=false;toast('Supabase n’a pas retourné de compte utilisateur. Réessayez.');return;}
       // Afficher immédiatement l’espace membre : ne pas attendre les requêtes de profil,
       // achats ou fichiers hors ligne pour confirmer visuellement la connexion.
       window.DPC_USER=data.user;
+      dpcLoginInProgress=false;
       dpcAuthReady=true;
       location.hash='#compte';
       render();
@@ -1513,6 +1518,7 @@ function bindDpcForms(){
       syncDpcSession().then(()=>{if(window.DPC_USER?.id===data.user.id)render();})
         .catch(error=>console.warn('Données du compte non synchronisées :',error));
     }catch(error){
+      dpcLoginInProgress=false;
       console.error('Connexion DPC :',error);
       toast(error?.message||'Connexion impossible. Vérifiez votre réseau puis réessayez.');
     }finally{
