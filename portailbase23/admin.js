@@ -74,13 +74,13 @@ async function publishContent(e){
  const signature=JSON.stringify({type,title,artist,description,price,cover:[cover.name,cover.size,cover.lastModified],audio:files.map(f=>[f.name,f.size,f.lastModified])});
  const ATTEMPT_KEY='dpc_admin_publish_attempt_v3';
  let attempt=null;
- try{const saved=JSON.parse(sessionStorage.getItem(ATTEMPT_KEY)||'null');if(saved?.signature===signature)attempt=saved;}catch(_){}
+ try{const saved=JSON.parse(localStorage.getItem(ATTEMPT_KEY)||'null');if(saved?.signature===signature)attempt=saved;}catch(_){}
  if(!attempt){
   attempt={id:crypto.randomUUID(),signature,coverPath:'',audioPaths:[]};
   const ext=cover.type==='image/webp'?'webp':cover.type==='image/png'?'png':'jpg';
   attempt.coverPath=attempt.id+'/cover.'+ext;
   attempt.audioPaths=files.map((f,i)=>attempt.id+'/'+String(i+1).padStart(2,'0')+'-'+((f.name.split('.').pop()||'mp3').toLowerCase().replace(/[^a-z0-9]/g,'')||'mp3'));
-  try{sessionStorage.setItem(ATTEMPT_KEY,JSON.stringify(attempt));}catch(_){}
+  try{localStorage.setItem(ATTEMPT_KEY,JSON.stringify(attempt));}catch(_){}
  }
  btn.disabled=true;
  const status=$('#uploadStatus'),progress=$('#uploadProgress');
@@ -111,7 +111,7 @@ async function publishContent(e){
    const updated=await app.from('products').update({is_published:true}).eq('id',attempt.id);
    if(updated.error)throw updated.error;
   }
-  try{sessionStorage.removeItem(ATTEMPT_KEY);}catch(_){}
+  try{localStorage.removeItem(ATTEMPT_KEY;}catch(_){}
   set(100,publish?'Publication en ligne.':'Brouillon enregistré.');
   toast(type==='album'?'Album enregistré avec '+files.length+' piste(s).':type==='instrumental'?'Instrumentale enregistrée.':'Single enregistré.');
   if(publish){const coverUrl=app.storage.from('dpc-covers').getPublicUrl(attempt.coverPath).data.publicUrl;sendDpcPush(type==='album'?'Nouvel album publié':type==='instrumental'?'Nouvelle instrumentale publiée':'Nouveau single publié',title+' — '+artist+' · '+money(price),'#produit/'+attempt.id,{image:coverUrl,tag:'dpc-publication-'+attempt.id});}
