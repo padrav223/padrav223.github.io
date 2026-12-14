@@ -465,10 +465,13 @@ function renderPlayerQueue(host){
     '<button type="button" class="full-player-library-trigger" data-player-menu-toggle aria-expanded="false" aria-controls="fullPlayerLibraryMenu">'+
       '<span class="full-player-library-label"><strong>Ma bibliothèque</strong><small>'+dpcQueue.length+' titre'+(dpcQueue.length>1?'s':'')+' disponible'+(dpcQueue.length>1?'s':'')+'</small></span>'+
       '<span class="full-player-library-icon" aria-hidden="true">☰</span><span class="full-player-library-chevron" aria-hidden="true">›</span></button>'+
-    '<button type="button" class="full-player-drawer-backdrop" data-player-menu-close aria-label="Fermer le menu" hidden></button>'+
-    '<aside class="full-player-drawer" id="fullPlayerLibraryMenu" aria-label="Ma bibliothèque" aria-hidden="true" inert>'+
-      '<div class="full-player-drawer-head"><div><strong>Ma bibliothèque</strong><small>'+dpcQueue.length+' titre'+(dpcQueue.length>1?'s':'')+' disponible'+(dpcQueue.length>1?'s':'')+'</small></div><button type="button" data-player-menu-close aria-label="Fermer">×</button></div>'+
-      '<div class="full-player-drawer-list">'+dpcQueue.map((t,i)=>'<button type="button" class="player-track '+(i===dpcQueueIndex?'active':'')+'" data-player-track="'+i+'"><span class="player-track-number">'+String(i+1).padStart(2,'0')+'</span><span><b>'+esc(t.title||('Piste '+(i+1)))+'</b><small>'+esc((t.productTitle?t.productTitle+' · ':'')+(t.artist||''))+'</small></span><span>'+(i===dpcQueueIndex&&!audio?.paused?'♫':'▶')+'</span></button>').join('')+'</div>'+
+    '<button type="button" class="full-player-drawer-backdrop" data-player-menu-close aria-label="Fermer la file d’attente" hidden></button>'+
+    '<aside class="full-player-drawer" id="fullPlayerLibraryMenu" aria-label="File d’attente" aria-hidden="true" inert>'+
+      '<button type="button" class="full-player-sheet-handle" data-player-menu-close aria-label="Fermer"><span></span></button>'+
+      '<div class="full-player-drawer-head"><div><strong>File d’attente</strong><small>Lecture en cours : '+esc(track.productTitle||p.title)+'</small></div><button type="button" data-player-menu-close aria-label="Fermer">×</button></div>'+
+      '<div class="full-player-now-playing">'+cover(p)+'<div><strong>'+esc(track.title||p.title)+'</strong><small>'+esc(track.artist||p.artist)+'</small></div><span>▶</span></div>'+
+      '<div class="full-player-drawer-list">'+dpcQueue.map((t,i)=>i===dpcQueueIndex?'':('<button type="button" class="player-track" data-player-track="'+i+'"><span class="player-track-number">'+String(i+1).padStart(2,'0')+'</span><span><b>'+esc(t.title||('Piste '+(i+1)))+'</b><small>'+esc((t.productTitle?t.productTitle+' · ':'')+(t.artist||''))+'</small></span><span>⠿</span></button>')).join('')+'</div>'+
+      '<div class="full-player-sheet-actions"><button type="button" data-player-shuffle class="'+(dpcShuffleEnabled?'is-active':'')+'" aria-pressed="'+String(dpcShuffleEnabled)+'"><strong>⤨</strong><span>Lecture aléatoire</span></button><button type="button" data-player-sleep-timer><strong>◷</strong><span>Minuteur</span></button></div>'+
     '</aside></div>';
   host._tracks=dpcQueue;
   const playerPage=host.closest('.full-player-page');
@@ -1003,8 +1006,9 @@ document.addEventListener('click', async e => {
     return downloadDpcProductOffline(id,t);
   }
   if(t.dataset.playerOpen!==undefined){const productId=dpcQueue[dpcQueueIndex]?.productId||dpcCurrentProductId;if(productId)location.hash='#lecteur/'+productId;return;}
-  if(t.dataset.playerMenuToggle!==undefined){const drawer=$('#fullPlayerLibraryMenu'),backdrop=$('.full-player-drawer-backdrop'),open=drawer?.classList.contains('is-open');if(!drawer||!backdrop)return;drawer.classList.toggle('is-open',!open);drawer.setAttribute('aria-hidden',String(open));drawer.inert=open;backdrop.hidden=open;t.setAttribute('aria-expanded',String(!open));if(!open){const search=$('#playerLibrarySearch');if(search)search.focus();}return;}
+  if(t.dataset.playerMenuToggle!==undefined){const drawer=$('#fullPlayerLibraryMenu'),backdrop=$('.full-player-drawer-backdrop'),open=drawer?.classList.contains('is-open');if(!drawer||!backdrop)return;drawer.classList.toggle('is-open',!open);drawer.setAttribute('aria-hidden',String(open));drawer.inert=open;backdrop.hidden=open;t.setAttribute('aria-expanded',String(!open));return;}
   if(t.dataset.playerMenuClose!==undefined){const drawer=$('#fullPlayerLibraryMenu'),backdrop=$('.full-player-drawer-backdrop'),toggle=$('[data-player-menu-toggle]');if(drawer){drawer.classList.remove('is-open');drawer.setAttribute('aria-hidden','true');drawer.inert=true;}if(backdrop)backdrop.hidden=true;if(toggle){toggle.setAttribute('aria-expanded','false');toggle.focus?.();}return;}
+  if(t.dataset.playerSleepTimer!==undefined){toast('Le minuteur sera ajouté dans une prochaine mise à jour.');return;}
   if(t.dataset.playerShuffle!==undefined)return toggleDpcShuffle();
   if(t.dataset.playerCollapse!==undefined){location.hash='#bibliotheque';return;}
   if(t.dataset.playerMinimize!==undefined){dpcPlayerMinimized=true;updatePersistentPlayer();return;}
