@@ -16,6 +16,31 @@ async function dpcNormalizeImage(file,width,height,quality=.88){
   return new File([blob],(file.name||'image').replace(/\.[^.]+$/,'')+'.'+ext,{type:blob.type,lastModified:Date.now()});
  }finally{bitmap.close?.();}
 }
+async function dpcAdminObjectExists(bucket,path){
+ const parts=path.split('/'),name=parts.pop(),folder=parts.join('/');
+ const {data,error}=await app.storage.from(bucket).list(folder,{search:name,limit:100});
+ if(error)throw error;
+ return (data||[]).some(x=>x.name===name);
+}
+async function dpcAdminUploadResumable(bucket,path,file,label,status){
+ if(await dpcAdminObjectExists(bucket,path))return;
+ if(!window.tus?.Upload)throw new Error('Le transfert reprenable ne s’est pas chargé. Vérifiez la connexion puis réessayez.');
+ const {data:{session},error}=await app.auth.getSession();
+ if(error||!session?.access_token)throw new Error('Session expirée. Reconnectez-vous avant de reprendre le transfert.');
+ await new Promise((resolve,reject)=>{
+  const upload=new window.tus.Upload(file,{
+   endpoint:'https://gpvwycmgcwhchjynkmyl.storage.supabase.co/storage/v1/upload/resumable',
+   retryDelays:[0,3000,5000,10000,20000],
+   headers:{authorization:'Bearer '+session.access_token,apikey:window.DPC_SUPABASE_KEY,'x-upsert':'false'},
+   uploadDataDuringCreation:true,removeFingerprintOnSuccess:true,chunkSize:6*1024*1024,
+   metadata:{bucketName:bucket,objectName:path,contentType:file.type||'application/octet-stream',cacheControl:'31536000'},
+   onError:reject,
+   onProgress:(sent,total)=>{status.textContent=label+' — '+Math.floor(sent/total*100)+' % transféré. Vous pouvez reprendre en cas de coupure.';},
+   onSuccess:resolve
+  });
+  upload.findPreviousUploads().then(previous=>{if(previous.length)upload.resumeFromPreviousUpload(previous[0]);upload.start();}).catch(reject);
+ });
+}
 const app=window.supabase?.createClient(window.DPC_SUPABASE_URL,window.DPC_SUPABASE_KEY);
 let user=null, products=[], reviews=[], promotions=[], orders=[], ads=[], activeTab='overview', pushStats={unique_push_accounts:0,push_endpoints:0,total_accounts:0};
 const main=$('#adminApp');
@@ -33,8 +58,70 @@ function publishMarkup(){return '<section class="panel"><h2>Ajouter un contenu m
 function addTrackRow(){const box=$('#trackRows'),n=box.children.length+1;const row=document.createElement('div');row.className='track-upload-row';row.innerHTML='<span class="track-number">'+n+'</span><div class="track-fields"><label>Titre de la piste<input type="text" name="trackTitle" maxlength="140" value="Piste '+n+'" required></label><label class="track-file-label">Fichier audio<input type="file" name="audioFiles" accept="audio/mpeg,audio/mp4,audio/aac,audio/ogg,audio/wav,audio/flac" required></label></div><button type="button" class="action-btn track-remove" aria-label="Retirer la piste">Retirer</button>';row.querySelector('button').onclick=()=>{if(box.children.length===1)return toast('Une publication doit contenir au moins une piste.');row.remove();[...box.children].forEach((x,i)=>{x.querySelector('.track-number').textContent=i+1;x.querySelector('input[name="trackTitle"]').value='Piste '+(i+1);});};box.append(row);}
 function toggleTrackInputs(){const type=$('#productType').value,album=type==='album',instrumental=type==='instrumental';const rows=$('#trackRows');rows.innerHTML='';addTrackRow();$('#addTrack').hidden=!album;const title=$('#publishForm input[name="title"]');title.placeholder=instrumental?'Ex. : Instrumental louange':'Ex. : Nzambe na ngai';}
 async function sendDpcPush(title,body,url,extra={}){try{const {error}=await app.functions.invoke('dpc-send-push',{body:{title,body,url,...extra}});if(error)console.warn('Notification non envoyée :',error);}catch(e){console.warn('Notification non envoyée :',e);}}
-async function publishContent(e){e.preventDefault();const form=e.currentTarget,fd=new FormData(form),btn=form.querySelector('[type=submit]'),cover=fd.get('cover'),files=[...form.querySelectorAll('input[name="audioFiles"]')].map(x=>x.files[0]).filter(Boolean),type=String(fd.get('productType')),title=String(fd.get('title')||'').trim(),artist=String(fd.get('artist')||'').trim(),price=Number(fd.get('price')),description=String(fd.get('description')||'').trim(),publish=fd.get('publish')==='on';if(!cover?.size||!files.length)return toast('Ajoutez une pochette et au moins une piste audio.');if(cover.size>10*1024*1024)return toast('La pochette dépasse 10 Mo.');if(!/^image\/(jpeg|png|webp)$/.test(cover.type))return toast('Format de pochette non accepté.');if(files.some(f=>f.size>200*1024*1024))return toast('Une piste dépasse 200 Mo.');if(files.some(f=>!/^audio\/(mpeg|mp4|aac|ogg|wav|flac)$/.test(f.type)))return toast('Un format audio n’est pas accepté.');if(type!=='album'&&files.length!==1)return toast('Un single ou une instrumentale doit contenir un seul fichier audio.');if(!title||!artist||!Number.isSafeInteger(price)||price<1)return toast('Vérifiez le titre, l’artiste et le prix.');const normalizedCover=await dpcNormalizeImage(cover,1200,1200),id=crypto.randomUUID(),ce=normalizedCover.type==='image/webp'?'webp':'png',coverPath=id+'/cover.'+ce,audioPaths=files.map((f,i)=>id+'/'+String(i+1).padStart(2,'0')+'-'+((f.name.split('.').pop()||'mp3').toLowerCase().replace(/[^a-z0-9]/g,'')||'mp3'));btn.disabled=true;btn.textContent='Publication en cours…';const status=$('#uploadStatus'),progress=$('#uploadProgress'),set=(n,m)=>{progress.style.width=n+'%';status.textContent=m;};let coverDone=false,uploaded=[],productDone=false;try{set(5,'Envoi de la pochette…');let up=await app.storage.from('dpc-covers').upload(coverPath,normalizedCover,{contentType:normalizedCover.type,upsert:false,cacheControl:'31536000'});if(up.error)throw up.error;coverDone=true;for(let i=0;i<files.length;i++){set(15+Math.round(60*i/files.length),'Envoi de la piste '+(i+1)+'/'+files.length+'…');up=await app.storage.from('dpc-audio').upload(audioPaths[i],files[i],{contentType:files[i].type,upsert:false,cacheControl:'31536000'});if(up.error)throw up.error;uploaded.push(audioPaths[i]);}set(82,'Enregistrement du contenu…');let ins=await app.from('products').insert({id,product_type:type,title,artist_name:artist,description,price_xof:price,cover_path:coverPath,is_published:publish}).select('id').single();if(ins.error)throw ins.error;productDone=true;const tracks=files.map((f,i)=>({product_id:id,title:type!=='album'?title:f.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').trim()||('Piste '+(i+1)),track_number:i+1,audio_path:audioPaths[i]}));ins=await app.from('tracks').insert(tracks);if(ins.error)throw ins.error;set(100,publish?'Publication en ligne.':'Brouillon enregistré.');toast(type==='album'?'Album enregistré avec '+files.length+' piste(s).':type==='instrumental'?'Instrumentale enregistrée.':'Single enregistré.');if(publish){const coverUrl=app.storage.from('dpc-covers').getPublicUrl(coverPath).data.publicUrl;sendDpcPush(type==='album'?'Nouvel album publié':type==='instrumental'?'Nouvelle instrumentale publiée':'Nouveau single publié',title+' — '+artist+' · '+money(price),'#produit/'+id,{image:coverUrl,tag:'dpc-publication-'+id});}await loadDashboard();activeTab='catalog';showTab('catalog');}catch(err){if(productDone)await app.from('products').delete().eq('id',id);if(uploaded.length)await app.storage.from('dpc-audio').remove(uploaded);if(coverDone)await app.storage.from('dpc-covers').remove([coverPath]);set(0,'Échec de publication');toast('Erreur : '+(err.message||'publication impossible'));}finally{btn.disabled=false;btn.textContent='Enregistrer la publication';}}
-
+async function publishContent(e){
+ e.preventDefault();
+ const form=e.currentTarget,fd=new FormData(form),btn=form.querySelector('[type=submit]');
+ const cover=fd.get('cover'),files=[...form.querySelectorAll('input[name="audioFiles"]')].map(x=>x.files[0]).filter(Boolean);
+ const type=String(fd.get('productType')),title=String(fd.get('title')||'').trim(),artist=String(fd.get('artist')||'').trim();
+ const price=Number(fd.get('price')),description=String(fd.get('description')||'').trim(),publish=fd.get('publish')==='on';
+ if(!cover?.size||!files.length)return toast('Ajoutez une pochette et au moins une piste audio.');
+ if(cover.size>10*1024*1024)return toast('La pochette dépasse 10 Mo.');
+ if(!/^image\/(jpeg|png|webp)$/.test(cover.type))return toast('Format de pochette non accepté.');
+ if(files.some(f=>f.size>200*1024*1024))return toast('Une piste dépasse 200 Mo.');
+ if(files.some(f=>!/^audio\/(mpeg|mp4|aac|ogg|wav|flac)$/.test(f.type)))return toast('Un format audio n’est pas accepté.');
+ if(type!=='album'&&files.length!==1)return toast('Un single ou une instrumentale doit contenir un seul fichier audio.');
+ if(!title||!artist||!Number.isSafeInteger(price)||price<1)return toast('Vérifiez le titre, l’artiste et le prix.');
+ const signature=JSON.stringify({type,title,artist,description,price,cover:[cover.name,cover.size,cover.lastModified],audio:files.map(f=>[f.name,f.size,f.lastModified])});
+ const ATTEMPT_KEY='dpc_admin_publish_attempt_v3';
+ let attempt=null;
+ try{const saved=JSON.parse(sessionStorage.getItem(ATTEMPT_KEY)||'null');if(saved?.signature===signature)attempt=saved;}catch(_){}
+ if(!attempt){
+  attempt={id:crypto.randomUUID(),signature,coverPath:'',audioPaths:[]};
+  const ext=cover.type==='image/webp'?'webp':cover.type==='image/png'?'png':'jpg';
+  attempt.coverPath=attempt.id+'/cover.'+ext;
+  attempt.audioPaths=files.map((f,i)=>attempt.id+'/'+String(i+1).padStart(2,'0')+'-'+((f.name.split('.').pop()||'mp3').toLowerCase().replace(/[^a-z0-9]/g,'')||'mp3'));
+  try{sessionStorage.setItem(ATTEMPT_KEY,JSON.stringify(attempt));}catch(_){}
+ }
+ btn.disabled=true;
+ const status=$('#uploadStatus'),progress=$('#uploadProgress');
+ const set=(n,m)=>{progress.style.width=n+'%';status.textContent=m;};
+ try{
+  const normalizedCover=await dpcNormalizeImage(cover,1200,1200);
+  set(3,'Préparation du transfert sécurisé…');
+  await dpcAdminUploadResumable('dpc-covers',attempt.coverPath,normalizedCover,'Pochette',status);
+  set(12,'Pochette transférée. Vérification de la publication…');
+  let existing=await app.from('products').select('id').eq('id',attempt.id).maybeSingle();
+  if(existing.error)throw existing.error;
+  if(!existing.data){
+   const ins=await app.from('products').insert({id:attempt.id,product_type:type,title,artist_name:artist,description,price_xof:price,cover_path:attempt.coverPath,is_published:false});
+   if(ins.error){const check=await app.from('products').select('id').eq('id',attempt.id).maybeSingle();if(check.error||!check.data)throw ins.error;}
+  }
+  for(let i=0;i<files.length;i++){
+   const file=files[i],trackNumber=i+1,path=attempt.audioPaths[i];
+   const existingTrack=await app.from('tracks').select('id,audio_path').eq('product_id',attempt.id).eq('track_number',trackNumber).maybeSingle();
+   if(existingTrack.error)throw existingTrack.error;
+   if(existingTrack.data?.audio_path){set(15+Math.round(70*(i+1)/files.length),'Piste '+trackNumber+' déjà enregistrée.');continue;}
+   set(15+Math.round(70*i/files.length),'Transfert de la piste '+trackNumber+'/'+files.length+'…');
+   await dpcAdminUploadResumable('dpc-audio',path,file,'Piste '+trackNumber,status);
+   const trackTitle=type!=='album'?title:(file.name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').trim()||('Piste '+trackNumber));
+   const inserted=await app.from('tracks').insert({product_id:attempt.id,title:trackTitle,track_number:trackNumber,audio_path:path});
+   if(inserted.error){const check=await app.from('tracks').select('id').eq('product_id',attempt.id).eq('track_number',trackNumber).maybeSingle();if(check.error||!check.data)throw inserted.error;}
+  }
+  if(publish){
+   const updated=await app.from('products').update({is_published:true}).eq('id',attempt.id);
+   if(updated.error)throw updated.error;
+  }
+  try{sessionStorage.removeItem(ATTEMPT_KEY);}catch(_){}
+  set(100,publish?'Publication en ligne.':'Brouillon enregistré.');
+  toast(type==='album'?'Album enregistré avec '+files.length+' piste(s).':type==='instrumental'?'Instrumentale enregistrée.':'Single enregistré.');
+  if(publish){const coverUrl=app.storage.from('dpc-covers').getPublicUrl(attempt.coverPath).data.publicUrl;sendDpcPush(type==='album'?'Nouvel album publié':type==='instrumental'?'Nouvelle instrumentale publiée':'Nouveau single publié',title+' — '+artist+' · '+money(price),'#produit/'+attempt.id,{image:coverUrl,tag:'dpc-publication-'+attempt.id});}
+  await loadDashboard();activeTab='catalog';showTab('catalog');
+ }catch(err){
+  console.error('Publication administration interrompue :',err);
+  set(0,'Transfert interrompu. Vos fichiers déjà envoyés sont conservés.');
+  toast('Transfert interrompu : '+(err.message||'erreur inconnue')+'. Réessayez avec les mêmes fichiers pour reprendre.');
+ }finally{btn.disabled=false;btn.textContent='Enregistrer la publication';}
+}
 function catalogMarkup(){if(!products.length)return '<section class="panel"><div class="empty">Aucun titre n’a encore été ajouté.</div></section>';return '<section class="panel"><h2>Catalogue</h2><p class="sub">État des publications et compteurs d’achats confirmés.</p><div class="table-wrap"><table><thead><tr><th>Titre</th><th>Type</th><th>Prix</th><th>Achats</th><th>État</th><th>Action</th></tr></thead><tbody>'+products.map(p=>'<tr><td><strong>'+esc(p.title)+'</strong><small>'+esc(p.artist_name)+'</small></td><td>'+esc(p.product_type)+'</td><td>'+money(p.price_xof)+'</td><td>'+Number(p.sales_count||0)+'</td><td><span class="status '+(p.is_published?'live':'')+'">'+(p.is_published?'En ligne':'Brouillon')+'</span></td><td><button class="action-btn" data-toggle-publish="'+p.id+'">'+(p.is_published?'Dépublier':'Publier')+'</button></td></tr>').join('')+'</tbody></table></div></section>';}
 function promoStatus(p){const now=Date.now(),a=new Date(p.starts_at).getTime(),b=new Date(p.ends_at).getTime();if(!p.is_active)return 'Désactivée';if(now<a)return 'À venir';if(now>=b)return 'Terminée';return 'Active';}
 function promotionsMarkup(){const rows=promotions.map(p=>{const product=products.find(x=>x.id===p.product_id),status=promoStatus(p);return '<tr><td><strong>'+esc(p.title)+'</strong><small>'+esc(product?.title||'Contenu supprimé')+'</small></td><td>'+(p.discount_type==='percentage'?p.discount_value+' %':money(p.discount_value))+'</td><td>'+new Date(p.starts_at).toLocaleString('fr-FR')+'</td><td>'+new Date(p.ends_at).toLocaleString('fr-FR')+'</td><td><span class="status '+(status==='Active'?'live':'')+'">'+status+'</span></td><td><button class="action-btn" data-promo-toggle="'+p.id+'">'+(p.is_active?'Désactiver':'Réactiver')+'</button></td></tr>';}).join('');return '<section class="panel"><h2>Créer une promotion</h2><p class="sub">Planifiez une remise sur un album ou un single. Le statut se met à jour selon les dates.</p><form id="promotionForm"><div class="form-grid"><label>Nom de la campagne<input name="title" maxlength="100" required placeholder="Ex. : Offre de Noël"></label><label>Contenu concerné<select name="product_id" required><option value="">Choisir un album ou single</option>'+products.map(p=>'<option value="'+p.id+'">'+esc(p.title)+' — '+esc(p.artist_name)+'</option>').join('')+'</select></label><label>Type de réduction<select name="discount_type"><option value="percentage">Pourcentage (%)</option><option value="fixed">Montant fixe (FCFA)</option></select></label><label>Valeur de la réduction<input name="discount_value" type="number" min="1" step="1" required placeholder="20"></label><label>Date et heure de début<input name="starts_at" type="datetime-local" required></label><label>Date et heure de fin<input name="ends_at" type="datetime-local" required></label><label class="full check-row"><input type="checkbox" name="popup_enabled"> Afficher cette offre dans une fenêtre à l’ouverture de l’application</label><label>Message de la fenêtre (facultatif)<input name="popup_message" maxlength="240" placeholder="Profitez de cette offre spéciale…"></label><label>Fréquence d’affichage<select name="popup_frequency"><option value="daily">Une fois par jour</option><option value="once">Une seule fois par appareil</option></select></label></div><div class="notice">La réduction sera appliquée automatiquement au prix lors de la création d’une commande. La fenêtre promotionnelle est facultative et n’interrompt pas la navigation après fermeture.</div><button class="btn btn-primary" type="submit">Programmer la promotion</button></form></section><section class="panel"><h2>Historique des promotions</h2><p class="sub">Campagnes à venir, actives, terminées ou désactivées.</p>'+(rows?'<div class="table-wrap"><table><thead><tr><th>Campagne</th><th>Remise</th><th>Début</th><th>Fin</th><th>Statut</th><th>Action</th></tr></thead><tbody>'+rows+'</tbody></table></div>':'<div class="empty">Aucune promotion enregistrée.</div>')+'</section>';}
