@@ -922,8 +922,11 @@ function render(){
   const mobileNav = document.querySelector('.mobile-nav');
   mobileNav.hidden = false;
   mobileNav.querySelectorAll('[data-route]').forEach(link => {
-    link.hidden = !authenticated && !['accueil','boutique'].includes(link.dataset.route);
+    const visible = authenticated || ['accueil','boutique'].includes(link.dataset.route);
+    link.hidden = !visible;
+    link.style.display = visible ? '' : 'none';
   });
+  mobileNav.style.gridTemplateColumns = authenticated ? '' : 'repeat(2,minmax(0,1fr))';
   let html;
   if (name === 'produit') html = pageDetail(id);
   else if (name === 'lecteur') html = pagePlayer(id);
