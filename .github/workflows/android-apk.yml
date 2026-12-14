@@ -60,7 +60,7 @@ jobs:
           spawn bubblewrap init --manifest=https://app.delivreparchrist.net/manifest.webmanifest --directory=android
           for {set i 0} {$i < 17} {incr i} {
             expect {
-              -re {\\?} { send "\\r"; exp_continue }
+              -re {\\?} { send "\\r" }
               timeout { puts stderr "Timeout pendant les questions Bubblewrap"; exit 124 }
               eof { break }
             }
