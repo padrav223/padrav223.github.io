@@ -1396,7 +1396,7 @@ async function syncDpcSession(){
     else if(window.DPC_USER){dpcAuthReady=true;console.warn('Session DPC temporairement indisponible : utilisateur connecté conservé.');return;}
     else window.DPC_USER=null;
     dpcAuthReady=true;
-    if(!window.DPC_USER){clearPersistentPlayer();dpcAutoPlayerKey=null;state.profile=null;state.owned=[];state.favorites=[];state.loyaltyPoints=0;state.cart=[];persist();if(['bibliotheque','lecteur','panier','factures'].includes(currentRoute().name))location.hash='#compte';const pf=document.getElementById('profileForm');const authForm=document.getElementById('loginForm')||document.getElementById('signupForm');if(!authForm&&(!pf||pf.hidden))render();return;}
+    if(!window.DPC_USER){clearPersistentPlayer();dpcAutoPlayerKey=null;state.profile=null;state.owned=[];state.favorites=[];state.loyaltyPoints=0;state.cart=[];persist();location.hash='#accueil';const pf=document.getElementById('profileForm');const authForm=document.getElementById('loginForm')||document.getElementById('signupForm');if(!authForm&&(!pf||pf.hidden))render();return;}
     const uid=window.DPC_USER.id;
     if(!await dpcPresencePing()||syncVersion!==dpcSessionSyncVersion)return;
     const [pr,pu,fa,ll]=await Promise.all([DPC.from('profiles').select('full_name,phone,avatar_url').eq('id',uid).maybeSingle(),DPC.from('purchases').select('product_id').eq('user_id',uid),DPC.from('favorite_products').select('product_id').eq('user_id',uid),DPC.from('dpc_loyalty_ledger').select('points').eq('user_id',uid)]);
@@ -1529,7 +1529,7 @@ function bindDpcForms(){
 const originalRender=render;
 render=function(){originalRender();bindDpcForms();setupHomeCarousel();};
 if(DPC){
-  DPC.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){++dpcSessionSyncVersion;window.DPC_USER=null;dpcAuthReady=true;clearPersistentPlayer();dpcAutoPlayerKey=null;state.profile=null;state.owned=[];state.favorites=[];state.loyaltyPoints=0;state.cart=[];persist();if(['bibliotheque','lecteur','panier','factures'].includes(currentRoute().name))location.hash='#compte';render();return;}setTimeout(syncDpcSession,0);});
+  DPC.auth.onAuthStateChange((event)=>{if(event==='SIGNED_OUT'){++dpcSessionSyncVersion;window.DPC_USER=null;dpcAuthReady=true;clearPersistentPlayer();dpcAutoPlayerKey=null;state.profile=null;state.owned=[];state.favorites=[];state.loyaltyPoints=0;state.cart=[];persist();location.hash='#accueil';render();return;}setTimeout(syncDpcSession,0);});
   let dpcFocusRefreshAt=0;
   const refreshAfterReturn=()=>{if(document.visibilityState==='hidden'||!window.DPC_USER)return;const profileForm=document.getElementById('profileForm'),avatarInput=document.getElementById('avatarFile');if((profileForm&&!profileForm.hidden)||(avatarInput&&avatarInput.files&&avatarInput.files.length))return;const now=Date.now();if(now-dpcFocusRefreshAt<4000)return;dpcFocusRefreshAt=now;syncDpcSession();};
   window.addEventListener('focus',refreshAfterReturn);
@@ -1543,7 +1543,8 @@ window.addEventListener('beforeunload',()=>saveDpcPlayback(true));
 /* ---------- Démarrage ---------- */
 
 $('#year').textContent = new Date().getFullYear();
-if (!location.hash) location.hash = '#accueil';
+// À chaque lancement du PWA, repartir de l'accueil plutôt que de restaurer l'onglet Profil.
+location.hash = '#accueil';
 setupInstall();
 setupPersistentPlayer();
 render();
