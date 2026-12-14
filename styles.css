@@ -2903,3 +2903,6 @@ body.home-view #app > .home-carousel{
 .full-player-drawer-list .player-track.is-current.is-playing .queue-mini-spectrum i:nth-child(3){animation-delay:-.18s!important}
 .full-player-drawer-list .player-track.is-current.is-playing .queue-mini-spectrum i:nth-child(4){animation-delay:-.5s!important}
 @media(prefers-reduced-motion:reduce){.full-player-drawer-list .player-track.is-current.is-playing .queue-mini-spectrum i{animation:none!important}}
+
+/* Indicateurs de contenus gratuits dans le catalogue. */
+.free-price{display:inline-flex;align-items:center;font-weight:750;color:#75d6a0;letter-spacing:.01em}
