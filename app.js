@@ -1631,7 +1631,9 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   };
 
   const checkDpcUpdates = async () => {
-    if (dpcUpdateCheckInFlight || document.visibilityState !== 'visible' || isDpcSensitiveFlow()) return;
+    // Continuer à détecter les mises à jour même sur l'écran de connexion
+    // ou pendant une saisie : seul le rechargement est différé dans ces cas.
+    if (dpcUpdateCheckInFlight || document.visibilityState !== 'visible') return;
     dpcUpdateCheckInFlight = true;
     try {
       if (!dpcUpdateRegistration) {
@@ -1661,6 +1663,10 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     checkDpcUpdates();
   });
   setInterval(() => {
-    if (document.visibilityState === 'visible') checkDpcUpdates();
+    if (document.visibilityState !== 'visible') return;
+    // Si une mise à jour a été détectée pendant une saisie ou une lecture,
+    // réessayer automatiquement dès que l'écran redevient sûr.
+    applyPendingUpdateWhenSafe();
+    checkDpcUpdates();
   }, 15 * 1000);
 }
