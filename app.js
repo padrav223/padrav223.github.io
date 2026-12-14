@@ -1462,9 +1462,22 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
     ? (!dpcAudioElement.paused && !dpcAudioElement.ended)
     : (typeof playing !== 'undefined' && playing);
 
+  // Ne jamais recharger pendant une authentification, un paiement ou une saisie active.
+  const isDpcSensitiveFlow = () => {
+    const hash = String(location.hash || '').toLowerCase();
+    if (!window.DPC_USER && /#(compte|connexion|inscription|login|signup)/.test(hash)) return true;
+    if (document.querySelector(
+      '#checkoutForm, #paymentForm, [data-payment-in-progress="true"], .saspay-checkout:not([hidden])'
+    )) return true;
+    const active = document.activeElement;
+    if (active && active.closest && active.closest('form')) return true;
+    if (document.querySelector('input[type="file"]:not(:disabled)')?.files?.length) return true;
+    return false;
+  };
+
   const reloadForUpdatedShell = () => {
     if (dpcReloadScheduled) return;
-    if (isDpcAudioPlaying()) {
+    if (isDpcAudioPlaying() || isDpcSensitiveFlow()) {
       dpcReloadAfterUpdate = true;
       return;
     }
@@ -1473,7 +1486,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   };
 
   const applyPendingUpdateWhenSafe = () => {
-    if (dpcReloadAfterUpdate && !isDpcAudioPlaying()) {
+    if (dpcReloadAfterUpdate && !isDpcAudioPlaying() && !isDpcSensitiveFlow()) {
       dpcReloadAfterUpdate = false;
       reloadForUpdatedShell();
     }
@@ -1527,7 +1540,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   };
 
   const checkDpcUpdates = async () => {
-    if (dpcUpdateCheckInFlight || document.visibilityState !== 'visible') return;
+    if (dpcUpdateCheckInFlight || document.visibilityState !== 'visible' || isDpcSensitiveFlow()) return;
     dpcUpdateCheckInFlight = true;
     try {
       if (!dpcUpdateRegistration) {
