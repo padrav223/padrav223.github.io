@@ -929,7 +929,16 @@ body.install-modal-open{overflow:hidden}
   margin:0 0 18px !important;
   padding:0 0 8px !important;
   gap:9px;
+  display:flex;
+  flex-wrap:nowrap;
+  overflow-x:auto;
+  overflow-y:hidden;
+  white-space:nowrap;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:none;
 }
+#app:has(#grid) .filters::-webkit-scrollbar{display:none}
+#app:has(#grid) .filters .filter{flex:0 0 auto}
 #app:has(#grid) #grid{
   margin-top:0;
 }
