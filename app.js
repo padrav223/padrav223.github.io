@@ -911,7 +911,8 @@ function render(){
   const authenticated = !!window.DPC_USER;
   const authHeaderLink = document.querySelector('#dpcAuthHeaderLink');
   if (authHeaderLink) {
-    authHeaderLink.textContent = authenticated ? 'Mon compte' : 'Se connecter / Créer un compte';
+    const authHeaderLabel = authHeaderLink.querySelector('#dpcAuthHeaderLabel');
+    if (authHeaderLabel) authHeaderLabel.textContent = authenticated ? 'Mon compte' : 'Connexion';
     authHeaderLink.setAttribute('aria-label', authenticated ? 'Ouvrir mon compte' : 'Se connecter ou créer un compte');
     authHeaderLink.href = '#compte';
   }
