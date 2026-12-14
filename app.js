@@ -909,6 +909,12 @@ function updateLibraryView(selected){
 }
 function render(){
   const authenticated = !!window.DPC_USER;
+  const authHeaderLink = document.querySelector('#dpcAuthHeaderLink');
+  if (authHeaderLink) {
+    authHeaderLink.textContent = authenticated ? 'Mon compte' : 'Se connecter / Créer un compte';
+    authHeaderLink.setAttribute('aria-label', authenticated ? 'Ouvrir mon compte' : 'Se connecter ou créer un compte');
+    authHeaderLink.href = '#compte';
+  }
   document.body.classList.toggle('auth-view', !authenticated);
   let {name, id} = currentRoute();
   // Mode visiteur : seules les pages publiques du catalogue et les informations
