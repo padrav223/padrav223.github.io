@@ -337,11 +337,10 @@ async function removeDpcOfflineProduct(productId,button){
   try{
     const uid=window.DPC_USER.id,records=await getDpcOfflineRecords(uid,productId);
     const allChunks=await dpcOfflineAll('chunks'),allDownloads=await dpcOfflineAll('downloads');
-    for(const record of records){
-      await dpcOfflineDelete('tracks',record.key);
-      for(const chunk of allChunks.filter(x=>x.downloadKey===record.key))await dpcOfflineDelete('chunks',chunk.key);
-    }
-    for(const download of allDownloads.filter(x=>x.userId===uid&&String(x.productId)===String(productId)))await dpcOfflineDelete('downloads',download.key);
+    const downloadKeys=new Set([...records.map(x=>x.key),...allDownloads.filter(x=>x.userId===uid&&String(x.productId)===String(productId)).map(x=>x.key)]);
+    for(const record of records)await dpcOfflineDelete('tracks',record.key);
+    for(const chunk of allChunks.filter(x=>downloadKeys.has(x.downloadKey)))await dpcOfflineDelete('chunks',chunk.key);
+    for(const download of allDownloads.filter(x=>downloadKeys.has(x.key)))await dpcOfflineDelete('downloads',download.key);
     state.offline=await dpcOfflineProductIds(uid);persist();
     toast('Téléchargement retiré de cet appareil.');render();
   }catch(error){if(button)button.disabled=false;toast(error.message||'Suppression impossible.');}
