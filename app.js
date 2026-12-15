@@ -167,6 +167,40 @@ function pageDetail(id){
         : `<button class="btn btn-primary" data-add="${p.id}">Ajouter au panier</button>`;
   const trackRows=p.trackList?.length?p.trackList:[{title:p.title,number:1}];
   const tracks = trackRows.map((t,i)=>`<div class="track"><span class="n">${Number(t.number)||i+1}</span><span>${esc(t.title||('Piste '+(i+1)))}</span></div>`).join('');
+  if (p.type === 'single') {
+    return `
+      <section class="detail detail-single" aria-label="Fiche du single">
+        <div class="detail-single-top">
+          <div class="detail-single-cover">${cover(p)}</div>
+          <div class="detail-single-info">
+            <span class="kicker">Single · ${p.tracks} ${p.tracks > 1 ? 'titres' : 'titre'}</span>
+            <h1>${esc(p.title)}</h1>
+            <div class="meta-line">${esc(p.artist)}</div>
+            ${window.DPC_USER ? `<button class="favorite-detail" type="button" data-favorite="${p.id}" aria-pressed="${state.favorites.includes(String(p.id))}">${state.favorites.includes(String(p.id)) ? "♥ Retirer des favoris" : "♡ Ajouter aux favoris"}</button>` : ''}
+            <div class="price-big">${owned ? '<span class="chip owned-label">Déjà acheté</span>' : priceHTML(p)}</div>
+            <div class="product-social-proof"><span>♫ ${Number(p.salesCount||0)} achat(s)</span><span id="reviewSummary">Chargement des avis…</span></div>
+            <div class="detail-single-actions">
+              <div class="detail-single-primary">${actions}</div>
+              <a class="btn btn-ghost" href="#boutique">Retour</a>
+            </div>
+          </div>
+        </div>
+        <section class="detail-single-description" aria-label="Description">
+          <h2>Description</h2>
+          <p class="desc">${esc(p.desc)}</p>
+        </section>
+      </section>
+      <section class="tracks-section detail-single-audio" aria-label="Aperçu audio">
+        <div class="head"><h2>Aperçu audio</h2><span class="account-count">Après achat</span></div>
+        <div class="tracks">${tracks}</div>
+        <p class="sim-note">L’écoute est disponible après l’achat.</p>
+      </section>
+      <section class="reviews-section" id="reviewsSection" data-product-id="${esc(p.id)}">
+        <div class="head"><h2>Avis des auditeurs</h2><span class="account-count" id="reviewCount">0 avis</span></div>
+        <div id="reviewsList" class="reviews-list"><p class="lead">Chargement des commentaires…</p></div>
+        ${window.DPC_USER && isOwned(p.id) ? `<form id="reviewForm" class="review-form"><h3>Votre avis compte</h3><label>Votre note</label><div class="rating-picker" role="radiogroup" aria-label="Note de 1 à 5">${[1,2,3,4,5].map(n=>`<label><input type="radio" name="rating" value="${n}" ${n===5?'checked':''}><span aria-hidden="true">★</span></label>`).join('')}</div><label for="reviewComment">Votre commentaire</label><textarea id="reviewComment" name="comment" rows="4" minlength="3" maxlength="1200" required placeholder="Partagez votre expérience avec les autres auditeurs…"></textarea><button class="btn btn-primary" type="submit">Publier mon avis</button></form>` : `<p class="notice">${window.DPC_USER ? 'Achetez ce titre pour pouvoir laisser une note et un commentaire.' : 'Connectez-vous et achetez ce titre pour laisser un avis.'}</p>`}
+      </section>`;
+  }
   return `
     <section class="detail">
       <div>${cover(p)}</div>
