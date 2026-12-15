@@ -858,6 +858,36 @@ function updateCartBadge(){
 
 
 const DPC_VAPID_PUBLIC_KEY='BBu73o35F1qfbn0nJXTtbNYJ92KpRHsFlt8_f-UNy7eAIK5GEhYYyx3YnpTLVLt_fL9nxabevaBF-QFdFlq7dig';
+
+// Signature sonore originale DPC : trois notes douces, jouées lorsqu'une page
+// DELIVREPARCHRIST ouverte reçoit une notification push.
+let dpcNotificationAudioContext=null;
+function playDpcNotificationSound(){
+ const AudioCtx=window.AudioContext||window.webkitAudioContext;
+ if(!AudioCtx)return;
+ try{
+  if(!dpcNotificationAudioContext)dpcNotificationAudioContext=new AudioCtx();
+  const ctx=dpcNotificationAudioContext;
+  const play=()=>{
+   const start=ctx.currentTime+0.025;
+   [[659.25,0.00,0.19],[783.99,0.16,0.21],[987.77,0.34,0.29]].forEach(([frequency,offset,duration])=>{
+    const osc=ctx.createOscillator(),gain=ctx.createGain();
+    osc.type='sine';osc.frequency.setValueAtTime(frequency,start+offset);
+    gain.gain.setValueAtTime(0.0001,start+offset);
+    gain.gain.exponentialRampToValueAtTime(0.075,start+offset+0.014);
+    gain.gain.exponentialRampToValueAtTime(0.0001,start+offset+duration);
+    osc.connect(gain);gain.connect(ctx.destination);
+    osc.start(start+offset);osc.stop(start+offset+duration+0.025);
+   });
+  };
+  if(ctx.state==='suspended')ctx.resume().then(play).catch(()=>{});else play();
+ }catch(error){console.warn('Son de notification DPC indisponible :',error);}
+}
+if('serviceWorker' in navigator){
+ navigator.serviceWorker.addEventListener('message',event=>{
+  if(event.data?.type==='DPC_PLAY_NOTIFICATION_SOUND')playDpcNotificationSound();
+ });
+}
 function pushKeyBytes(value){const pad='='.repeat((4-value.length%4)%4);const raw=atob((value+pad).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(raw,c=>c.charCodeAt(0));}
 async function savePushSubscription(sub){
  const j=sub.toJSON(),keys=j.keys||{};
