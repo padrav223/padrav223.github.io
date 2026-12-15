@@ -1385,3 +1385,7 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh;min-h
 
 /* DPC — corriger uniquement l'espace supérieur de l'écran visiteur */
 .auth-view .auth-shell-music{padding-top:0!important}
+
+/* Logo original DPC uniquement sur l'écran visiteur connexion / inscription */
+.auth-brand{display:flex;justify-content:center;align-items:center;width:100%;margin:0 auto 22px;padding:4px 8px}
+.auth-brand img{display:block;width:min(100%,340px);max-height:72px;height:auto;object-fit:contain}
