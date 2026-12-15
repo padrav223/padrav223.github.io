@@ -1,0 +1,18 @@
+{
+  "appId": "net.delivreparchrist.app",
+  "appName": "DELIVREPARCHRIST",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https",
+    "allowNavigation": [
+      "gpvwycmgcwhchjynkmyl.supabase.co",
+      "cdn.jsdelivr.net"
+    ]
+  },
+  "plugins": {
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_dpc",
+      "iconColor": "#F47721"
+    }
+  }
+}
