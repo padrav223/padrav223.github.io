@@ -1468,3 +1468,35 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh;min-h
 #app #grid .shop-card-bottom .shop-card-price .promo-price strong{
   line-height:1.2;
 }
+
+/* Boutique connectée : aligner Acheter / Écouter au même niveau dans toutes les cartes. */
+#app #grid .shop-card-meta{
+  flex:1 1 auto;
+  min-height:0;
+}
+#app #grid .shop-card-meta .shop-card-bottom{
+  margin-top:auto;
+  padding-top:8px;
+}
+#app #grid .shop-card-bottom .product-controls{
+  display:flex;
+  align-items:stretch;
+  width:100%;
+  min-width:0;
+}
+#app #grid .shop-card-bottom .product-controls .card-main-action{
+  display:flex;
+  box-sizing:border-box;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+  height:48px;
+  min-height:48px;
+  flex:0 0 48px;
+  margin:0;
+  padding:0 10px;
+  line-height:1.2;
+  text-align:center;
+}
