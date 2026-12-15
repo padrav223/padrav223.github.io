@@ -301,6 +301,6 @@ async function promotionsPage(root){
   }catch(e){toast(errorText(e));b.disabled=false}
  });
 }
-sb.auth.onAuthStateChange((_event,session)=>{if(session)checkAccess(session);else if(profile){profile=null;showLogin()}});
+sb.auth.onAuthStateChange((_event,session)=>{if(session)checkAccess(session);else if(profile){profile=null;accessUserId=null;showLogin()}});
 sb.auth.getSession().then(({data})=>checkAccess(data.session));
 })();
