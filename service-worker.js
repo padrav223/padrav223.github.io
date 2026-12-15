@@ -1,6 +1,6 @@
-const CACHE = 'dpc-v7.14-20261215-dpc-notification-sound1';
+const CACHE = 'dpc-v7.15-20261215-free-label-fix2';
 const SHELL = [
-  './', './index.html', './styles.css?v=20261215-player-queue-opaque-mask1', './app.js?v=20261215-dpc-notification-sound1',
+  './', './index.html', './styles.css?v=20261215-player-queue-opaque-mask1', './app.js?v=20261215-free-label-fix2',
   './supabase-config.js', './manifest.webmanifest?v=20261215-ad-overlay-clean1',
   './assets/logo-delivreparchrist.jpg', './assets/family-auth.jpg',
   './assets/cover-adoration.jpg', './assets/cover-louange.jpg', './assets/cover-fidele.jpg', './assets/cover-mafoi.jpg',
