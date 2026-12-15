@@ -1756,25 +1756,42 @@ body:has(.full-player-page) .mobile-nav{
 @media(prefers-reduced-motion:reduce){.player-track-spectrum i{animation:none;height:9px}}
 
 
-/* DPC — liste de lecture en panneau superposé : le grand lecteur reste fixe */
-.full-player-info{position:relative}
-.full-player-queue-menu{position:relative;z-index:30}
+
+/* DPC — liste de lecture : ouverture depuis le bas, sans boîte */
+.full-player-panel .player-track-list[hidden]{display:none!important}
 .full-player-panel .player-track-list:not([hidden]){
-  position:absolute!important;
-  left:0!important;
-  right:0!important;
-  bottom:calc(100% + 8px)!important;
-  z-index:80!important;
-  width:100%!important;
+  position:fixed!important;
+  left:50%!important;
+  right:auto!important;
+  bottom:calc(env(safe-area-inset-bottom,0px) + 10px)!important;
+  transform:translateX(-50%)!important;
+  z-index:120!important;
+  display:flex!important;
+  flex-direction:column!important;
+  width:min(620px,calc(100vw - 28px))!important;
   max-height:48dvh!important;
   min-height:0!important;
   overflow-y:auto!important;
   overscroll-behavior:contain!important;
-  padding:8px 12px!important;
-  border:1px solid rgba(255,255,255,.12)!important;
-  border-radius:14px!important;
-  background:rgba(20,20,20,.98)!important;
-  box-shadow:0 14px 38px rgba(0,0,0,.55)!important;
-  backdrop-filter:blur(14px);
-  -webkit-backdrop-filter:blur(14px);
+  padding:8px 0 14px!important;
+  margin:0!important;
+  border:0!important;
+  outline:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+.full-player-panel .player-track-list:not([hidden]) .player-track{
+  flex-shrink:0;
+  border:0!important;
+  border-bottom:1px solid rgba(255,255,255,.09)!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+.full-player-panel .player-track-list:not([hidden]) .player-track.active{
+  border-left:3px solid var(--orange)!important;
+  background:rgba(241,90,36,.08)!important;
 }
