@@ -14,17 +14,73 @@ async function checkAccess(session){
  if(error||!data||!['superadmin','admin','publisher'].includes(data.role)){
   await sb.auth.signOut({scope:'local'});showLogin('Ce compte ne possède pas les droits d’administration.');return;
  }
- profile=data;$('#adminEmail').textContent=session.user.email||data.full_name||'Administrateur';const pushNav=document.querySelector('[data-page="notifications"]');if(pushNav)pushNav.classList.toggle('hidden',!['superadmin','admin'].includes(data.role));
+ profile=data;$('#adminEmail').textContent=session.user.email||data.full_name||'Administrateur';const pushNav=document.querySelector('[data-page="notifications"]');if(pushNav)pushNav.classList.toggle('hidden',!['superadmin','admin'].includes(data.role));const adsNav=document.querySelector('[data-page="advertisements"]');if(adsNav)adsNav.classList.toggle('hidden',!['superadmin','admin'].includes(data.role));
  $('#loginView').classList.add('hidden');$('#adminView').classList.remove('hidden');await navigate(currentPage);
 }
 function showLogin(msg=''){ $('#adminView').classList.add('hidden');$('#loginView').classList.remove('hidden');$('#loginError').textContent=msg; }
 $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();const b=$('#loginBtn');b.disabled=true;b.textContent='Connexion…';$('#loginError').textContent='';try{const {data,error}=await sb.auth.signInWithPassword({email:$('#email').value.trim(),password:$('#password').value});if(error)throw error;await checkAccess(data.session)}catch(err){$('#loginError').textContent=errorText(err)}finally{b.disabled=false;b.textContent='Se connecter'}});
 $('#logoutBtn').addEventListener('click',async()=>{const {error}=await sb.auth.signOut({scope:'local'});if(error)toast(errorText(error));else{profile=null;showLogin();toast('Déconnexion effectuée.')}});
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.page)));
-async function navigate(page){currentPage=page;document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));const root=$('#page');root.innerHTML='<div class="card spinner">Chargement…</div>';try{if(page==='overview')await overview(root);if(page==='products')await productsPage(root);if(page==='orders')await ordersPage(root);if(page==='customers')await customersPage(root);if(page==='promotions')await promotionsPage(root);if(page==='notifications')await notificationsPage(root)}catch(e){root.innerHTML='<div class="notice error">'+esc(errorText(e))+'</div>'}}
+async function navigate(page){currentPage=page;document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));const root=$('#page');root.innerHTML='<div class="card spinner">Chargement…</div>';try{if(page==='overview')await overview(root);if(page==='products')await productsPage(root);if(page==='orders')await ordersPage(root);if(page==='customers')await customersPage(root);if(page==='promotions')await promotionsPage(root);if(page==='advertisements')await advertisementsPage(root);if(page==='notifications')await notificationsPage(root)}catch(e){root.innerHTML='<div class="notice error">'+esc(errorText(e))+'</div>'}}
 async function sendDpcPush(payload){
  const {data,error}=await sb.functions.invoke('dpc-send-push',{body:payload});
  if(error)throw error;if(data?.error)throw new Error(data.error);return data||{};
+}
+async function advertisementsPage(root){
+ if(!['superadmin','admin'].includes(profile?.role))throw new Error("Accès réservé aux administrateurs.");
+ const {data,error}=await sb.from('dpc_advertisements').select('*').order('sort_order',{ascending:true}).order('created_at',{ascending:false});
+ if(error)throw error;
+ const rows=data||[];
+ const publicUrl=path=>sb.storage.from('dpc-ads').getPublicUrl(path).data.publicUrl;
+ root.innerHTML='<div class="heading"><h1>Gestion des publicités</h1><button class="btn" id="newAd">+ Ajouter une publicité</button></div>'+
+ '<div class="notice">Les bannières actives sont affichées automatiquement dans le carrousel de l’accueil. Formats image acceptés : JPG, PNG ou WebP — 8 Mo maximum.</div>'+
+ '<div id="adFormSlot"></div>'+
+ (rows.length?'<div class="tablewrap"><table><thead><tr><th>Aperçu</th><th>Publicité</th><th>Ordre</th><th>Période</th><th>État</th><th>Actions</th></tr></thead><tbody>'+
+ rows.map(x=>'<tr><td><img src="'+esc(publicUrl(x.image_path))+'" alt="" style="width:112px;height:48px;object-fit:cover;border-radius:7px"></td><td><strong>'+esc(x.title)+'</strong><br><span class="muted">'+esc(x.subtitle||'')+'</span></td><td>'+esc(x.sort_order)+'</td><td><small>'+ (x.starts_at?new Date(x.starts_at).toLocaleString('fr-FR'):'Dès activation')+'<br>'+ (x.ends_at?new Date(x.ends_at).toLocaleString('fr-FR'):'Sans fin')+'</small></td><td><span class="pill '+(x.is_active?'good':'warn')+'">'+(x.is_active?'Activée':'Désactivée')+'</span></td><td><div class="toolbar"><button class="btn secondary" data-ad-edit="'+x.id+'">Modifier</button><button class="btn secondary" data-ad-toggle="'+x.id+'" data-active="'+x.is_active+'">'+(x.is_active?'Désactiver':'Activer')+'</button></div></td></tr>').join('')+
+ '</tbody></table></div>':'<div class="card empty">Aucune publicité enregistrée. Ajoutez votre première bannière.</div>');
+ $('#newAd').onclick=()=>advertisementForm($('#adFormSlot'));
+ root.querySelectorAll('[data-ad-edit]').forEach(b=>b.onclick=()=>advertisementForm($('#adFormSlot'),rows.find(x=>x.id===b.dataset.adEdit)));
+ root.querySelectorAll('[data-ad-toggle]').forEach(b=>b.onclick=async()=>{
+  b.disabled=true;
+  try{const {error}=await sb.from('dpc_advertisements').update({is_active:b.dataset.active!=='true'}).eq('id',b.dataset.adToggle);if(error)throw error;toast('État de la publicité mis à jour.');await advertisementsPage(root)}
+  catch(e){toast(errorText(e));b.disabled=false}
+ });
+}
+function advertisementForm(slot,ad=null){
+ const dateValue=v=>v?new Date(v).toISOString().slice(0,16):'';
+ slot.innerHTML='<div class="card section"><div class="heading"><h2>'+(ad?'Modifier la publicité':'Nouvelle publicité')+'</h2></div>'+
+ '<form id="adForm"><div class="formgrid">'+
+ '<div class="field span2"><label for="adTitle">Titre interne / de la publicité</label><input id="adTitle" maxlength="160" required></div>'+
+ '<div class="field span2"><label for="adSubtitle">Sous-titre (facultatif)</label><input id="adSubtitle" maxlength="240"></div>'+
+ '<div class="field span2"><label for="adImage">Image de bannière '+(ad?'(facultatif pour conserver l’image actuelle)':'')+'</label><input id="adImage" type="file" accept="image/jpeg,image/png,image/webp" '+(ad?'':'required')+'><span class="filehint">JPG, PNG ou WebP — 8 Mo maximum.</span></div>'+
+ '<div class="field span2"><label for="adUrl">Lien au clic (facultatif, HTTPS uniquement)</label><input id="adUrl" type="url" placeholder="https://…"></div>'+
+ '<div class="field"><label for="adOrder">Ordre d’affichage</label><input id="adOrder" type="number" min="1" step="1" value="1" required></div>'+
+ '<div class="field"><label for="adActive">État</label><select id="adActive"><option value="true">Activée</option><option value="false">Désactivée</option></select></div>'+
+ '<div class="field"><label for="adStart">Début d’affichage (facultatif)</label><input id="adStart" type="datetime-local"></div>'+
+ '<div class="field"><label for="adEnd">Fin d’affichage (facultatif)</label><input id="adEnd" type="datetime-local"></div>'+
+ '</div><div class="toolbar"><button class="btn" id="adSave" type="submit">Enregistrer</button><button class="btn secondary" type="button" id="adCancel">Annuler</button></div><p id="adStatus" class="muted" role="status"></p></form></div>';
+ const f=$('#adForm');f.elements.adTitle.value=ad?.title||'';f.elements.adSubtitle.value=ad?.subtitle||'';f.elements.adUrl.value=ad?.target_url||'';f.elements.adOrder.value=ad?.sort_order??1;f.elements.adActive.value=String(ad?.is_active??true);f.elements.adStart.value=dateValue(ad?.starts_at);f.elements.adEnd.value=dateValue(ad?.ends_at);
+ $('#adCancel').onclick=()=>slot.innerHTML='';
+ f.onsubmit=async e=>{
+  e.preventDefault();const b=$('#adSave'),status=$('#adStatus'),file=f.elements.adImage.files[0];if(b.disabled)return;b.disabled=true;
+  try{
+   const title=f.elements.adTitle.value.trim(),target=f.elements.adUrl.value.trim(),order=Math.floor(Number(f.elements.adOrder.value));
+   if(!title)throw new Error('Le titre est obligatoire.');
+   if(!Number.isSafeInteger(order)||order<1)throw new Error('L’ordre doit être un entier positif.');
+   if(target){const u=new URL(target);if(u.protocol!=='https:')throw new Error('Le lien doit commencer par https://');}
+   const starts=f.elements.adStart.value?new Date(f.elements.adStart.value).toISOString():null,ends=f.elements.adEnd.value?new Date(f.elements.adEnd.value).toISOString():null;
+   if(starts&&ends&&new Date(ends)<=new Date(starts))throw new Error('La date de fin doit être après la date de début.');
+   if(file&&(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>8*1024*1024))throw new Error('Image invalide : JPG, PNG ou WebP de 8 Mo maximum.');
+   let imagePath=ad?.image_path||'';
+   if(file){imagePath=(ad?.id||crypto.randomUUID())+'/banner-'+Date.now()+'-'+safeName(file.name);status.textContent='Envoi de la bannière…';const {error}=await sb.storage.from('dpc-ads').upload(imagePath,file,{contentType:file.type,upsert:false,cacheControl:'3600'});if(error)throw error;}
+   const payload={title,subtitle:f.elements.adSubtitle.value.trim()||null,image_path:imagePath,target_url:target||null,sort_order:order,is_active:f.elements.adActive.value==='true',starts_at:starts,ends_at:ends};
+   status.textContent='Enregistrement…';
+   const result=ad?await sb.from('dpc_advertisements').update(payload).eq('id',ad.id):await sb.from('dpc_advertisements').insert(payload);
+   if(result.error)throw result.error;
+   toast(ad?'Publicité mise à jour.':'Publicité ajoutée au carrousel.');await advertisementsPage($('#page'));
+  }catch(err){status.textContent='Enregistrement impossible : '+errorText(err);toast(errorText(err));}
+  finally{b.disabled=false}
+ };
 }
 async function notificationsPage(root){
  root.innerHTML='<div class="heading"><h1>Notifications push</h1><span class="muted">Envoi aux appareils abonnés</span></div>'+
