@@ -131,7 +131,7 @@ async function productsPage(root){
   if(p.is_free){const raw=prompt('Nouveau prix de vente en FCFA :',String(p.price_xof>0?p.price_xof:1000));if(raw===null)return;nextPrice=Math.floor(Number(raw));if(!Number.isSafeInteger(nextPrice)||nextPrice<1){toast('Indiquez un prix valide supérieur à zéro.');return}}
   if(!confirm(p.is_free?'Confirmer le retour en mode payant ?':'Confirmer le passage en gratuit ? Les achats existants seront conservés.'))return;
   b.disabled=true;
-  try{const {error}=await sb.from('products').update({is_free:!p.is_free,price_xof:nextPrice}).eq('id',p.id);if(error)throw error;toast(p.is_free?'Publication redevenue payante.':'Publication maintenant gratuite.');await productsPage(root)}
+  try{const {data,error}=await sb.from('products').update({is_free:!p.is_free,price_xof:nextPrice}).eq('id',p.id).select('id,is_free,price_xof').maybeSingle();if(error)throw error;if(!data||data.is_free===p.is_free||Number(data.price_xof)!==nextPrice)throw new Error('La modification n’a pas été confirmée par la base de données. Vérifiez les droits Supabase.');toast(p.is_free?'Publication redevenue payante.':'Publication maintenant gratuite.');await productsPage(root)}
   catch(e){toast(errorText(e));b.disabled=false}
  });
  root.querySelectorAll('[data-toggle]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{const publish=b.dataset.state!=='true';const {error}=await sb.from('products').update({is_published:publish}).eq('id',b.dataset.toggle);if(error)throw error;toast(publish?'Publication en ligne. La notification automatique est déclenchée.':'Publication mise à jour.');await productsPage(root)}catch(e){toast(errorText(e));b.disabled=false}});
@@ -171,7 +171,7 @@ function productForm(slot){
  const saveAttempt=()=>{try{sessionStorage.setItem(ATTEMPT_KEY,JSON.stringify(attempt))}catch(_){}};
  const signatureOf=(fd,cover,audio)=>JSON.stringify({
   type:fd.get('product_type'),title:String(fd.get('title')||'').trim(),artist:String(fd.get('artist_name')||'').trim(),
-  description:String(fd.get('description')||''),price:String(fd.get('price_xof')||''),
+  description:String(fd.get('description')||''),price:String(fd.get('price_xof')||''),isFree:fd.get('is_free')==='on',
   cover:[cover.name,cover.size,cover.lastModified],audio:audio.map(f=>[f.name,f.size,f.lastModified])
  });
  const objectExists=async(bucket,path)=>{
@@ -202,28 +202,31 @@ function productForm(slot){
    }).catch(reject);
   });
  };
- slot.innerHTML='<div class="card section"><h2>Nouvelle publication</h2><form id="productForm"><div class="formgrid"><div class="field"><label>Type</label><select name="product_type"><option value="single">Single</option><option value="album">Album / EP</option><option value="instrumental">Instrumental</option></select></div><div class="field"><label>Prix (FCFA)</label><input name="price_xof" type="number" min="1" required></div><div class="field"><label>Titre</label><input name="title" required maxlength="180"></div><div class="field"><label>Artiste / Producteur</label><input name="artist_name" required maxlength="160"></div><div class="field span2"><label>Description</label><textarea name="description"></textarea></div><div class="field"><label>Image de couverture (JPG, PNG, WebP)</label><input name="cover" type="file" accept="image/jpeg,image/png,image/webp" required><span class="filehint">10 Mo maximum.</span></div><div class="field"><label>Fichier(s) audio</label><input name="audio" type="file" accept="audio/*" multiple required><span class="filehint">Transfert reprenable : les morceaux déjà envoyés ne seront pas renvoyés.</span></div></div><div class="toolbar"><button class="btn" type="submit">Enregistrer comme brouillon</button><button class="btn secondary" type="button" id="cancelProduct">Fermer</button></div><p id="productStatus" class="muted" role="status"></p></form></div>';
+ slot.innerHTML='<div class="card section"><h2>Nouvelle publication</h2><form id="productForm"><div class="formgrid"><div class="field"><label>Type</label><select name="product_type"><option value="single">Single</option><option value="album">Album / EP</option><option value="instrumental">Instrumental</option></select></div><div class="field"><label>Prix (FCFA)</label><input name="price_xof" type="number" min="1" required></div><div class="field"><label>Tarification</label><label><input name="is_free" type="checkbox" style="width:auto"> Publier gratuitement</label></div><div class="field"><label>Titre</label><input name="title" required maxlength="180"></div><div class="field"><label>Artiste / Producteur</label><input name="artist_name" required maxlength="160"></div><div class="field span2"><label>Description</label><textarea name="description"></textarea></div><div class="field"><label>Image de couverture (JPG, PNG, WebP)</label><input name="cover" type="file" accept="image/jpeg,image/png,image/webp" required><span class="filehint">10 Mo maximum.</span></div><div class="field"><label>Fichier(s) audio</label><input name="audio" type="file" accept="audio/*" multiple required><span class="filehint">Transfert reprenable : les morceaux déjà envoyés ne seront pas renvoyés.</span></div></div><div class="toolbar"><button class="btn" type="submit">Enregistrer comme brouillon</button><button class="btn secondary" type="button" id="cancelProduct">Fermer</button></div><p id="productStatus" class="muted" role="status"></p></form></div>';
  $('#cancelProduct').onclick=()=>{try{localStorage.removeItem('dpc_product_draft_v3');sessionStorage.removeItem(ATTEMPT_KEY)}catch(_){}slot.innerHTML='';};
  // Les références au formulaire sont initialisées AVANT toute sauvegarde/restauration.
  const form=$('#productForm');
  const status=$('#productStatus');
  const draftKey='dpc_product_draft_v3';
- const draftFields=['product_type','price_xof','title','artist_name','description'];
+ const draftFields=['product_type','price_xof','title','artist_name','description','is_free'];
  const restoreDraft=()=>{
   try{
    const saved=JSON.parse(localStorage.getItem(draftKey)||'null');
    if(!saved)return;
-   draftFields.forEach(name=>{if(saved[name]!==undefined&&form.elements[name])form.elements[name].value=saved[name]});
+   draftFields.forEach(name=>{if(saved[name]!==undefined&&form.elements[name]){if(form.elements[name].type==='checkbox')form.elements[name].checked=!!saved[name];else form.elements[name].value=saved[name]}});
+   form.elements.price_xof.disabled=form.elements.is_free.checked;
    status.textContent='Brouillon restauré après le retour du sélecteur Android. Pour des raisons de sécurité du navigateur, sélectionnez à nouveau la pochette et les fichiers audio.';
   }catch(err){console.warn('DPC draft restore failed',err)}
  };
  const saveDraft=()=>{
   try{
    const data={updatedAt:Date.now()};
-   draftFields.forEach(name=>{if(form.elements[name])data[name]=form.elements[name].value});
+   draftFields.forEach(name=>{if(form.elements[name])data[name]=form.elements[name].type==='checkbox'?form.elements[name].checked:form.elements[name].value});
    localStorage.setItem(draftKey,JSON.stringify(data));
   }catch(err){console.warn('DPC draft save failed',err)}
  };
+ form.elements.is_free.checked=false;
+ form.elements.is_free.onchange=()=>{form.elements.price_xof.disabled=form.elements.is_free.checked;if(form.elements.is_free.checked)form.elements.price_xof.value=0;else if(Number(form.elements.price_xof.value)<=0)form.elements.price_xof.value=1000;saveDraft()};
  form.addEventListener('input',saveDraft);
  form.addEventListener('change',e=>{if(e.target?.type!=='file')saveDraft()});
  // Ne pas intercepter submit ici : le gestionnaire d'envoi doit rester seul maître du formulaire.
@@ -232,7 +235,8 @@ function productForm(slot){
   e.preventDefault();
   const form=e.currentTarget,b=form.querySelector('[type=submit]'),status=$('#productStatus');
   if(b.disabled)return;
-  const fd=new FormData(form),cover=fd.get('cover'),audio=[...fd.getAll('audio')].filter(f=>f&&f.size);
+  const fd=new FormData(form),cover=fd.get('cover'),audio=[...fd.getAll('audio')].filter(f=>f&&f.size),isFree=form.elements.is_free.checked,price=isFree?0:Math.floor(Number(fd.get('price_xof')));
+  if(!isFree&&(!Number.isSafeInteger(price)||price<1)){status.textContent='Le prix doit être supérieur à zéro.';return}
   if(!cover||!cover.size||!audio.length){status.textContent='Ajoutez une pochette et au moins un fichier audio.';return}
   const signature=signatureOf(fd,cover,audio);
   if(!attempt){
@@ -252,7 +256,7 @@ function productForm(slot){
    let {data:existingProduct,error:lookupError}=await sb.from('products').select('id').eq('id',attempt.id).maybeSingle();
    if(lookupError)throw lookupError;
    if(!existingProduct){
-    const {error}=await sb.from('products').insert({id:attempt.id,product_type:fd.get('product_type'),title:String(fd.get('title')).trim(),artist_name:String(fd.get('artist_name')).trim(),description:String(fd.get('description')||''),price_xof:Number(fd.get('price_xof')),cover_path:attempt.coverPath,is_published:false});
+    const {error}=await sb.from('products').insert({id:attempt.id,product_type:fd.get('product_type'),title:String(fd.get('title')).trim(),artist_name:String(fd.get('artist_name')).trim(),description:String(fd.get('description')||''),price_xof:price,is_free:isFree,cover_path:attempt.coverPath,is_published:false});
     if(error){
      const check=await sb.from('products').select('id').eq('id',attempt.id).maybeSingle();
      if(check.error||!check.data)throw error;
