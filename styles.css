@@ -1597,3 +1597,25 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh;min-h
 .detail-single-meta>*{min-width:0;max-width:100%;overflow-wrap:anywhere}
 .detail-single-primary .btn{max-width:100%;min-height:46px;white-space:normal;overflow-wrap:anywhere;word-break:normal}
 .detail-single-cover .detail-single-favorite{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+
+
+/* Menu d’informations DPC — panneau PWA ancré à l’en-tête. */
+.site-header .bar{position:relative}
+.dpc-menu-toggle{color:var(--white);margin-left:auto}
+.dpc-menu-toggle[aria-expanded="true"]{border-color:var(--orange);color:var(--orange)}
+.dpc-info-menu{
+  position:absolute;top:calc(100% + 8px);right:0;z-index:60;
+  width:min(320px,calc(100vw - 32px));padding:8px;
+  background:var(--panel);border:1px solid var(--line);border-radius:16px;
+  box-shadow:0 14px 36px rgba(0,0,0,.55);
+}
+.dpc-info-menu[hidden]{display:none!important}
+.dpc-info-menu a{
+  display:flex;align-items:center;min-height:48px;padding:0 14px;
+  border-radius:10px;color:var(--white);font-size:15px;font-weight:600;
+}
+.dpc-info-menu a+a{border-top:1px solid rgba(255,255,255,.06)}
+.dpc-info-menu a:active,.dpc-info-menu a:focus-visible{background:var(--orange-soft);color:var(--orange)}
+@media(min-width:800px){
+  .dpc-info-menu{right:0}
+}
