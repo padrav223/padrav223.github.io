@@ -1555,97 +1555,13 @@ setupPersistentPlayer();
 render();
 if(DPC){syncDpcSession();loadDpcCatalog();setInterval(loadDpcCatalog,60000);setInterval(()=>{if(window.DPC_USER)dpcPresencePing();},120000);}
 
-/* Mises à jour PWA : détection régulière, activation immédiate et rechargement sûr.
-   La lecture audio n'est jamais interrompue : le rechargement attend pause/fin du morceau. */
+/* Mises à jour PWA : téléchargement silencieux, aucune recharge forcée.
+   La nouvelle version est mise en attente et sera activée à la prochaine ouverture complète. */
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  let dpcReloadAfterUpdate = false;
-  let dpcReloadScheduled = false;
-  const dpcAudioElement = document.getElementById('dpcAudio');
-  const isDpcAudioPlaying = () => dpcAudioElement
-    ? (!dpcAudioElement.paused && !dpcAudioElement.ended)
-    : (typeof playing !== 'undefined' && playing);
-
-  // Ne jamais recharger pendant une authentification, un paiement ou une saisie active.
-  const isDpcSensitiveFlow = () => {
-    // Ne jamais recharger pendant la restauration Supabase ou une connexion.
-    // Le PWA doit conserver le contexte jusqu'à ce que l'état d'authentification soit stable.
-    if (dpcLoginInProgress || !dpcAuthReady) return true;
-    if (document.querySelector(
-      '#checkoutForm, #paymentForm, [data-payment-in-progress="true"], .saspay-checkout:not([hidden])'
-    )) return true;
-    const active = document.activeElement;
-    if (active && active.closest && active.closest('form')) return true;
-    if (document.querySelector('input[type="file"]:not(:disabled)')?.files?.length) return true;
-    return false;
-  };
-
-  const reloadForUpdatedShell = () => {
-    if (dpcReloadScheduled) return;
-    if (isDpcAudioPlaying() || isDpcSensitiveFlow()) {
-      dpcReloadAfterUpdate = true;
-      return;
-    }
-    dpcReloadScheduled = true;
-    location.reload();
-  };
-
-  const applyPendingUpdateWhenSafe = () => {
-    if (dpcReloadAfterUpdate && !isDpcAudioPlaying() && !isDpcSensitiveFlow()) {
-      dpcReloadAfterUpdate = false;
-      reloadForUpdatedShell();
-    }
-  };
-
-  navigator.serviceWorker.addEventListener('controllerchange', reloadForUpdatedShell);
-  if (dpcAudioElement) {
-    dpcAudioElement.addEventListener('pause', applyPendingUpdateWhenSafe);
-    dpcAudioElement.addEventListener('ended', applyPendingUpdateWhenSafe);
-  }
-
   let dpcUpdateRegistration = null;
   let dpcUpdateCheckInFlight = false;
-  let dpcShellSignatures = null;
-  const dpcShellFiles = ['./index.html', './app.js', './styles.css'];
-
-  // Le Service Worker seul ne suffit pas : les fichiers de l'application peuvent
-  // changer sans que service-worker.js change. On surveille donc aussi les versions
-  // réellement publiées, sans télécharger à nouveau tout le code toutes les 15 s.
-  const readDpcShellSignatures = async () => {
-    const entries = await Promise.all(dpcShellFiles.map(async path => {
-      const url = new URL(path, location.href);
-      url.searchParams.set('_dpc_check', String(Date.now()));
-      const response = await fetch(url.href, {
-        method: 'HEAD',
-        cache: 'no-store',
-        credentials: 'same-origin'
-      });
-      if (!response.ok) throw new Error('Contrôle de version impossible pour ' + path);
-      const etag = response.headers.get('etag') || '';
-      const modified = response.headers.get('last-modified') || '';
-      const length = response.headers.get('content-length') || '';
-      return [path, etag + '|' + modified + '|' + length].join(':');
-    }));
-    return entries.join('\n');
-  };
-
-  const checkDpcShellFiles = async () => {
-    try {
-      const latest = await readDpcShellSignatures();
-      if (dpcShellSignatures === null) {
-        dpcShellSignatures = latest;
-      } else if (latest !== dpcShellSignatures) {
-        dpcShellSignatures = latest;
-        reloadForUpdatedShell();
-      }
-    } catch (error) {
-      // Les contrôles de version sont silencieux et réessayés au prochain cycle.
-      console.warn('DELIVREPARCHRIST : comparaison de version indisponible.', error);
-    }
-  };
 
   const checkDpcUpdates = async () => {
-    // Continuer à détecter les mises à jour même sur l'écran de connexion
-    // ou pendant une saisie : seul le rechargement est différé dans ces cas.
     if (dpcUpdateCheckInFlight || document.visibilityState !== 'visible') return;
     dpcUpdateCheckInFlight = true;
     try {
@@ -1654,25 +1570,16 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
           updateViaCache: 'none'
         });
       }
+      // Le navigateur télécharge la nouvelle version en arrière-plan.
+      // Ne pas envoyer SKIP_WAITING : cela évite controllerchange et location.reload().
       await dpcUpdateRegistration.update();
-      if (dpcUpdateRegistration.waiting) {
-        dpcUpdateRegistration.waiting.postMessage({ type: 'SKIP_WAITING' });
-      }
-      await checkDpcShellFiles();
     } catch (error) {
-      // Une indisponibilité réseau ne doit jamais empêcher l'ouverture de l'application.
       console.warn('DELIVREPARCHRIST : vérification des mises à jour indisponible.', error);
     } finally {
       dpcUpdateCheckInFlight = false;
     }
   };
 
-  // Ne pas lancer de vérification/rechargement au tout premier affichage :
-  // laisser l'utilisateur terminer l'ouverture et la connexion au PWA.
-  // La première vérification démarre après 15 secondes, puis continue au même rythme.
-  setInterval(() => {
-    if (document.visibilityState !== 'visible') return;
-    applyPendingUpdateWhenSafe();
-    checkDpcUpdates();
-  }, 15 * 1000);
+  // Première vérification après 15 secondes, puis contrôle silencieux périodique.
+  setInterval(checkDpcUpdates, 15 * 1000);
 }
