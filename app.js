@@ -1603,5 +1603,5 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   };
 
   // Première vérification après 15 secondes, puis contrôle silencieux périodique.
-  setInterval(checkDpcUpdates, 15 * 1000);
+  setInterval(checkDpcUpdates, 3 * 1000);
 }
