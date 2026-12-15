@@ -1314,18 +1314,64 @@ if(DPC){
   setInterval(refreshDpcCatalogSafely,15000);
 }else{dpcBootstrapping=false;render();}
 
-/* Mises à jour de l'application : vérification discrète, sans rechargement forcé.
-   Le nouveau Service Worker reste en attente jusqu'à la fermeture naturelle des
-   onglets ouverts. La nouvelle version est active à la prochaine ouverture. */
+/* Mises à jour PWA : récupérer le worker récent puis l'activer uniquement
+   lorsque l'utilisateur peut être rechargé sans perdre une action en cours. */
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')){
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('./service-worker.js').then(reg=>{
-      // Première vérification après le démarrage, puis contrôle discret toutes les 15 secondes.
-      const checkForDpcUpdate=()=>{
-        if(document.visibilityState==='visible') reg.update().catch(()=>{});
+  let dpcWaitingWorker=null, dpcReloadAfterUpdate=false, dpcReloadScheduled=false;
+  const dpcCanApplyUpdate=()=>{
+    const audio=document.getElementById('dpcAudio');
+    const active=document.activeElement;
+    const editing=active && (/^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName)||active.isContentEditable);
+    const login=document.getElementById('loginForm'), signup=document.getElementById('signupForm');
+    const profile=document.getElementById('profileForm');
+    const file=document.getElementById('avatarFile');
+    const paymentBusy=!!window.DPC_PAYMENT_IN_PROGRESS;
+    return !editing && !(audio&&!audio.paused) && !login && !signup &&
+      !(profile&&!profile.hidden) && !(file&&file.files&&file.files.length) && !paymentBusy;
+  };
+  const dpcApplyWaitingUpdate=()=>{
+    if(!dpcWaitingWorker || !dpcCanApplyUpdate())return;
+    dpcReloadAfterUpdate=true;
+    dpcWaitingWorker.postMessage({type:'DPC_SKIP_WAITING'});
+    dpcWaitingWorker=null;
+  };
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{
+    if(!dpcReloadAfterUpdate || dpcReloadScheduled)return;
+    if(dpcCanApplyUpdate()){
+      dpcReloadScheduled=true;
+      location.reload();
+    }
+  });
+  const dpcCheckSafeReload=()=>{
+    if(dpcReloadAfterUpdate && !dpcReloadScheduled && dpcCanApplyUpdate()){
+      dpcReloadScheduled=true;
+      location.reload();
+    }
+    if(dpcWaitingWorker)dpcApplyWaitingUpdate();
+  };
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('./service-worker.js',{updateViaCache:'none'}).then(reg=>{
+      const inspect=()=>{
+        if(document.visibilityState!=='visible')return;
+        reg.update().catch(()=>{});
+        if(reg.waiting){dpcWaitingWorker=reg.waiting;dpcApplyWaitingUpdate();}
       };
-      setTimeout(checkForDpcUpdate,2000);
-      setInterval(checkForDpcUpdate,15000);
+      if(reg.waiting){dpcWaitingWorker=reg.waiting;dpcApplyWaitingUpdate();}
+      reg.addEventListener('updatefound',()=>{
+        const installing=reg.installing;
+        if(!installing)return;
+        installing.addEventListener('statechange',()=>{
+          if(installing.state==='installed' && navigator.serviceWorker.controller){
+            dpcWaitingWorker=reg.waiting||installing;
+            dpcApplyWaitingUpdate();
+          }
+        });
+      });
+      setTimeout(inspect,2000);
+      setInterval(()=>{inspect();dpcCheckSafeReload();},15000);
+      window.addEventListener('focus',dpcCheckSafeReload);
+      document.addEventListener('visibilitychange',dpcCheckSafeReload);
+      window.addEventListener('pageshow',dpcCheckSafeReload);
     }).catch(error=>console.warn('DELIVREPARCHRIST : vérification des mises à jour indisponible.',error));
   });
 }
