@@ -761,16 +761,16 @@ async function openDpcManualPaymentModal(products){
   const overlay=document.createElement('div');
   overlay.className='dpc-manual-overlay';
   const total=products.reduce((sum,p)=>sum+Number(p.price||0),0);
-  overlay.innerHTML=\`
+  overlay.innerHTML=`
     <section class="dpc-manual-modal" role="dialog" aria-modal="true" aria-labelledby="dpcManualTitle">
       <header class="dpc-manual-head"><img src="./assets/logo-delivreparchrist.svg" alt="DELIVREPARCHRIST"><button type="button" class="dpc-manual-close" aria-label="Fermer">×</button></header>
-      <div class="dpc-manual-intro"><span class="dpc-manual-icon">▣</span><div><h2 id="dpcManualTitle">Paiement de votre achat</h2><p>\${products.length} article(s) · <strong>\${money(total)}</strong></p></div></div>
+      <div class="dpc-manual-intro"><span class="dpc-manual-icon">▣</span><div><h2 id="dpcManualTitle">Paiement de votre achat</h2><p>${products.length} article(s) · <strong>${money(total)}</strong></p></div></div>
       <section class="dpc-manual-country">
         <div class="dpc-manual-country-title"><strong>🇲🇱 Mali</strong><span>Paiement manuel</span></div>
         <p class="dpc-manual-hint">Effectuez un transfert Mobile Money puis envoyez la preuve. Votre achat sera activé après vérification du paiement reçu.</p>
-        \${methods.length?'<div class="dpc-manual-methods">'+methods.map((m,i)=>'<button type="button" class="dpc-manual-method '+(i===0?'is-selected':'')+'" data-manual-method="'+esc(m.provider)+'" aria-pressed="'+(i===0?'true':'false')+'"><span class="dpc-manual-method-mark">'+(m.provider==='orange_money'?'OM':m.provider==='moov_money'?'M':'W')+'</span><strong>'+esc(m.display_name)+'</strong></button>').join('')+'</div>':'<div class="dpc-manual-empty">Les coordonnées de réception ne sont pas encore configurées. Contactez DPC ou réessayez plus tard.</div>'}
-        <div class="dpc-manual-recipient" \${methods.length?'':'hidden'}>
-          <div><small>Montant à envoyer</small><strong class="dpc-manual-total">\${money(total)}</strong></div>
+        ${methods.length?'<div class="dpc-manual-methods">'+methods.map((m,i)=>'<button type="button" class="dpc-manual-method '+(i===0?'is-selected':'')+'" data-manual-method="'+esc(m.provider)+'" aria-pressed="'+(i===0?'true':'false')+'"><span class="dpc-manual-method-mark">'+(m.provider==='orange_money'?'OM':m.provider==='moov_money'?'M':'W')+'</span><strong>'+esc(m.display_name)+'</strong></button>').join('')+'</div>':'<div class="dpc-manual-empty">Les coordonnées de réception ne sont pas encore configurées. Contactez DPC ou réessayez plus tard.</div>'}
+        <div class="dpc-manual-recipient" ${methods.length?'':'hidden'}>
+          <div><small>Montant à envoyer</small><strong class="dpc-manual-total">${money(total)}</strong></div>
           <div><small>Numéro bénéficiaire</small><strong data-manual-number></strong></div>
           <div><small>Au nom de</small><strong data-manual-holder></strong></div>
           <button type="button" class="dpc-manual-copy">Copier le numéro</button>
@@ -778,11 +778,11 @@ async function openDpcManualPaymentModal(products){
         <p class="dpc-manual-warning">Ne confirmez aucun paiement si le nom du bénéficiaire affiché dans votre application Mobile Money ne correspond pas.</p>
         <label class="dpc-manual-field">Référence de transaction <span>(facultatif)</span><input data-manual-reference maxlength="120" placeholder="Référence indiquée par votre opérateur"></label>
         <label class="dpc-manual-field">Capture de paiement <span>JPG, PNG ou WebP · 5 Mo maximum</span><input data-manual-proof type="file" accept="image/jpeg,image/png,image/webp" required></label>
-        <button type="button" class="dpc-manual-submit" \${methods.length?'':'disabled'}>J’ai payé : envoyer ma preuve</button>
+        <button type="button" class="dpc-manual-submit" ${methods.length?'':'disabled'}>J’ai payé : envoyer ma preuve</button>
       </section>
       <section class="dpc-manual-other"><div><strong>Autres pays</strong><span>Paiement automatique</span><p>Pour les pays où SasPay est disponible, utilisez le paiement sécurisé habituel.</p></div><span class="dpc-manual-saspay">SasPay</span></section>
       <footer class="dpc-manual-foot">La musique sera ajoutée à votre bibliothèque uniquement après validation du paiement.</footer>
-    </section>\`;
+    </section>`;
   document.body.appendChild(overlay);
   let selected=methods[0]||null;
   const close=()=>overlay.remove();
