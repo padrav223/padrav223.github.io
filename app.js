@@ -1241,7 +1241,21 @@ function setupHomeCarousel(){
   start();
 }
 function bindDpcForms(){
-  document.querySelectorAll('[data-auth-mode]').forEach(btn=>btn.addEventListener('click',()=>{authMode=btn.dataset.authMode;render();}));
+  // Onglets connexion/inscription : délégation en capture pour rester fiables
+  // après chaque rendu PWA et éviter qu'un autre gestionnaire bloque le clic.
+  if(!bindDpcForms.authTabsBound){
+    document.addEventListener('click',e=>{
+      const btn=e.target.closest('[data-auth-mode]');
+      if(!btn)return;
+      const next=btn.dataset.authMode;
+      if(next!=='login'&&next!=='signup')return;
+      e.preventDefault();e.stopPropagation();
+      if(authMode===next)return;
+      authMode=next;
+      render();
+    },true);
+    bindDpcForms.authTabsBound=true;
+  }
   document.querySelectorAll('[data-oauth]').forEach(btn=>btn.addEventListener('click',async()=>{
     const provider=btn.dataset.oauth;
     if(!DPC_OAUTH_READY[provider]) return toast('Connexion '+(provider==='google'?'Google':'Facebook')+' pas encore activée. Utilisez votre e-mail en attendant.');
