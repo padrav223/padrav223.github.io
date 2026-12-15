@@ -1532,16 +1532,23 @@ function bindDpcForms(){
       localStorage.setItem('dpc_remember_session',f.get('remember')==='on'?'true':'false');
       const {data,error}=await DPC.auth.signInWithPassword({email,password});
       if(error){dpcLoginInProgress=false;toast(error.message);return;}
-      if(!data?.user){dpcLoginInProgress=false;toast('Supabase n’a pas retourné de compte utilisateur. Réessayez.');return;}
-      // Afficher immédiatement l’espace membre : ne pas attendre les requêtes de profil,
-      // achats ou fichiers hors ligne pour confirmer visuellement la connexion.
-      window.DPC_USER=data.user;
-      dpcLoginInProgress=false;
+      if(!data?.user||!data?.session){dpcLoginInProgress=false;toast('Connexion non confirmée par le serveur. Réessayez.');return;}
+      // Supabase a accepté les identifiants et renvoyé une session. La lecture du
+      // stockage est vérifiée sans laisser un événement SIGNED_IN lancer une seconde
+      // synchronisation concurrente pendant le changement d’écran.
+      let confirmedUser=data.session.user||data.user;
+      try{
+        const stored=await DPC.auth.getSession();
+        if(stored.data?.session?.user?.id===data.user.id)confirmedUser=stored.data.session.user;
+        else console.warn('Session DPC acceptée; lecture du stockage différée.',stored.error||'');
+      }catch(storageError){console.warn('Lecture secondaire de session DPC différée:',storageError);}
+      window.DPC_USER=confirmedUser;
       dpcAuthReady=true;
       location.hash='#accueil';
       render();
       toast('Connexion réussie. Bienvenue dans votre espace.');
-      // Synchronisation secondaire : une erreur de données ne doit pas masquer la session.
+      dpcLoginInProgress=false;
+      // Une seule synchronisation des données du compte après confirmation de la session.
       syncDpcSession().then(()=>{if(window.DPC_USER?.id===data.user.id)render();})
         .catch(error=>console.warn('Données du compte non synchronisées :',error));
     }catch(error){
@@ -1557,7 +1564,7 @@ const originalRender=render;
 render=function(){originalRender();bindDpcForms();setupHomeCarousel();};
 if(DPC){
   const dpcSignOutDiag=localStorage.getItem('dpc_signout_diag');if(dpcSignOutDiag){localStorage.removeItem('dpc_signout_diag');setTimeout(()=>toast('Diagnostic déconnexion : '+dpcSignOutDiag.split('|')[0]+' (origine exacte enregistrée)'),1800);}
-  DPC.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){++dpcSessionSyncVersion;window.DPC_USER=null;dpcAuthReady=true;clearPersistentPlayer();dpcAutoPlayerKey=null;state.profile=null;state.owned=[];state.favorites=[];state.loyaltyPoints=0;state.cart=[];persist();location.hash='#compte';render();return;}if(session?.user&&(event==='SIGNED_IN'||event==='INITIAL_SESSION'||event==='TOKEN_REFRESHED')){window.DPC_USER=session.user;dpcAuthReady=true;}if(event==='SIGNED_IN'&&dpcLoginInProgress)return;setTimeout(syncDpcSession,0);});
+  DPC.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){++dpcSessionSyncVersion;window.DPC_USER=null;dpcAuthReady=true;clearPersistentPlayer();dpcAutoPlayerKey=null;state.profile=null;state.owned=[];state.favorites=[];state.loyaltyPoints=0;state.cart=[];persist();location.hash='#compte';render();return;}if(session?.user&&(event==='SIGNED_IN'||event==='INITIAL_SESSION'||event==='TOKEN_REFRESHED')){window.DPC_USER=session.user;dpcAuthReady=true;}if(event==='SIGNED_IN'&&(dpcLoginInProgress||window.DPC_USER?.id===session?.user?.id))return;setTimeout(syncDpcSession,0);});
   let dpcFocusRefreshAt=0;
   const refreshAfterReturn=()=>{if(document.visibilityState==='hidden'||!window.DPC_USER)return;const profileForm=document.getElementById('profileForm'),avatarInput=document.getElementById('avatarFile');if((profileForm&&!profileForm.hidden)||(avatarInput&&avatarInput.files&&avatarInput.files.length))return;const now=Date.now();if(now-dpcFocusRefreshAt<4000)return;dpcFocusRefreshAt=now;syncDpcSession();};
   window.addEventListener('focus',refreshAfterReturn);
