@@ -34,7 +34,8 @@ function artworkUrl(p){
 }
 function cover(p, extra = ''){
   const src=artworkUrl(p);
-  return `<div class="cover ${extra}" role="img" aria-label="Pochette : ${esc(p.title)}" style="background-image:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.55)),url('${esc(src)}')"><span class="cover-badge">${p.type === 'album' ? 'Album' : 'Single'}</span></div>`;
+  const coverType = p.type === 'album' ? 'Album' : p.type === 'single' ? 'Single' : p.type === 'instrumental' ? 'Instrumentale' : 'Contenu';
+  return `<div class="cover ${extra}" role="img" aria-label="Pochette : ${esc(p.title)}" style="background-image:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.55)),url('${esc(src)}')"><span class="cover-badge">${coverType}</span></div>`;
 }
 function thumb(p){ const src=artworkUrl(p); return `<div class="thumb" role="img" aria-label="${esc(p.title)}" style="background-image:url('${esc(src)}')"></div>`; }
 
