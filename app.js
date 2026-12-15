@@ -1032,7 +1032,31 @@ document.addEventListener('input', e => {
   if(route==='boutique'){const grid=$('#grid');if(grid)grid.innerHTML=gridHTML();}
 });
 
+// Menu d’informations de l’en-tête : navigation interne à la PWA, sans rechargement.
+function closeDpcInfoMenu(){
+  const menu=document.getElementById('dpcInfoMenu');
+  const toggle=document.getElementById('dpcMenuToggle');
+  if(menu)menu.hidden=true;
+  if(toggle)toggle.setAttribute('aria-expanded','false');
+}
+document.addEventListener('click',e=>{
+  const toggle=e.target.closest('#dpcMenuToggle');
+  const menu=document.getElementById('dpcInfoMenu');
+  if(toggle&&menu){
+    const opening=menu.hidden;
+    menu.hidden=!opening;
+    toggle.setAttribute('aria-expanded',opening?'true':'false');
+    return;
+  }
+  if(e.target.closest('#dpcInfoMenu a')){closeDpcInfoMenu();return;}
+  if(menu&&!menu.hidden&&!e.target.closest('#dpcInfoMenu'))closeDpcInfoMenu();
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')closeDpcInfoMenu();
+});
+
 window.addEventListener('hashchange', render);
+window.addEventListener('hashchange', closeDpcInfoMenu);
 
 // Navigation par onglets dans la page Compte.
 document.addEventListener('click',e=>{
