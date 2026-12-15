@@ -1586,3 +1586,14 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh;min-h
   .detail-single-sales,.detail-single-rating{font-size:9px}
   .detail-single-primary .btn{font-size:11px;padding-inline:4px}
 }
+
+
+/* Sécurisation responsive commune à toutes les fiches produit */
+.detail-single-top,.detail-single-info,.detail-single-headingline,.detail-single-meta,
+.detail-single-cover,.detail-single-primary{box-sizing:border-box;min-width:0;max-width:100%}
+.detail-single-headingline .price-big{max-width:52%;white-space:normal;overflow-wrap:anywhere}
+.detail-single-headingline .price-big .chip{white-space:normal;overflow-wrap:anywhere;text-align:right}
+.detail-single-info h1{max-width:100%;overflow-wrap:anywhere;word-break:normal}
+.detail-single-meta>*{min-width:0;max-width:100%;overflow-wrap:anywhere}
+.detail-single-primary .btn{max-width:100%;min-height:46px;white-space:normal;overflow-wrap:anywhere;word-break:normal}
+.detail-single-cover .detail-single-favorite{max-width:100%;white-space:normal;overflow-wrap:anywhere}
