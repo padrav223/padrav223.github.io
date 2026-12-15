@@ -780,6 +780,7 @@ function render(){
   else if (name === 'lecteur') html = pagePlayer(id);
   else html = (ROUTES[name] || pageHome)();
   $('#app').innerHTML = html;
+  if(name==='bibliotheque')updateLibraryView();
   if(name==='accueil'){
     const support=document.createElement('a');
     support.className='dpc-support-fab';
