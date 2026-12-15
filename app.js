@@ -1529,48 +1529,29 @@ function bindDpcForms(){
     if(data.session){window.DPC_USER=data.user;location.hash='#accueil';toast('Compte créé avec succès.');render();}
     else toast('Compte créé. Vérifiez votre e-mail pour confirmer votre adresse.');
   });
-  const lf=$('#loginForm'); if(lf) lf.addEventListener('submit',async e=>{
-    e.preventDefault(); if(!DPC) return toast('Connexion serveur indisponible.');
-    const submit=lf.querySelector('[type=submit]'); if(submit.disabled)return;
-    submit.disabled=true;const originalLabel=submit.textContent;submit.textContent='Connexion…';
-    // Invalide toute restauration de session démarrée avant cette tentative de connexion.
-    ++dpcSessionSyncVersion;
-    dpcLoginInProgress=true;
-    try{
-      const f=new FormData(lf);
-      const email=String(f.get('email')||'').trim();
-      const password=String(f.get('password')||'');
-      try{localStorage.setItem('dpc_remember_session',f.get('remember')==='on'?'true':'false');}catch(storageError){console.warn('Préférence de session non enregistrée:',storageError);}
-      const {data,error}=await DPC.auth.signInWithPassword({email,password});
-      if(error){dpcLoginInProgress=false;toast(error.message);return;}
-      if(!data?.user||!data?.session){dpcLoginInProgress=false;toast('Connexion non confirmée par le serveur. Réessayez.');return;}
-      // Supabase a accepté les identifiants et renvoyé une session. La lecture du
-      // stockage est vérifiée sans laisser un événement SIGNED_IN lancer une seconde
-      // synchronisation concurrente pendant le changement d’écran.
-      let confirmedUser=data.session.user||data.user;
-      try{
-        const stored=await DPC.auth.getSession();
-        if(stored.data?.session?.user?.id===data.user.id)confirmedUser=stored.data.session.user;
-        else console.warn('Session DPC acceptée; lecture du stockage différée.',stored.error||'');
-      }catch(storageError){console.warn('Lecture secondaire de session DPC différée:',storageError);}
-      window.DPC_USER=confirmedUser;
-      dpcAuthReady=true;
-      location.hash='#accueil';
-      render();
-      toast('Connexion réussie. Bienvenue dans votre espace.');
-      dpcLoginInProgress=false;
-      // Une seule synchronisation des données du compte après confirmation de la session.
-      syncDpcSession().then(()=>{if(window.DPC_USER?.id===data.user.id)render();})
-        .catch(error=>console.warn('Données du compte non synchronisées :',error));
-    }catch(error){
-      dpcLoginInProgress=false;
-      console.error('Connexion DPC :',error);
-      toast(error?.message||'Connexion impossible. Vérifiez votre réseau puis réessayez.');
-    }finally{
-      if(submit.isConnected){submit.disabled=false;submit.textContent=originalLabel;}
-    }
-  });
+
 }
+// Gestion déléguée : le formulaire peut être recréé par un rendu PWA sans perdre son submit.
+document.addEventListener('submit',async e=>{
+ const form=e.target;
+ if(!(form instanceof HTMLFormElement)||form.id!=='loginForm')return;
+ e.preventDefault();
+ if(!DPC)return toast('Connexion serveur indisponible.');
+ const submit=form.querySelector('[type="submit"]');if(!submit||submit.disabled)return;
+ submit.disabled=true;const originalLabel=submit.textContent;submit.textContent='Connexion…';
+ ++dpcSessionSyncVersion;dpcLoginInProgress=true;
+ try{
+  const f=new FormData(form),email=String(f.get('email')||'').trim(),password=String(f.get('password')||'');
+  try{localStorage.setItem('dpc_remember_session',f.get('remember')==='on'?'true':'false');}catch(storageError){console.warn('Préférence de session non enregistrée:',storageError);}
+  const {data,error}=await DPC.auth.signInWithPassword({email,password});
+  if(error){dpcLoginInProgress=false;toast(error.message);return;}
+  if(!data?.user||!data?.session){dpcLoginInProgress=false;toast('Connexion non confirmée par le serveur. Réessayez.');return;}
+  window.DPC_USER=data.session.user||data.user;dpcAuthReady=true;dpcStartupRoutePending=false;
+  location.hash='#accueil';render();toast('Connexion réussie. Bienvenue dans votre espace.');dpcLoginInProgress=false;
+  syncDpcSession().then(()=>{if(window.DPC_USER?.id===data.user.id)render();}).catch(error=>console.warn('Données du compte non synchronisées :',error));
+ }catch(error){dpcLoginInProgress=false;console.error('Connexion DPC :',error);toast(error?.message||'Connexion impossible. Vérifiez votre réseau puis réessayez.');}
+ finally{if(submit.isConnected){submit.disabled=false;submit.textContent=originalLabel;}}
+});
 const originalRender=render;
 render=function(){originalRender();bindDpcForms();setupHomeCarousel();};
 if(DPC){
