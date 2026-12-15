@@ -760,9 +760,9 @@ function updateLibraryView(selected){
   });
 }
 function render(){
+  let {name, id} = currentRoute();
   document.body.classList.toggle('auth-view', !window.DPC_USER);
   document.body.classList.toggle('auth-home-view', !window.DPC_USER && name==='accueil');
-  let {name, id} = currentRoute();
   // Mode visiteur : découverte en lecture seule (accueil, boutique, fiches produit).
   // Les espaces personnels et actions réservées restent derrière l'authentification.
   if (!window.DPC_USER && !['accueil','boutique','produit','compte'].includes(name)) {
