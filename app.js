@@ -1321,7 +1321,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')){
       reg.update().catch(()=>{});
       setInterval(()=>{
         if(document.visibilityState==='visible') reg.update().catch(()=>{});
-      },5*60*1000);
+      },3000);
     }).catch(error=>console.warn('DELIVREPARCHRIST : vérification des mises à jour indisponible.',error));
   });
 }
