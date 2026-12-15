@@ -1,4 +1,4 @@
-const CACHE = 'dpc-v6.90-20261212';
+const CACHE = 'dpc-v6.91-20261215';
 const SHELL = [
   './', './index.html', './styles.css?v=20261212-46', './app.js?v=20261212-59', './supabase-config.js', './manifest.webmanifest',
   './assets/logo-delivreparchrist.jpg', './assets/hero-worship.jpg', './assets/family-auth.jpg',
@@ -26,11 +26,11 @@ self.addEventListener('activate', event => {
 });
 
 self.addEventListener('push',event=>{
- let data={title:'DELIVREPARCHRIST',body:'Une nouveauté vous attend.',url:'./#accueil'};
+ let data={title:'DPC — DELIVREPARCHRIST',body:'Une nouveauté vous attend.',url:'./#accueil'};
  try{if(event.data)data={...data,...event.data.json()};}catch(_){}
  const options={body:data.body||'Découvrez les nouveautés.',icon:'./assets/icon-192.png',badge:'./assets/icon-192.png',tag:data.tag||'dpc-announcement',renotify:true,data:{url:data.url||'./#accueil'}};
  if(typeof data.image==='string'&&data.image.startsWith('https://'))options.image=data.image;
- event.waitUntil(self.registration.showNotification(data.title||'DELIVREPARCHRIST',options));
+ event.waitUntil(self.registration.showNotification(data.title||'DPC — DELIVREPARCHRIST',options));
 });
 self.addEventListener('notificationclick',event=>{
  event.notification.close();const target=new URL(event.notification.data?.url||'./#accueil',self.location.origin).href;
