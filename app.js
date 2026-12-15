@@ -1309,7 +1309,7 @@ if(DPC){
     if(!window.DPC_USER && new URLSearchParams(location.search).get('source')==='pwa' && currentRoute().name==='compte')location.hash='#accueil';
     render();refreshDpcCatalogSafely();
   });
-  setInterval(refreshDpcCatalogSafely,15000);
+  setInterval(refreshDpcCatalogSafely,3000);
 }else{dpcBootstrapping=false;render();}
 
 /* Mises à jour de l'application : vérification discrète, sans rechargement forcé.
