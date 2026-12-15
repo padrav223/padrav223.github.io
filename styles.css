@@ -1757,41 +1757,41 @@ body:has(.full-player-page) .mobile-nav{
 
 
 
-/* DPC — liste de lecture : ouverture depuis le bas, sans boîte */
+/* DPC — liste de lecture : panneau opaque qui recouvre le bas du lecteur */
 .full-player-panel .player-track-list[hidden]{display:none!important}
 .full-player-panel .player-track-list:not([hidden]){
   position:fixed!important;
   left:50%!important;
   right:auto!important;
-  bottom:calc(env(safe-area-inset-bottom,0px) + 10px)!important;
+  bottom:0!important;
   transform:translateX(-50%)!important;
   z-index:120!important;
   display:flex!important;
   flex-direction:column!important;
-  width:min(620px,calc(100vw - 28px))!important;
-  max-height:48dvh!important;
+  width:min(620px,100vw)!important;
+  max-height:52dvh!important;
   min-height:0!important;
   overflow-y:auto!important;
   overscroll-behavior:contain!important;
-  padding:8px 0 14px!important;
+  padding:18px 14px calc(env(safe-area-inset-bottom,0px) + 18px)!important;
   margin:0!important;
   border:0!important;
   outline:0!important;
-  border-radius:0!important;
-  background:transparent!important;
-  box-shadow:none!important;
+  border-radius:18px 18px 0 0!important;
+  background:#141414!important;
+  box-shadow:0 -18px 42px rgba(0,0,0,.65)!important;
   backdrop-filter:none!important;
   -webkit-backdrop-filter:none!important;
 }
 .full-player-panel .player-track-list:not([hidden]) .player-track{
   flex-shrink:0;
   border:0!important;
-  border-bottom:1px solid rgba(255,255,255,.09)!important;
+  border-bottom:1px solid rgba(255,255,255,.10)!important;
   border-radius:0!important;
-  background:transparent!important;
+  background:#141414!important;
   box-shadow:none!important;
 }
 .full-player-panel .player-track-list:not([hidden]) .player-track.active{
   border-left:3px solid var(--orange)!important;
-  background:rgba(241,90,36,.08)!important;
+  background:#211812!important;
 }
