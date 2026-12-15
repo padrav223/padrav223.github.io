@@ -11,11 +11,11 @@
 <meta name="apple-mobile-web-app-title" content="DPC">
 <meta name="mobile-web-app-capable" content="yes">
 <title>DELIVREPARCHRIST · Musique chrétienne</title>
-<link rel="icon" href="./assets/icon-192.png?v=20261215-connected-shop-fix2" sizes="192x192" type="image/png">
-<link rel="apple-touch-icon" href="./assets/apple-touch-icon.png?v=20261215-connected-shop-fix2">
-<link rel="manifest" href="./manifest.webmanifest?v=20261215-connected-shop-fix2">
+<link rel="icon" href="./assets/icon-192.png?v=20261215-header-info-menu" sizes="192x192" type="image/png">
+<link rel="apple-touch-icon" href="./assets/apple-touch-icon.png?v=20261215-header-info-menu">
+<link rel="manifest" href="./manifest.webmanifest?v=20261215-header-info-menu">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="./styles.css?v=20261215-connected-shop-fix2">
+<link rel="stylesheet" href="./styles.css?v=20261215-header-info-menu">
 </head>
 <body>
 <div id="dpc-launch-screen" aria-label="DELIVREPARCHRIST, la musique chrétienne qui rassemble">
@@ -28,14 +28,21 @@
 <header class="site-header">
   <div class="wrap bar">
     <a class="brand" href="#accueil" aria-label="DELIVREPARCHRIST, accueil"><img src="./assets/logo-delivreparchrist.svg" alt="DELIVREPARCHRIST, L’Évangélisation par la Musique" width="1033" height="211"></a>
-
+    <button class="icon-btn dpc-menu-toggle" id="dpcMenuToggle" type="button" aria-label="Ouvrir le menu d’informations" aria-expanded="false" aria-controls="dpcInfoMenu">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+    <nav class="dpc-info-menu" id="dpcInfoMenu" aria-label="Informations" hidden>
+      <a href="#apropos">À propos</a>
+      <a href="#support">Assistance</a>
+      <a href="#mentions">Mentions légales</a>
+      <a href="#confidentialite">Confidentialité</a>
+    </nav>
   </div>
 </header>
 
 <main id="app" class="wrap" tabindex="-1"></main>
 
 <footer class="footer">
-  <nav class="footer-links" aria-label="Informations et assistance"><a href="#apropos">À propos</a><a href="#support">Assistance</a><a href="#mentions">Informations légales</a><a href="#confidentialite">Confidentialité</a></nav>
   <p>© <span id="year"></span> DELIVREPARCHRIST · Tous droits réservés</p>
 </footer>
 
@@ -132,7 +139,7 @@ window.addEventListener('unhandledrejection', function(e) {
 </script>
 <script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./supabase-config.js"></script>
-<script src="./app.js?v=20261215-connected-shop-fix2" defer></script>
+<script src="./app.js?v=20261215-header-info-menu" defer></script>
 <script>window.addEventListener('load',function(){var s=document.getElementById('dpc-launch-screen');if(s)setTimeout(function(){s.classList.add('is-hidden');setTimeout(function(){s.remove();},500);},900);});</script>
 </body>
 </html>
