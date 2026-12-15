@@ -761,6 +761,7 @@ function updateLibraryView(selected){
 }
 function render(){
   document.body.classList.toggle('auth-view', !window.DPC_USER);
+  document.body.classList.toggle('auth-home-view', !window.DPC_USER && name==='accueil');
   let {name, id} = currentRoute();
   // Mode visiteur : découverte en lecture seule (accueil, boutique, fiches produit).
   // Les espaces personnels et actions réservées restent derrière l'authentification.
@@ -778,6 +779,17 @@ function render(){
   else if (name === 'lecteur') html = pagePlayer(id);
   else html = (ROUTES[name] || pageHome)();
   $('#app').innerHTML = html;
+  if(name==='accueil'){
+    const support=document.createElement('a');
+    support.className='dpc-support-fab';
+    support.href='https://wa.me/22390908767?text=Bonjour%2C%20je%20contacte%20le%20support%2024%2F7%20de%20DPC.';
+    support.target='_blank';
+    support.rel='noopener noreferrer';
+    support.setAttribute('aria-label','Support 24/7 sur WhatsApp');
+    support.title='Support 24/7';
+    support.innerHTML='<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3.2A12.3 12.3 0 0 0 5.4 21.7L4 28l6.5-1.4A12.4 12.4 0 1 0 16 3.2Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12.1 10.2c-.4-.8-.8-.8-1.2-.8h-1c-.4 0-.9.2-1.2.7-.4.5-1.6 1.6-1.6 3.9s1.7 4.5 1.9 4.8c.2.3 3.2 5.1 7.8 6.9 3.8 1.5 4.6 1.2 5.4 1.1.8-.1 2.6-1.1 3-2.1.4-1 .4-1.9.3-2.1-.1-.2-.4-.3-.9-.6l-3-1.5c-.4-.2-.7-.3-1 .2-.3.5-1.1 1.5-1.4 1.8-.3.3-.5.4-1 .1-.5-.2-2-.7-3.8-2.3-1.4-1.2-2.3-2.7-2.6-3.2-.3-.5 0-.7.2-1 .2-.2.5-.6.7-.8.2-.3.3-.5.5-.8.2-.3.1-.6 0-.8l-1.1-2.7Z" fill="currentColor" stroke="none"/></svg>';
+    $('#app').appendChild(support);
+  }
   if(dpcQueue.length)updatePersistentPlayer();
   if(window.DPC_CLEAR_ERROR) window.DPC_CLEAR_ERROR();
   const key = NAV_FOR[name] || 'accueil';
