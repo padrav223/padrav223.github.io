@@ -915,19 +915,23 @@ function render(){
   const authenticated = !!window.DPC_USER;
   document.body.classList.toggle('auth-view', !authenticated);
   let {name, id} = currentRoute();
-  // Sans session, l'application revient à l'écran de connexion / création de compte.
-  if (!authenticated) {
+  // Les visiteurs peuvent découvrir le catalogue et les pages publiques.
+  // Les espaces personnels restent strictement réservés aux sessions Supabase valides.
+  const publicRoutes = ['accueil','boutique','produit','apropos','support','mentions','confidentialite'];
+  if (!authenticated && !publicRoutes.includes(name)) {
     name = 'compte'; id = undefined;
     if (location.hash !== '#compte') location.hash = '#compte';
   }
-  document.body.classList.toggle('home-view', authenticated && name === 'accueil');
+  document.body.classList.toggle('home-view', name === 'accueil');
   const mobileNav = document.querySelector('.mobile-nav');
-  mobileNav.hidden = !authenticated;
+  mobileNav.hidden = false;
   mobileNav.querySelectorAll('[data-route]').forEach(link => {
-    link.hidden = !authenticated;
-    link.style.display = authenticated ? '' : 'none';
+    const visitorCanSee = ['accueil','boutique','compte'].includes(link.dataset.route);
+    const visible = authenticated || visitorCanSee;
+    link.hidden = !visible;
+    link.style.display = visible ? '' : 'none';
   });
-  mobileNav.style.gridTemplateColumns = '';
+  mobileNav.style.gridTemplateColumns = authenticated ? '' : 'repeat(3,minmax(0,1fr))';
   let html;
   if (name === 'produit') html = pageDetail(id);
   else if (name === 'lecteur') html = pagePlayer(id);
