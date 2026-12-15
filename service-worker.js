@@ -1,6 +1,6 @@
-const CACHE = 'dpc-v7.04-20261215-pwa-refresh-safe';
+const CACHE = 'dpc-v7.04-20261215-navfooterfix1';
 const SHELL = [
-  './', './index.html', './styles.css?v=20261215-pwa-refresh-safe', './app.js?v=20261215-pwa-refresh-safe', './supabase-config.js', './manifest.webmanifest',
+  './', './index.html', './styles.css?v=20261215-navfooterfix1', './app.js?v=20261215-navfooterfix1', './supabase-config.js', './manifest.webmanifest',
   './assets/logo-delivreparchrist.jpg', './assets/hero-worship.jpg', './assets/family-auth.jpg',
   './assets/cover-adoration.jpg', './assets/cover-louange.jpg', './assets/cover-fidele.jpg', './assets/cover-mafoi.jpg',
   './assets/icon-192.png?v=20261215-2', './assets/icon-512.png?v=20261215-2', './assets/icon-maskable-512.png?v=20261215-2', './assets/apple-touch-icon.png?v=20261215-2'
