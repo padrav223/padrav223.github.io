@@ -1,9 +1,9 @@
-const CACHE = 'dpc-v6.91-20261215';
+const CACHE = 'dpc-v6.92-20261215-notification-fix';
 const SHELL = [
   './', './index.html', './styles.css?v=20261212-46', './app.js?v=20261212-59', './supabase-config.js', './manifest.webmanifest',
   './assets/logo-delivreparchrist.jpg', './assets/hero-worship.jpg', './assets/family-auth.jpg',
   './assets/cover-adoration.jpg', './assets/cover-louange.jpg', './assets/cover-fidele.jpg', './assets/cover-mafoi.jpg',
-  './assets/icon-192.png', './assets/icon-512.png', './assets/icon-maskable-512.png', './assets/apple-touch-icon.png'
+  './assets/icon-192.png?v=20261215-2', './assets/icon-512.png?v=20261215-2', './assets/icon-maskable-512.png?v=20261215-2', './assets/apple-touch-icon.png?v=20261215-2'
 ];
 
 self.addEventListener('install', event => {
@@ -28,8 +28,8 @@ self.addEventListener('activate', event => {
 self.addEventListener('push',event=>{
  let data={title:'DPC — DELIVREPARCHRIST',body:'Une nouveauté vous attend.',url:'./#accueil'};
  try{if(event.data)data={...data,...event.data.json()};}catch(_){}
- const options={body:data.body||'Découvrez les nouveautés.',icon:'./assets/icon-192.png',badge:'./assets/icon-192.png',tag:data.tag||'dpc-announcement',renotify:true,data:{url:data.url||'./#accueil'}};
- if(typeof data.image==='string'&&data.image.startsWith('https://'))options.image=data.image;
+ const options={body:data.body||'Découvrez les nouveautés.',icon:'./assets/icon-192.png?v=20261215-2',badge:'./assets/icon-192.png?v=20261215-2',tag:data.tag||'dpc-announcement',renotify:true,lang:'fr',dir:'auto',data:{url:data.url||'./#accueil'}};
+ // Ne pas afficher de grande image dans la notification : Android la place à droite et réduit le texte.
  event.waitUntil(self.registration.showNotification(data.title||'DPC — DELIVREPARCHRIST',options));
 });
 self.addEventListener('notificationclick',event=>{
