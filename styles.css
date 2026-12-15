@@ -2016,3 +2016,31 @@ body:has(.full-player-page) .mobile-nav{
   border-left:0!important;
   border-right:0!important;
 }
+
+
+/* AUTH ONLY — retire les cadres décoratifs autour des formulaires */
+body.auth-view .auth-card{
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  padding-left:0!important;
+  padding-right:0!important;
+}
+body.auth-view .auth-tabs{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  border-radius:0!important;
+  padding:0!important;
+  gap:8px!important;
+}
+/* Les champs restent clairement délimités et les onglets actifs restent visibles. */
+body.auth-view .auth-form input{
+  border:1px solid #333!important;
+}
+body.auth-view .auth-tab.active{
+  background:#242424!important;
+  border-radius:9px!important;
+  box-shadow:none!important;
+}
