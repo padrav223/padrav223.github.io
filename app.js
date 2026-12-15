@@ -883,6 +883,15 @@ function playDpcNotificationSound(){
   if(ctx.state==='suspended')ctx.resume().then(play).catch(()=>{});else play();
  }catch(error){console.warn('Son de notification DPC indisponible :',error);}
 }
+// Déverrouille le moteur audio au premier geste utilisateur, selon les règles mobiles.
+document.addEventListener('pointerdown',()=>{
+ const AudioCtx=window.AudioContext||window.webkitAudioContext;
+ if(!AudioCtx)return;
+ try{
+  if(!dpcNotificationAudioContext)dpcNotificationAudioContext=new AudioCtx();
+  if(dpcNotificationAudioContext.state==='suspended')dpcNotificationAudioContext.resume().catch(()=>{});
+ }catch(_){}
+},{once:true,passive:true});
 if('serviceWorker' in navigator){
  navigator.serviceWorker.addEventListener('message',event=>{
   if(event.data?.type==='DPC_PLAY_NOTIFICATION_SOUND')playDpcNotificationSound();
