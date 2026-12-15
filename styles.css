@@ -2051,3 +2051,11 @@ body.auth-view .auth-tab.active{
 .home-carousel .ad-overlay > strong{
   display:none!important;
 }
+
+
+/* BOUTIQUE — alignement stable du bouton principal et du favori, sans modifier les autres pages. */
+#app #grid .shop-card-bottom .product-controls{display:grid;grid-template-columns:42px minmax(0,1fr);align-items:stretch;gap:8px;width:100%;min-width:0}
+#app #grid .shop-card-bottom .product-controls .shop-favorite-btn{display:grid;place-items:center;box-sizing:border-box;width:42px;min-width:42px;max-width:42px;height:48px;min-height:48px;margin:0;padding:0;border:1px solid rgba(255,255,255,.18);border-radius:12px;background:#171717;color:#fff;font-size:21px;line-height:1;flex:none}
+#app #grid .shop-card-bottom .product-controls .shop-favorite-btn[aria-pressed="true"]{color:var(--orange,#f15a24);border-color:var(--orange,#f15a24)}
+#app #grid .shop-card-bottom .product-controls .card-main-action{width:100%;min-width:0;max-width:100%;min-height:48px;height:auto;margin:0;padding:8px 10px;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.2;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:380px){#app #grid .shop-card-bottom .product-controls{grid-template-columns:38px minmax(0,1fr);gap:6px}#app #grid .shop-card-bottom .product-controls .shop-favorite-btn{width:38px;min-width:38px;max-width:38px}}
