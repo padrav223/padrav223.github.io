@@ -14,14 +14,14 @@ async function checkAccess(session){
  if(error||!data||!['superadmin','admin','publisher'].includes(data.role)){
   await sb.auth.signOut({scope:'local'});showLogin('Ce compte ne possède pas les droits d’administration.');return;
  }
- profile=data;try{const savedPage=sessionStorage.getItem('dpc-admin-current-page');if(savedPage==='advertisements')currentPage=savedPage;}catch(_){}$('#adminEmail').textContent=session.user.email||data.full_name||'Administrateur';const pushNav=document.querySelector('[data-page="notifications"]');if(pushNav)pushNav.classList.toggle('hidden',!['superadmin','admin'].includes(data.role));const adsNav=document.querySelector('[data-page="advertisements"]');if(adsNav)adsNav.classList.toggle('hidden',!['superadmin','admin'].includes(data.role));
+ profile=data;$('#adminEmail').textContent=session.user.email||data.full_name||'Administrateur';const pushNav=document.querySelector('[data-page="notifications"]');if(pushNav)pushNav.classList.toggle('hidden',!['superadmin','admin'].includes(data.role));const adsNav=document.querySelector('[data-page="advertisements"]');if(adsNav)adsNav.classList.toggle('hidden',!['superadmin','admin'].includes(data.role));
  $('#loginView').classList.add('hidden');$('#adminView').classList.remove('hidden');await navigate(currentPage);
 }
 function showLogin(msg=''){ $('#adminView').classList.add('hidden');$('#loginView').classList.remove('hidden');$('#loginError').textContent=msg; }
 $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();const b=$('#loginBtn');b.disabled=true;b.textContent='Connexion…';$('#loginError').textContent='';try{const {data,error}=await sb.auth.signInWithPassword({email:$('#email').value.trim(),password:$('#password').value});if(error)throw error;await checkAccess(data.session)}catch(err){$('#loginError').textContent=errorText(err)}finally{b.disabled=false;b.textContent='Se connecter'}});
 $('#logoutBtn').addEventListener('click',async()=>{const {error}=await sb.auth.signOut({scope:'local'});if(error)toast(errorText(error));else{profile=null;showLogin();toast('Déconnexion effectuée.')}});
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.page)));
-async function navigate(page){currentPage=page;try{sessionStorage.setItem('dpc-admin-current-page',page)}catch(_){}document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));const root=$('#page');root.innerHTML='<div class="card spinner">Chargement…</div>';try{if(page==='overview')await overview(root);if(page==='products')await productsPage(root);if(page==='orders')await ordersPage(root);if(page==='customers')await customersPage(root);if(page==='promotions')await promotionsPage(root);if(page==='advertisements')await advertisementsPage(root);if(page==='notifications')await notificationsPage(root)}catch(e){root.innerHTML='<div class="notice error">'+esc(errorText(e))+'</div>'}}
+async function navigate(page){currentPage=page;document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));const root=$('#page');root.innerHTML='<div class="card spinner">Chargement…</div>';try{if(page==='overview')await overview(root);if(page==='products')await productsPage(root);if(page==='orders')await ordersPage(root);if(page==='customers')await customersPage(root);if(page==='promotions')await promotionsPage(root);if(page==='advertisements')await advertisementsPage(root);if(page==='notifications')await notificationsPage(root)}catch(e){root.innerHTML='<div class="notice error">'+esc(errorText(e))+'</div>'}}
 async function sendDpcPush(payload){
  const {data,error}=await sb.functions.invoke('dpc-send-push',{body:payload});
  if(error)throw error;if(data?.error)throw new Error(data.error);return data||{};
@@ -45,35 +45,24 @@ async function advertisementsPage(root){
   try{const {error}=await sb.from('dpc_advertisements').update({is_active:b.dataset.active!=='true'}).eq('id',b.dataset.adToggle);if(error)throw error;toast('État de la publicité mis à jour.');await advertisementsPage(root)}
   catch(e){toast(errorText(e));b.disabled=false}
  });
- try{const raw=sessionStorage.getItem('dpc-ad-form-draft');if(raw){const draft=JSON.parse(raw);if(draft?.pending){advertisementForm($('#adFormSlot'),draft.adId?rows.find(x=>x.id===draft.adId)||null:null,draft.fields||{});if(draft.scrollY)requestAnimationFrame(()=>window.scrollTo(0,draft.scrollY));}}}catch(_){}
 }
-function advertisementForm(slot,ad=null,draft={}){
+function advertisementForm(slot,ad=null){
  const dateValue=v=>v?new Date(v).toISOString().slice(0,16):'';
- slot.innerHTML='<section class="ad-form-clean"><div class="heading"><h2>'+(ad?'Modifier la publicité':'Nouvelle publicité')+'</h2></div>'+
+ slot.innerHTML='<div class="card section"><div class="heading"><h2>'+(ad?'Modifier la publicité':'Nouvelle publicité')+'</h2></div>'+
  '<form id="adForm"><div class="formgrid">'+
  '<div class="field span2"><label for="adTitle">Titre interne / de la publicité</label><input id="adTitle" maxlength="160" required></div>'+
  '<div class="field span2"><label for="adSubtitle">Sous-titre (facultatif)</label><input id="adSubtitle" maxlength="240"></div>'+
- '<div class="field span2"><label for="adImage">Image de bannière '+(ad?'(facultatif pour conserver l’image actuelle)':'')+'</label><input id="adImage" name="adImage" type="file" accept="image/jpeg,image/png,image/webp" '+(ad?'':'required')+'><span class="filehint">JPG, PNG ou WebP — 8 Mo maximum.</span></div>'+
+ '<div class="field span2"><label for="adImage">Image de bannière '+(ad?'(facultatif pour conserver l’image actuelle)':'')+'</label><input id="adImage" type="file" accept="image/jpeg,image/png,image/webp" '+(ad?'':'required')+'><span class="filehint">JPG, PNG ou WebP — 8 Mo maximum.</span></div>'+
  '<div class="field span2"><label for="adUrl">Lien au clic (facultatif, HTTPS uniquement)</label><input id="adUrl" type="url" placeholder="https://…"></div>'+
  '<div class="field"><label for="adOrder">Ordre d’affichage</label><input id="adOrder" type="number" min="1" step="1" value="1" required></div>'+
  '<div class="field"><label for="adActive">État</label><select id="adActive"><option value="true">Activée</option><option value="false">Désactivée</option></select></div>'+
  '<div class="field"><label for="adStart">Début d’affichage (facultatif)</label><input id="adStart" type="datetime-local"></div>'+
  '<div class="field"><label for="adEnd">Fin d’affichage (facultatif)</label><input id="adEnd" type="datetime-local"></div>'+
- '</div><div class="toolbar"><button class="btn" id="adSave" type="submit">Enregistrer</button><button class="btn secondary" type="button" id="adCancel">Annuler</button></div><p id="adStatus" class="muted" role="status" aria-live="polite"></p></form></section>';
- const f=$('#adForm'),imageInput=f.querySelector('#adImage'),draftKey='dpc-ad-form-draft',imageDb='dpc-admin-assets',imageStore='files',imageKey='advertisement-banner';
- const fields=()=>({title:f.elements.adTitle.value,subtitle:f.elements.adSubtitle.value,url:f.elements.adUrl.value,order:f.elements.adOrder.value,active:f.elements.adActive.value,start:f.elements.adStart.value,end:f.elements.adEnd.value});
- const persistDraft=()=>{try{sessionStorage.setItem(draftKey,JSON.stringify({pending:true,adId:ad?.id||null,fields:fields(),scrollY:window.scrollY}));sessionStorage.setItem('dpc-admin-current-page','advertisements')}catch(_){}};
- const openImageStore=mode=>new Promise((resolve,reject)=>{const req=indexedDB.open(imageDb,1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains(imageStore))req.result.createObjectStore(imageStore)};req.onerror=()=>reject(req.error);req.onsuccess=()=>{const db=req.result,tx=db.transaction(imageStore,mode);resolve({db,store:tx.objectStore(imageStore),tx})}});
- const saveSelectedImage=async file=>{const {db,store,tx}=await openImageStore('readwrite');store.put(file,imageKey);await new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});db.close()};
- const getSelectedImage=async()=>{const {db,store,tx}=await openImageStore('readonly');const file=await new Promise((resolve,reject)=>{const req=store.get(imageKey);req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error)});await new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)});db.close();return file};
- const clearSelectedImage=async()=>{try{const {db,store,tx}=await openImageStore('readwrite');store.delete(imageKey);await new Promise(resolve=>tx.oncomplete=resolve);db.close()}catch(_){}};
- f.addEventListener('input',persistDraft);f.addEventListener('change',persistDraft);imageInput.addEventListener('click',persistDraft);
- imageInput.addEventListener('change',async()=>{const file=imageInput.files?.[0],hint=imageInput.parentElement?.querySelector('.filehint');persistDraft();if(file){if(hint)hint.textContent='Mémorisation de '+file.name+'…';try{await saveSelectedImage(file);if(hint)hint.textContent=file.name+' · '+(file.size/1024/1024).toFixed(2)+' Mo · image prête'}catch(_){if(hint)hint.textContent=file.name+' · image sélectionnée (gardez cette page ouverte)'}}});
- f.elements.adTitle.value=draft.title??ad?.title??'';f.elements.adSubtitle.value=draft.subtitle??ad?.subtitle??'';f.elements.adUrl.value=draft.url??ad?.target_url??'';f.elements.adOrder.value=draft.order??ad?.sort_order??1;f.elements.adActive.value=draft.active??String(ad?.is_active??true);f.elements.adStart.value=draft.start??dateValue(ad?.starts_at);f.elements.adEnd.value=draft.end??dateValue(ad?.ends_at);
- (async()=>{try{const file=await getSelectedImage();if(file&&!imageInput.files?.length){const transfer=new DataTransfer();transfer.items.add(file);imageInput.files=transfer.files;const hint=imageInput.parentElement?.querySelector('.filehint');if(hint)hint.textContent=file.name+' · '+(file.size/1024/1024).toFixed(2)+' Mo · image restaurée'}}catch(_){}})();
- $('#adCancel').onclick=async()=>{try{sessionStorage.removeItem(draftKey)}catch(_){}await clearSelectedImage();slot.innerHTML='';};
+ '</div><div class="toolbar"><button class="btn" id="adSave" type="submit">Enregistrer</button><button class="btn secondary" type="button" id="adCancel">Annuler</button></div><p id="adStatus" class="muted" role="status"></p></form></div>';
+ const f=$('#adForm');f.elements.adTitle.value=ad?.title||'';f.elements.adSubtitle.value=ad?.subtitle||'';f.elements.adUrl.value=ad?.target_url||'';f.elements.adOrder.value=ad?.sort_order??1;f.elements.adActive.value=String(ad?.is_active??true);f.elements.adStart.value=dateValue(ad?.starts_at);f.elements.adEnd.value=dateValue(ad?.ends_at);
+ $('#adCancel').onclick=()=>slot.innerHTML='';
  f.onsubmit=async e=>{
-  e.preventDefault();const b=$('#adSave'),status=$('#adStatus');if(b.disabled)return;b.disabled=true;let file=f.elements.adImage.files[0];if(!file){try{file=await getSelectedImage()}catch(_){}}
+  e.preventDefault();const b=$('#adSave'),status=$('#adStatus'),file=f.elements.adImage.files[0];if(b.disabled)return;b.disabled=true;
   try{
    const title=f.elements.adTitle.value.trim(),target=f.elements.adUrl.value.trim(),order=Math.floor(Number(f.elements.adOrder.value));
    if(!title)throw new Error('Le titre est obligatoire.');
@@ -83,13 +72,12 @@ function advertisementForm(slot,ad=null,draft={}){
    if(starts&&ends&&new Date(ends)<=new Date(starts))throw new Error('La date de fin doit être après la date de début.');
    if(file&&(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>8*1024*1024))throw new Error('Image invalide : JPG, PNG ou WebP de 8 Mo maximum.');
    let imagePath=ad?.image_path||'';
-   if(!file&&!ad)throw new Error('Veuillez sélectionner une image de bannière.');
    if(file){imagePath=(ad?.id||crypto.randomUUID())+'/banner-'+Date.now()+'-'+safeName(file.name);status.textContent='Envoi de la bannière…';const {error}=await sb.storage.from('dpc-ads').upload(imagePath,file,{contentType:file.type,upsert:false,cacheControl:'3600'});if(error)throw error;}
    const payload={title,subtitle:f.elements.adSubtitle.value.trim()||null,image_path:imagePath,target_url:target||null,sort_order:order,is_active:f.elements.adActive.value==='true',starts_at:starts,ends_at:ends};
    status.textContent='Enregistrement…';
    const result=ad?await sb.from('dpc_advertisements').update(payload).eq('id',ad.id):await sb.from('dpc_advertisements').insert(payload);
    if(result.error)throw result.error;
-   try{sessionStorage.removeItem('dpc-ad-form-draft');sessionStorage.removeItem('dpc-admin-current-page')}catch(_){}await clearSelectedImage();toast(ad?'Publicité mise à jour.':'Publicité ajoutée au carrousel.');await advertisementsPage($('#page'));
+   toast(ad?'Publicité mise à jour.':'Publicité ajoutée au carrousel.');await advertisementsPage($('#page'));
   }catch(err){status.textContent='Enregistrement impossible : '+errorText(err);toast(errorText(err));}
   finally{b.disabled=false}
  };
@@ -202,7 +190,32 @@ function productForm(slot){
   });
  };
  slot.innerHTML='<div class="card section"><h2>Nouvelle publication</h2><form id="productForm"><div class="formgrid"><div class="field"><label>Type</label><select name="product_type"><option value="single">Single</option><option value="album">Album / EP</option><option value="instrumental">Instrumental</option></select></div><div class="field"><label>Prix (FCFA)</label><input name="price_xof" type="number" min="1" required></div><div class="field"><label>Titre</label><input name="title" required maxlength="180"></div><div class="field"><label>Artiste / Producteur</label><input name="artist_name" required maxlength="160"></div><div class="field span2"><label>Description</label><textarea name="description"></textarea></div><div class="field"><label>Image de couverture (JPG, PNG, WebP)</label><input name="cover" type="file" accept="image/jpeg,image/png,image/webp" required><span class="filehint">10 Mo maximum.</span></div><div class="field"><label>Fichier(s) audio</label><input name="audio" type="file" accept="audio/*" multiple required><span class="filehint">Transfert reprenable : les morceaux déjà envoyés ne seront pas renvoyés.</span></div></div><div class="toolbar"><button class="btn" type="submit">Enregistrer comme brouillon</button><button class="btn secondary" type="button" id="cancelProduct">Fermer</button></div><p id="productStatus" class="muted" role="status"></p></form></div>';
- $('#cancelProduct').onclick=()=>slot.innerHTML='';
+ $('#cancelProduct').onclick=()=>{try{sessionStorage.removeItem('dpc_product_draft_v1')}catch(_){}slot.innerHTML='';};
+ // Sauvegarde locale immédiate des champs texte pour survivre à un rechargement
+ // accidentel du navigateur pendant l'ouverture du sélecteur de fichiers Android.
+ const draftKey='dpc_product_draft_v1';
+ const restoreDraft=()=>{
+  try{
+   const saved=JSON.parse(sessionStorage.getItem(draftKey)||'null');
+   if(!saved)return;
+   ['product_type','price_xof','title','artist_name','description'].forEach(name=>{
+    if(saved[name]!==undefined&&form.elements[name])form.elements[name].value=saved[name];
+   });
+   status.textContent='Brouillon restauré après rechargement. Sélectionnez à nouveau la pochette et les fichiers audio pour continuer.';
+  }catch(_){}
+ };
+ const saveDraft=()=>{
+  try{
+   const data={};
+   ['product_type','price_xof','title','artist_name','description'].forEach(name=>{
+    if(form.elements[name])data[name]=form.elements[name].value;
+   });
+   sessionStorage.setItem(draftKey,JSON.stringify(data));
+  }catch(_){}
+ };
+ form.addEventListener('input',saveDraft);
+ form.addEventListener('change',e=>{if(e.target?.type!=='file')saveDraft()});
+ restoreDraft();
  $('#productForm').onsubmit=async e=>{
   e.preventDefault();
   const form=e.currentTarget,b=form.querySelector('[type=submit]'),status=$('#productStatus');
@@ -248,7 +261,7 @@ function productForm(slot){
     }
     saveAttempt();
    }
-   try{sessionStorage.removeItem(ATTEMPT_KEY)}catch(_){}
+   try{sessionStorage.removeItem(ATTEMPT_KEY);sessionStorage.removeItem(draftKey)}catch(_){}
    attempt=null;
    toast('Publication enregistrée en brouillon. Tous les fichiers sont transférés.');
    await productsPage($('#page'));
