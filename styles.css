@@ -222,14 +222,19 @@ main#app{min-width:0;width:100%}
 img,video{display:block;max-width:100%}
 .brand{display:flex;align-items:center;min-width:0;width:min(240px,58vw);max-width:72vw;flex:0 1 auto}
 .brand img{width:100%;height:auto;max-height:58px;object-fit:contain}
-/* Logo DPC uniquement sur l'accueil, sans rognage */
-body:not(.dpc-home-page) .site-header .brand{display:none!important}
-.dpc-home-page .site-header .bar{justify-content:center}
-.dpc-home-page .site-header .brand{width:min(100%,420px);max-width:100%;flex:0 1 420px}
+/* Identité DPC dans l’en-tête : logo principal sur l’accueil, discret sur les autres pages */
+.site-header .bar{justify-content:space-between}
+.site-header .brand{display:flex!important;width:150px;max-width:48vw;flex:0 1 150px}
+.site-header .brand img{width:100%;height:auto;max-height:42px;object-fit:contain}
+.auth-view:not(.dpc-home-page) .site-header .bar{justify-content:space-between}
+.dpc-home-page .site-header .bar{position:relative;justify-content:center}
+.dpc-home-page .site-header .brand{width:min(100%,420px);max-width:calc(100% - 64px);flex:0 1 420px}
 .dpc-home-page .site-header .brand img{width:100%;height:auto;max-height:58px;object-fit:contain}
+.dpc-home-page .site-header .dpc-menu-toggle{position:absolute;right:var(--gutter);top:50%;transform:translateY(-50%)}
 @media(max-width:799px){
   .dpc-home-page .site-header .bar{padding-inline:12px}
-  .dpc-home-page .site-header .brand{width:100%;flex:1 1 auto}
+  .dpc-home-page .site-header .brand{width:calc(100% - 64px);flex:0 1 calc(100% - 64px)}
+  .dpc-home-page .site-header .dpc-menu-toggle{right:12px}
 }
 .page-top,.section,.detail,.tracks-section,.list,.account-panel{min-width:0;max-width:100%}
 .auth-shell,.auth-card,.auth-form{width:100%;max-width:100%;min-width:0}
