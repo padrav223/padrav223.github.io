@@ -941,10 +941,16 @@ function addToCart(id){
   if (state.cart.includes(id)) return toast('Déjà dans votre panier.');
   state.cart.push(id); persist();
   toast('Ajouté au panier.');
-  // En Boutique, conserver la position pour permettre l'ajout de plusieurs publications.
-  const keepBoutiquePosition = currentRoute().name === 'boutique';
-  const boutiqueScrollY = keepBoutiquePosition ? window.scrollY : 0;
-  render({preserveScroll:keepBoutiquePosition, scrollY:boutiqueScrollY});
+  // En Boutique, ne pas reconstruire la page : cela évite tout saut de défilement.
+  if (currentRoute().name === 'boutique') {
+    updateCartBadge();
+    const product = pid(id);
+    const card = document.querySelector('[data-add="'+CSS.escape(id)+'"]')?.closest('.product');
+    const controls = card?.querySelector('.product-controls');
+    if (product && controls) controls.innerHTML = actionFor(product);
+    return;
+  }
+  render();
 }
 
 
