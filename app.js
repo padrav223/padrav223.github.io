@@ -131,7 +131,7 @@ function pageShop(){
   return `
     ${artistStripMarkup()}
     ${searchMarkup()}
-    <div class="filters" role="group" aria-label="Filtrer">${f}</div>
+    <div class="filters shop-filters" role="group" aria-label="Filtrer">${f}</div>
     <div id="grid">${gridHTML()}</div>`;
 }
 function pageLibrary(){
