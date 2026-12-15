@@ -168,6 +168,9 @@ function pageDetail(id){
   const trackRows=p.trackList?.length?p.trackList:[{title:p.title,number:1}];
   const tracks = trackRows.map((t,i)=>`<div class="track"><span class="n">${Number(t.number)||i+1}</span><span>${esc(t.title||('Piste '+(i+1)))}</span></div>`).join('');
   if (p.type === 'single') {
+    const favoriteAction = window.DPC_USER
+      ? `<button class="favorite-detail detail-single-favorite" type="button" data-favorite="${p.id}" aria-pressed="${state.favorites.includes(String(p.id))}">${state.favorites.includes(String(p.id)) ? "♥ Favori" : "♡ Ajouter aux favoris"}</button>`
+      : '';
     return `
       <section class="detail detail-single" aria-label="Fiche du single">
         <div class="detail-single-top">
@@ -175,13 +178,15 @@ function pageDetail(id){
           <div class="detail-single-info">
             <span class="kicker">Single · ${p.tracks} ${p.tracks > 1 ? 'titres' : 'titre'}</span>
             <h1>${esc(p.title)}</h1>
-            <div class="meta-line">${esc(p.artist)}</div>
-            ${window.DPC_USER ? `<button class="favorite-detail" type="button" data-favorite="${p.id}" aria-pressed="${state.favorites.includes(String(p.id))}">${state.favorites.includes(String(p.id)) ? "♥ Retirer des favoris" : "♡ Ajouter aux favoris"}</button>` : ''}
+            <div class="detail-single-meta">
+              <span class="meta-line">${esc(p.artist)}</span>
+              <span class="detail-single-sales">♫ ${Number(p.salesCount||0)} achat(s)</span>
+              <span class="detail-single-rating" id="reviewSummary">Chargement des avis…</span>
+            </div>
             <div class="price-big">${owned ? '<span class="chip owned-label">Déjà acheté</span>' : priceHTML(p)}</div>
-            <div class="product-social-proof"><span>♫ ${Number(p.salesCount||0)} achat(s)</span><span id="reviewSummary">Chargement des avis…</span></div>
             <div class="detail-single-actions">
+              ${favoriteAction}
               <div class="detail-single-primary">${actions}</div>
-              <a class="btn btn-ghost" href="#boutique">Retour</a>
             </div>
           </div>
         </div>
