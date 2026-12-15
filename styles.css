@@ -2212,3 +2212,23 @@ body.auth-view .auth-tab.active{
   font-size:12px!important;font-weight:700!important;
 }
 .full-player-panel .player-track-list:not([hidden]) .player-track{flex:0 0 auto!important}
+
+
+/* DPC — panneau de file totalement opaque : il masque le lecteur dessous */
+.full-player-panel .player-track-list:not([hidden]){
+  position:fixed!important;left:50%!important;right:auto!important;bottom:0!important;
+  transform:translateX(-50%)!important;z-index:999!important;
+  width:min(620px,100vw)!important;height:52dvh!important;max-height:52dvh!important;
+  background-color:#141414!important;opacity:1!important;
+  isolation:isolate!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  box-shadow:0 -18px 42px rgba(0,0,0,.85)!important;
+}
+.full-player-panel .player-track-list:not([hidden])::before{
+  content:""!important;position:absolute!important;inset:0!important;z-index:-1!important;
+  background:#141414!important;opacity:1!important;pointer-events:none!important;
+}
+.full-player-panel .player-track-list:not([hidden]) .player-track,
+.full-player-panel .player-track-list:not([hidden]) .player-track.active{
+  background-color:#141414!important;opacity:1!important;
+}
+.full-player-panel .player-track-list:not([hidden]) .player-track.active{background-color:#211812!important}
