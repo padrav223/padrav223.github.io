@@ -768,7 +768,11 @@ function render(){
     if (dpcAuthReady) location.hash = '#accueil';
     name = 'accueil'; id = undefined;
   }
-  document.querySelector('.mobile-nav').hidden = false;
+  const mobileNav = document.querySelector('.mobile-nav');
+  if (mobileNav) {
+    mobileNav.classList.toggle('is-authenticated', !!window.DPC_USER);
+    mobileNav.querySelectorAll('[data-auth-only]').forEach(item => { item.hidden = !window.DPC_USER; });
+  }
   let html;
   if (name === 'produit') html = pageDetail(id);
   else if (name === 'lecteur') html = pagePlayer(id);
@@ -1145,7 +1149,7 @@ async function syncDpcSession(){
   const {data:{session}} = await DPC.auth.getSession();
   window.DPC_USER = session?.user || null;
   dpcAuthReady = true;
-  if(!window.DPC_USER && currentRoute().name !== 'compte') location.hash = '#compte';
+
   if(window.DPC_USER){const uid=window.DPC_USER.id;const [pr,pu,fa,ll]=await Promise.all([DPC.from('profiles').select('full_name,phone,avatar_url').eq('id',uid).maybeSingle(),DPC.from('purchases').select('product_id').eq('user_id',uid),DPC.from('favorite_products').select('product_id').eq('user_id',uid),DPC.from('dpc_loyalty_ledger').select('points').eq('user_id',uid)]);state.profile=pr.data||null;state.loyaltyPoints=ll.error?state.loyaltyPoints:(ll.data||[]).reduce((sum,row)=>sum+Number(row.points||0),0);state.owned=pu.error?store.get('dpc_owned',state.owned):(pu.data||[]).map(x=>x.product_id);state.cart=state.cart.filter(id=>!isOwned(id));persist();state.favorites=fa.error?store.get('dpc_favorites',state.favorites):[...new Set([...(fa.data||[]).map(x=>String(x.product_id)),...store.get('dpc_favorites',[]).map(String)])];await refreshDpcOfflineProducts();if(!state.owned.length){clearPersistentPlayer();dpcAutoPlayerKey=null;}else queueOwnedPlayer();}else{clearPersistentPlayer();dpcAutoPlayerKey=null;state.profile=null;state.owned=[];state.favorites=[];state.loyaltyPoints=0;}const profileForm=document.getElementById('profileForm');if(!profileForm||profileForm.hidden)render();if(window.DPC_USER)setTimeout(maybePromptPushOnboarding,900);
 }
 async function loadDpcCatalog(){
