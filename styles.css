@@ -1396,3 +1396,9 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh;min-h
 #app .filters{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;direction:rtl}
 #app .filters::-webkit-scrollbar{display:none}
 #app .filters .filter{direction:ltr;flex:0 0 auto;white-space:nowrap}
+
+
+/* Boutique uniquement : catégories sur une ligne, de droite à gauche. */
+#app .shop-filters{display:flex;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:8px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;direction:rtl;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#app .shop-filters::-webkit-scrollbar{display:none}
+#app .shop-filters .filter{direction:ltr;flex:0 0 auto;white-space:nowrap}
