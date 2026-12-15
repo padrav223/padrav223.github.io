@@ -71,7 +71,7 @@ function advertisementForm(slot,ad=null,draft={}){
  imageInput.addEventListener('change',async()=>{const file=imageInput.files?.[0],hint=imageInput.parentElement?.querySelector('.filehint');persistDraft();if(file){if(hint)hint.textContent='Mémorisation de '+file.name+'…';try{await saveSelectedImage(file);if(hint)hint.textContent=file.name+' · '+(file.size/1024/1024).toFixed(2)+' Mo · image prête'}catch(_){if(hint)hint.textContent=file.name+' · image sélectionnée (gardez cette page ouverte)'}}});
  f.elements.adTitle.value=draft.title??ad?.title??'';f.elements.adSubtitle.value=draft.subtitle??ad?.subtitle??'';f.elements.adUrl.value=draft.url??ad?.target_url??'';f.elements.adOrder.value=draft.order??ad?.sort_order??1;f.elements.adActive.value=draft.active??String(ad?.is_active??true);f.elements.adStart.value=draft.start??dateValue(ad?.starts_at);f.elements.adEnd.value=draft.end??dateValue(ad?.ends_at);
  (async()=>{try{const file=await getSelectedImage();if(file&&!imageInput.files?.length){const transfer=new DataTransfer();transfer.items.add(file);imageInput.files=transfer.files;const hint=imageInput.parentElement?.querySelector('.filehint');if(hint)hint.textContent=file.name+' · '+(file.size/1024/1024).toFixed(2)+' Mo · image restaurée'}}catch(_){}})();
- $('#adCancel').onclick=()=>{try{sessionStorage.removeItem(draftKey)}catch(_){}slot.innerHTML='';};
+ $('#adCancel').onclick=async()=>{try{sessionStorage.removeItem(draftKey)}catch(_){}await clearSelectedImage();slot.innerHTML='';};
  f.onsubmit=async e=>{
   e.preventDefault();const b=$('#adSave'),status=$('#adStatus');if(b.disabled)return;b.disabled=true;let file=f.elements.adImage.files[0];if(!file){try{file=await getSelectedImage()}catch(_){}}
   try{
