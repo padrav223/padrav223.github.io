@@ -1381,3 +1381,7 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh;min-h
 .dpc-support-fab svg{width:21px;height:21px;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round}
 .dpc-support-fab:focus-visible{outline:2px solid #fff;outline-offset:3px}
 @media(min-width:800px){.dpc-support-fab{right:max(24px,calc((100vw - 1120px)/2));bottom:24px;width:42px;height:42px}}
+
+
+/* DPC — corriger uniquement l'espace supérieur de l'écran visiteur */
+.auth-view .auth-shell-music{padding-top:0!important}
