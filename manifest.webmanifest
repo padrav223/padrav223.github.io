@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "DELIVREPARCHRIST · L’Évangélisation par la Musique",
-  "short_name": "DELIVREPARCHRIST",
-  "description": "Boutique de musique chrétienne et bibliothèque personnelle.",
+  "name": "DPC — DELIVREPARCHRIST",
+  "short_name": "DPC",
+  "description": "DPC — DELIVREPARCHRIST, l’Évangélisation par la Musique. Albums et singles chrétiens.",
   "lang": "fr",
   "start_url": "./?source=pwa",
   "scope": "./",
@@ -13,12 +13,14 @@
     {
       "src": "./assets/icon-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
       "src": "./assets/icon-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any"
     },
     {
       "src": "./assets/icon-maskable-512.png",
