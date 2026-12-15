@@ -1,4 +1,4 @@
-const CACHE = 'dpc-v7.09-20261215-notification-cache-refresh1';
+const CACHE = 'dpc-v7.10-20261215-notification-no-badge';
 const SHELL = [
   './', './index.html', './styles.css?v=20261215-notification-cache-refresh1', './app.js?v=20261215-notification-cache-refresh1',
   './supabase-config.js', './manifest.webmanifest?v=20261215-notification-cache-refresh1',
@@ -33,7 +33,7 @@ self.addEventListener('activate', event => {
 self.addEventListener('push',event=>{
  let data={title:'DPC — DELIVREPARCHRIST',body:'Une nouveauté vous attend.',url:'./#accueil'};
  try{if(event.data)data={...data,...event.data.json()};}catch(_){}
- const options={body:data.body||'Découvrez les nouveautés.',image:(typeof data.image==='string'&&/^https:\/\/(app\.delivreparchrist\.net|gpvwycmgcwhchjynkmyl\.supabase\.co)\//.test(data.image))?data.image:undefined,icon:'./assets/icon-192.png?v=20261215-notification-cache-refresh1',badge:'./assets/icon-192.png?v=20261215-notification-cache-refresh1',tag:data.tag||'dpc-announcement',renotify:true,lang:'fr',dir:'auto',data:{url:data.url||'./#accueil'}};
+ const options={body:data.body||'Découvrez les nouveautés.',image:(typeof data.image==='string'&&/^https:\/\/(app\.delivreparchrist\.net|gpvwycmgcwhchjynkmyl\.supabase\.co)\//.test(data.image))?data.image:undefined,icon:'./assets/icon-192.png?v=20261215-notification-cache-refresh1',tag:data.tag||'dpc-announcement',renotify:true,lang:'fr',dir:'auto',data:{url:data.url||'./#accueil'}};
  event.waitUntil(self.registration.showNotification(data.title||'DPC — DELIVREPARCHRIST',options));
 });
 self.addEventListener('notificationclick',event=>{
