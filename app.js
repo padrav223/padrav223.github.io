@@ -193,10 +193,10 @@ function pageDetail(id){
               <span class="detail-single-sales">♫ ${Number(p.salesCount||0)} achat(s)</span>
               <span class="detail-single-rating" id="reviewSummary">Chargement des avis…</span>
             </div>
-            <div class="detail-single-actions">
-              ${favoriteAction}
-              <div class="detail-single-primary">${actions}</div>
-            </div>
+          </div>
+          <div class="detail-single-actions">
+            ${favoriteAction}
+            <div class="detail-single-primary">${actions}</div>
           </div>
         </div>
         <section class="detail-single-description" aria-label="Description">
@@ -956,7 +956,12 @@ function addToCart(id){
     const product = pid(id);
     const card = document.querySelector('[data-add="'+CSS.escape(id)+'"]')?.closest('.product');
     const controls = card?.querySelector('.product-controls');
-    if (product && controls) controls.innerHTML = actionFor(product);
+    if (product && controls) {
+      const favorite = window.DPC_USER
+        ? '<button class="favorite-btn shop-favorite-btn" type="button" data-favorite="'+product.id+'" aria-pressed="'+state.favorites.includes(String(product.id))+'" aria-label="'+(state.favorites.includes(String(product.id))?'Retirer des favoris':'Ajouter aux favoris')+'">'+(state.favorites.includes(String(product.id))?'♥':'♡')+'</button>'
+        : '';
+      controls.innerHTML = favorite + actionFor(product);
+    }
     return;
   }
   render();
