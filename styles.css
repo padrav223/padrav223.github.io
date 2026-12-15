@@ -3121,9 +3121,3 @@ body.home-view #app > .home-carousel{
   .product-detail-page .detail-purchase .detail-price-panel .price-big{font-size:24px}
 }
 
-
-/* Accueil — essai en trois colonnes, sans modifier la grille de la boutique. */
-#homeGrid>.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;width:100%;min-width:0}
-#homeGrid .product{min-width:0;max-width:100%}
-@media(min-width:768px){#homeGrid>.grid{gap:16px}}
-@media(min-width:1100px){#homeGrid>.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}}
