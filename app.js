@@ -50,10 +50,10 @@ function card(p, home=false){
     <div class="product-cover-wrap">
       <a class="product-link" href="#produit/${p.id}" aria-label="Voir la fiche de ${esc(p.title)}">${cover(p)}</a>
     </div>
-    <div class="product-meta">
+    <div class="product-meta ${home?'':'shop-card-meta'}">
       <a class="product-title" href="#produit/${p.id}">${esc(p.title)}</a>
-      <div class="product-artist">${esc(p.artist)}</div>
-      <div class="product-foot"><span class="price">${isOwned(p.id) ? '<span class="chip owned-label">Déjà acheté</span>' : priceHTML(p)}</span>${home ? '<span class="product-sales">♫ '+sales+' vente(s)</span>' : '<div class="product-controls">'+(window.DPC_USER?actionFor(p):'<a class="btn btn-ghost" href="#produit/'+p.id+'">Découvrir</a>')+'</div>'}</div>
+      <div class="product-artist">${home?esc(p.artist):'Nom : '+esc(p.artist)}</div>
+      ${home ? '<div class="product-foot"><span class="price">'+(isOwned(p.id)?'<span class="chip owned-label">Déjà acheté</span>':priceHTML(p))+'</span><span class="product-sales">♫ '+sales+' vente(s)</span></div>' : '<div class="shop-card-bottom"><div class="shop-card-price">'+(isOwned(p.id)?'<span class="chip owned-label">Déjà acheté</span>':priceHTML(p))+'</div><div class="product-controls">'+(window.DPC_USER?actionFor(p):'<a class="btn btn-ghost" href="#produit/'+p.id+'">Découvrir</a>')+'</div></div>'}
     </div>
   </article>`;
 }
