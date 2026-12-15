@@ -16,7 +16,7 @@ async function checkAccess(session){
  }
  profile=data;$('#adminEmail').textContent=session.user.email||data.full_name||'Administrateur';const pushNav=document.querySelector('[data-page="notifications"]');if(pushNav)pushNav.classList.toggle('hidden',!['superadmin','admin'].includes(data.role));const adsNav=document.querySelector('[data-page="advertisements"]');if(adsNav)adsNav.classList.toggle('hidden',!['superadmin','admin'].includes(data.role));
  $('#loginView').classList.add('hidden');$('#adminView').classList.remove('hidden');
- const hasMusicDraft=(()=>{try{return !!localStorage.getItem('dpc_product_draft_v2')}catch(_){return false}})();
+ const hasMusicDraft=(()=>{try{return !!localStorage.getItem('dpc_product_draft_v3')}catch(_){return false}})();
  if(hasMusicDraft){currentPage='products';await navigate('products');productForm($('#productFormSlot'));}
  else await navigate(currentPage);
 }
@@ -193,31 +193,30 @@ function productForm(slot){
   });
  };
  slot.innerHTML='<div class="card section"><h2>Nouvelle publication</h2><form id="productForm"><div class="formgrid"><div class="field"><label>Type</label><select name="product_type"><option value="single">Single</option><option value="album">Album / EP</option><option value="instrumental">Instrumental</option></select></div><div class="field"><label>Prix (FCFA)</label><input name="price_xof" type="number" min="1" required></div><div class="field"><label>Titre</label><input name="title" required maxlength="180"></div><div class="field"><label>Artiste / Producteur</label><input name="artist_name" required maxlength="160"></div><div class="field span2"><label>Description</label><textarea name="description"></textarea></div><div class="field"><label>Image de couverture (JPG, PNG, WebP)</label><input name="cover" type="file" accept="image/jpeg,image/png,image/webp" required><span class="filehint">10 Mo maximum.</span></div><div class="field"><label>Fichier(s) audio</label><input name="audio" type="file" accept="audio/*" multiple required><span class="filehint">Transfert reprenable : les morceaux déjà envoyés ne seront pas renvoyés.</span></div></div><div class="toolbar"><button class="btn" type="submit">Enregistrer comme brouillon</button><button class="btn secondary" type="button" id="cancelProduct">Fermer</button></div><p id="productStatus" class="muted" role="status"></p></form></div>';
- $('#cancelProduct').onclick=()=>{try{sessionStorage.removeItem('dpc_product_draft_v1')}catch(_){}slot.innerHTML='';};
- // Sauvegarde locale immédiate des champs texte pour survivre à un rechargement
- // accidentel du navigateur pendant l'ouverture du sélecteur de fichiers Android.
- const draftKey='dpc_product_draft_v1';
+ $('#cancelProduct').onclick=()=>{try{localStorage.removeItem('dpc_product_draft_v3');sessionStorage.removeItem(ATTEMPT_KEY)}catch(_){}slot.innerHTML='';};
+ // Les références au formulaire sont initialisées AVANT toute sauvegarde/restauration.
+ const form=$('#productForm');
+ const status=$('#productStatus');
+ const draftKey='dpc_product_draft_v3';
+ const draftFields=['product_type','price_xof','title','artist_name','description'];
  const restoreDraft=()=>{
   try{
-   const saved=JSON.parse(sessionStorage.getItem(draftKey)||'null');
+   const saved=JSON.parse(localStorage.getItem(draftKey)||'null');
    if(!saved)return;
-   ['product_type','price_xof','title','artist_name','description'].forEach(name=>{
-    if(saved[name]!==undefined&&form.elements[name])form.elements[name].value=saved[name];
-   });
-   status.textContent='Brouillon restauré après rechargement. Sélectionnez à nouveau la pochette et les fichiers audio pour continuer.';
-  }catch(_){}
+   draftFields.forEach(name=>{if(saved[name]!==undefined&&form.elements[name])form.elements[name].value=saved[name]});
+   status.textContent='Brouillon restauré après le retour du sélecteur Android. Pour des raisons de sécurité du navigateur, sélectionnez à nouveau la pochette et les fichiers audio.';
+  }catch(err){console.warn('DPC draft restore failed',err)}
  };
  const saveDraft=()=>{
   try{
-   const data={};
-   ['product_type','price_xof','title','artist_name','description'].forEach(name=>{
-    if(form.elements[name])data[name]=form.elements[name].value;
-   });
-   sessionStorage.setItem(draftKey,JSON.stringify(data));
-  }catch(_){}
+   const data={updatedAt:Date.now()};
+   draftFields.forEach(name=>{if(form.elements[name])data[name]=form.elements[name].value});
+   localStorage.setItem(draftKey,JSON.stringify(data));
+  }catch(err){console.warn('DPC draft save failed',err)}
  };
  form.addEventListener('input',saveDraft);
  form.addEventListener('change',e=>{if(e.target?.type!=='file')saveDraft()});
+ // Ne pas intercepter submit ici : le gestionnaire d'envoi doit rester seul maître du formulaire.
  restoreDraft();
  $('#productForm').onsubmit=async e=>{
   e.preventDefault();
@@ -264,7 +263,7 @@ function productForm(slot){
     }
     saveAttempt();
    }
-   try{sessionStorage.removeItem(ATTEMPT_KEY);sessionStorage.removeItem(draftKey)}catch(_){}
+   try{sessionStorage.removeItem(ATTEMPT_KEY);localStorage.removeItem(draftKey)}catch(_){}
    attempt=null;
    toast('Publication enregistrée en brouillon. Tous les fichiers sont transférés.');
    await productsPage($('#page'));
