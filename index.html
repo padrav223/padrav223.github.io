@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#070707">
+<meta name="theme-color" content="#070707" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="dark">
 <meta name="description" content="DELIVREPARCHRIST, L’Évangélisation par la Musique. Albums et singles chrétiens.">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -11,13 +11,11 @@
 <meta name="apple-mobile-web-app-title" content="DELIVREPARCHRIST">
 <meta name="mobile-web-app-capable" content="yes">
 <title>DELIVREPARCHRIST · Musique chrétienne</title>
-<link rel="icon" href="./favicon.svg?v=20261214-1" type="image/svg+xml" sizes="any">
 <link rel="icon" href="./assets/icon-192.png" sizes="192x192" type="image/png">
-<link rel="shortcut icon" href="./assets/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="./assets/apple-touch-icon.png">
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="./styles.css?v=20261215-manual-payments1">
+<link rel="stylesheet" href="./styles.css?v=20261212-46">
 </head>
 <body>
 <div id="dpc-launch-screen" aria-label="DELIVREPARCHRIST, la musique chrétienne qui rassemble">
@@ -30,6 +28,7 @@
 <header class="site-header">
   <div class="wrap bar">
     <a class="brand" href="#accueil" aria-label="DELIVREPARCHRIST, accueil"><img src="./assets/logo-delivreparchrist.svg" alt="DELIVREPARCHRIST, L’Évangélisation par la Musique" width="1033" height="211"></a>
+
   </div>
 </header>
 
@@ -50,7 +49,7 @@
   <a href="#panier" data-route="panier">
     <svg viewBox="0 0 24 24"><path d="M3 4h2l2.2 11.1a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 1.9-1.4L22 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg><span>Panier</span><b class="count" id="cartCount" hidden>0</b></a>
   <a href="#compte" data-route="compte">
-    <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21c.7-3.7 3.2-5.5 7.5-5.5s6.8 1.8 7.5 5.5"/></svg><span>Profil</span></a>
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M4.5 21c.7-3.7 3.2-5.5 7.5-5.5s6.8 1.8 7.5 5.5"/></svg><span>Compte</span></a>
 </nav>
 
 <div class="install-overlay" id="installBox" role="dialog" aria-modal="true" aria-labelledby="installTitle" hidden>
@@ -88,7 +87,7 @@
       <button type="button" id="playerRepeat" data-player-repeat aria-pressed="false" title="Mode répétition">↻</button>
     </div>
   </div>
-  <audio id="dpcAudio" controlsList="nodownload noplaybackrate" preload="auto" playsinline></audio>
+  <audio id="dpcAudio" controlsList="nodownload noplaybackrate noremoteplayback" disablepictureinpicture disableremoteremoteplayback preload="metadata" playsinline></audio>
 </section>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
@@ -133,7 +132,7 @@ window.addEventListener('unhandledrejection', function(e) {
 </script>
 <script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./supabase-config.js"></script>
-<script src="./app.js?v=20261215-manual-payments1" defer></script>
+<script src="./app.js?v=20261212-59" defer></script>
 <script>window.addEventListener('load',function(){var s=document.getElementById('dpc-launch-screen');if(s)setTimeout(function(){s.classList.add('is-hidden');setTimeout(function(){s.remove();},500);},900);});</script>
 </body>
 </html>

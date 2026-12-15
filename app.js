@@ -6,19 +6,6 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money = n => new Intl.NumberFormat('fr-FR').format(n).replace(/\u202f/g,' ') + ' FCFA';
 const mmss = s => `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
-async function dpcNormalizeImage(file,width,height,quality=.88){
- const bitmap=await createImageBitmap(file,{imageOrientation:'from-image'});
- try{
-  const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
-  const ctx=canvas.getContext('2d',{alpha:true});if(!ctx)throw new Error('Traitement image indisponible.');
-  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
-  const scale=Math.max(width/bitmap.width,height/bitmap.height),sw=width/scale,sh=height/scale,sx=(bitmap.width-sw)/2,sy=(bitmap.height-sh)/2;
-  ctx.drawImage(bitmap,sx,sy,sw,sh,0,0,width,height);
-  const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('Conversion image impossible.')),'image/webp',quality));
-  const ext=blob.type==='image/webp'?'webp':'png';
-  return new File([blob],(file.name||'image').replace(/\.[^.]+$/,'')+'.'+ext,{type:blob.type,lastModified:Date.now()});
- }finally{bitmap.close?.();}
-}
 const pid = id => CATALOG.find(p => String(p.id) === String(id));
 
 const store = {
@@ -33,12 +20,9 @@ let state = {
 const persist = () => { store.set('dpc_cart', state.cart); store.set('dpc_owned', state.owned); store.set('dpc_offline', state.offline); };
 const isOwned = id => state.owned.some(x => String(x) === String(id));
 const cartTotal = () => state.cart.filter(id => !isOwned(id)).map(pid).filter(Boolean).reduce((s, p) => s + p.price, 0);
-const priceHTML = p => p?.isFree ? '<span class="free-price">Gratuit</span>' : p && p.promoPrice && p.promoPrice < p.basePrice ? '<span class="promo-price"><del>'+money(p.basePrice)+'</del><strong>'+money(p.promoPrice)+'</strong></span>' : money(p?.price || 0);
+const priceHTML = p => p && p.promoPrice && p.promoPrice < p.basePrice ? '<span class="promo-price"><del>'+money(p.basePrice)+'</del><strong>'+money(p.promoPrice)+'</strong></span>' : money(p?.price || 0);
 
 let filter = 'all', query = '', selectedArtist = '', timer = null, pos = 0, playing = false, trackIdx = 0, deferredInstall = null;
-let dpcSessionSyncVersion = 0;
-// Empêche le rendu provisoire sans session de laisser un utilisateur connecté sur Profil au démarrage.
-let dpcStartupRoutePending = true;
 let dpcQueue = [], dpcQueueIndex = 0, dpcCurrentProductId = null, dpcRefreshing = false, dpcRepeatMode = 'off', dpcPlayerMinimized = false;
 
 const ICON_CART = '<svg viewBox="0 0 24 24"><path d="M3 4h2l2.2 11.1a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 1.9-1.4L22 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>';
@@ -56,7 +40,6 @@ function thumb(p){ const src=artworkUrl(p); return `<div class="thumb" role="img
 
 function actionFor(p){
   if (isOwned(p.id)) return `<a class="btn btn-primary card-main-action" href="#lecteur/${p.id}">Écouter</a>`;
-  if (p.isFree) return window.DPC_USER ? `<button class="btn btn-primary card-main-action" data-free-claim="${p.id}">Obtenir gratuitement</button>` : `<a class="btn btn-primary card-main-action" href="#compte">Se connecter</a>`;
   if (state.cart.includes(p.id)) return `<a class="btn btn-ghost card-main-action" href="#panier">Voir le panier</a>`;
   return `<button class="btn btn-primary card-main-action" data-add="${p.id}" aria-label="Acheter ${esc(p.title)}">Acheter</button>`;
 }
@@ -144,7 +127,7 @@ function pageHome(){
     </section>`;
 }
 function pageShop(){
-  const f=[['instrumental','Instrumentales / Beats'],['album','Albums'],['single','Singles']].map(([k,l])=>`<button class="filter" data-filter="${k}" aria-pressed="${filter===k}">${l}</button>`).join('');
+  const f=[['all','Tout'],['album','Albums'],['single','Singles'],['instrumental','Instrumentales / Beats']].map(([k,l])=>`<button class="filter" data-filter="${k}" aria-pressed="${filter===k}">${l}</button>`).join('');
   return `
     ${artistStripMarkup()}
     ${searchMarkup()}
@@ -175,56 +158,38 @@ function pageLibrary(){
 function pageDetail(id){
   const p = pid(id); if (!p) return notFound();
   const owned = isOwned(p.id);
-  const inCart = state.cart.includes(p.id);
-  const typeLabel = p.type === 'album' ? 'Album' : p.type === 'instrumental' ? 'Instrumentale' : 'Single';
-  const trackRows = Array.isArray(p.trackList) ? p.trackList : [];
-  const trackCount = Number(p.tracks) || trackRows.length || 1;
   const actions = owned
-    ? `<a class="btn btn-primary detail-buy-button" href="#lecteur/${p.id}">Écouter maintenant</a>`
-    : p.isFree
-      ? (window.DPC_USER ? `<button class="btn btn-primary detail-buy-button" type="button" data-free-claim="${p.id}">Ajouter gratuitement à ma bibliothèque</button>` : `<a class="btn btn-primary detail-buy-button" href="#compte">Se connecter pour obtenir ce titre</a>`)
-      : inCart
-        ? `<a class="btn btn-primary detail-buy-button" href="#panier">Voir mon panier</a>`
-        : `<button class="btn btn-primary detail-buy-button" type="button" data-add="${p.id}">Ajouter au panier</button>`;
-  const favoriteLabel = state.favorites.includes(String(p.id)) ? "♥ Dans mes favoris" : "♡ Ajouter aux favoris";
-  const tracks = trackRows.length > 1 ? `
-    <section class="detail-content-section" aria-label="Liste des pistes">
-      <div class="detail-section-heading"><div><span class="kicker">LE CONTENU</span><h2>${p.type === 'album' ? 'Titres de l’album' : 'Pistes disponibles'}</h2></div><span class="detail-count">${trackRows.length} piste${trackRows.length > 1 ? 's' : ''}</span></div>
-      <ol class="detail-track-list">${trackRows.map((t,i)=>`<li><span class="detail-track-number">${Number(t.number)||i+1}</span><span class="detail-track-title">${esc(t.title||('Piste '+(i+1)))}</span></li>`).join('')}</ol>
-    </section>` : '';
-  const description = String(p.desc || '').trim();
+    ? `<a class="btn btn-primary" href="#lecteur/${p.id}">Écouter</a>`
+    : state.cart.includes(p.id)
+      ? `<a class="btn btn-ghost" href="#panier">Voir le panier</a>`
+      : `<button class="btn btn-primary" data-add="${p.id}">Ajouter au panier</button>`;
+  const trackRows=p.trackList?.length?p.trackList:[{title:p.title,number:1}];
+  const tracks = trackRows.map((t,i)=>`<div class="track"><span class="n">${Number(t.number)||i+1}</span><span>${esc(t.title||('Piste '+(i+1)))}</span></div>`).join('');
   return `
-    <div class="product-detail-page">
-      <a class="detail-back" href="#boutique"><span aria-hidden="true">←</span> Retour à la boutique</a>
-      <section class="detail">
-        <div class="detail-artwork-column">
-          <div class="detail-artwork">${cover(p)}</div>
-        </div>
-        <div class="detail-info">
-          <div class="detail-heading-line">
-            <span class="detail-type">${typeLabel}</span>
-            <h1>${esc(p.title)}</h1>
-            <p class="detail-artist"><span>Interprète :</span><strong>${esc(p.artist || 'Artiste non renseigné')}</strong></p>
-          </div>
-          <div class="detail-social-proof"><span>♫ ${Number(p.salesCount||0)} achat${Number(p.salesCount||0)>1?'s':''}</span><span id="reviewSummary">Chargement des avis…</span><span class="detail-track-total">${trackCount} titre${trackCount > 1 ? 's' : ''}</span></div>
-        </div>
-      </section>
-      <section class="detail-purchase" aria-label="Achat de cet article">
-        <div class="detail-price-panel"><span>${owned ? 'Votre achat' : 'Prix de vente'}</span><div class="price-big">${owned ? '<span class="chip owned-label">Déjà acheté</span>' : priceHTML(p)}</div></div>
-        <div class="detail-actions">${actions}</div>
-      </section>
-      <div class="detail-secondary-row">
-        ${window.DPC_USER ? `<button class="favorite-detail detail-favorite" type="button" data-favorite="${p.id}" aria-pressed="${state.favorites.includes(String(p.id))}">${favoriteLabel}</button>` : ''}
-        ${description ? `<div class="detail-description"><h2>À propos de ce contenu</h2><p>${esc(description)}</p></div>` : ''}
+    <section class="detail">
+      <div>${cover(p)}</div>
+      <div>
+        <span class="kicker">${p.type === 'album' ? 'Album' : 'Single'} · ${p.tracks} ${p.tracks > 1 ? 'titres' : 'titre'}</span>
+        <h1>${esc(p.title)}</h1>
+        <div class="meta-line">${esc(p.artist)}</div>
+        <button class="favorite-detail" type="button" data-favorite="${p.id}" aria-pressed="${state.favorites.includes(String(p.id))}">${state.favorites.includes(String(p.id)) ? "♥ Retirer des favoris" : "♡ Ajouter aux favoris"}</button>
+        <div class="price-big">${owned ? '<span class="chip owned-label">Déjà acheté</span>' : priceHTML(p)}</div>
+        <div class="product-social-proof"><span>♫ ${Number(p.salesCount||0)} achat(s)</span><span id="reviewSummary">Chargement des avis…</span></div>
+        <div class="actions">${actions}<a class="btn btn-ghost" href="#boutique">Retour</a></div>
+        <p class="desc">${esc(p.desc)}</p>
       </div>
-      ${tracks}
-      <section class="reviews-section detail-reviews" id="reviewsSection" data-product-id="${esc(p.id)}">
-        <div class="head"><div><span class="kicker">COMMUNAUTÉ</span><h2>Avis des auditeurs</h2></div><span class="account-count" id="reviewCount">0 avis</span></div>
-        <div id="reviewsList" class="reviews-list"><p class="lead">Chargement des commentaires…</p></div>
-        ${window.DPC_USER && owned ? `<form id="reviewForm" class="review-form"><h3>Votre avis compte</h3><label>Votre note</label><div class="rating-picker" role="radiogroup" aria-label="Note de 1 à 5">${[1,2,3,4,5].map(n=>`<label><input type="radio" name="rating" value="${n}" ${n===5?'checked':''}><span aria-hidden="true">★</span></label>`).join('')}</div><label for="reviewComment">Votre commentaire</label><textarea id="reviewComment" name="comment" rows="4" minlength="3" maxlength="1200" required placeholder="Partagez votre expérience avec les autres auditeurs…"></textarea><button class="btn btn-primary" type="submit">Publier mon avis</button></form>` : `<p class="notice">${window.DPC_USER ? 'Achetez ce titre pour pouvoir laisser une note et un commentaire.' : 'Connectez-vous et achetez ce titre pour laisser un avis.'}</p>`}
-      </section>
-    </div>`;
+    </section>
+    <section class="tracks-section" aria-label="Contenu">
+      <div class="tracks" style="margin-top:28px">${tracks}</div>
+      <p class="sim-note">L’écoute est disponible après l’achat.</p>
+    </section>
+    <section class="reviews-section" id="reviewsSection" data-product-id="${esc(p.id)}">
+      <div class="head"><h2>Avis des auditeurs</h2><span class="account-count" id="reviewCount">0 avis</span></div>
+      <div id="reviewsList" class="reviews-list"><p class="lead">Chargement des commentaires…</p></div>
+      ${window.DPC_USER && isOwned(p.id) ? `<form id="reviewForm" class="review-form"><h3>Votre avis compte</h3><label>Votre note</label><div class="rating-picker" role="radiogroup" aria-label="Note de 1 à 5">${[1,2,3,4,5].map(n=>`<label><input type="radio" name="rating" value="${n}" ${n===5?'checked':''}><span aria-hidden="true">★</span></label>`).join('')}</div><label for="reviewComment">Votre commentaire</label><textarea id="reviewComment" name="comment" rows="4" minlength="3" maxlength="1200" required placeholder="Partagez votre expérience avec les autres auditeurs…"></textarea><button class="btn btn-primary" type="submit">Publier mon avis</button></form>` : `<p class="notice">${window.DPC_USER ? 'Achetez ce titre pour pouvoir laisser une note et un commentaire.' : 'Connectez-vous et achetez ce titre pour laisser un avis.'}</p>`}
+    </section>`;
 }
+
 async function loadProductReviews(productId){
   if(!DPC) return;
   const section=$('#reviewsSection'); if(!section || section.dataset.productId!==String(productId)) return;
@@ -236,14 +201,14 @@ async function loadProductReviews(productId){
   const rows=rr.data||[], avg=rows.length?rows.reduce((a,x)=>a+x.rating,0)/rows.length:0;
   $('#reviewSummary').innerHTML=rows.length?'★ '+avg.toFixed(1).replace('.',',')+'/5':'Aucune note';
   $('#reviewCount').textContent=rows.length+' avis';
-  $('#reviewsList').innerHTML=rows.length?rows.map(x=>'<article class="review-item"><div class="review-top"><strong>Auditeur</strong><span class="review-stars" aria-label="'+x.rating+' sur 5">'+('★'.repeat(x.rating))+('☆'.repeat(5-x.rating))+'</span></div><p>'+esc(x.comment)+'</p><small>'+new Date(x.created_at).toLocaleDateString('fr-FR')+'</small></article>').join(''):'<p class="lead">Soyez le premier à partager votre avis après votre achat.</p>';
+  $('#reviewsList').innerHTML=rows.length?rows.map(x=>'<article class="review-item"><div class="review-top"><strong>Auditeur vérifié</strong><span class="review-stars" aria-label="'+x.rating+' sur 5">'+('★'.repeat(x.rating))+('☆'.repeat(5-x.rating))+'</span></div><p>'+esc(x.comment)+'</p><small>'+new Date(x.created_at).toLocaleDateString('fr-FR')+'</small></article>').join(''):'<p class="lead">Soyez le premier à partager votre avis après votre achat.</p>';
   const form=$('#reviewForm'); if(form && me.data){form.rating.value=String(me.data.rating);form.comment.value=me.data.comment;}
 }
 function pagePlayer(id){
   const p = pid(id);
   if (!p) return notFound();
   if (!isOwned(p.id)) return `<div class="empty"><div class="ico">🔒</div><h2>Réservé aux acheteurs</h2><p>Achetez ce contenu pour le retrouver dans votre bibliothèque.</p><a class="btn btn-primary" href="#produit/${p.id}">Voir la fiche</a></div>`;
-  return `<section class="full-player-page" aria-label="Lecteur musical"><div class="full-player-top"><a class="full-player-back" href="#bibliotheque" aria-label="Retour à la bibliothèque">‹ <span>Bibliothèque</span></a></div><section class="player-panel full-player-panel" id="playerContent" data-product-id="${esc(p.id)}"><div class="player-loading"><span class="ico">♫</span><p>Préparation de votre écoute sécurisée…</p></div></section><p class="full-player-security">Écoute sécurisée · Réservée aux acheteurs</p></section>`;
+  return `<section class="full-player-page" aria-label="Lecteur musical"><div class="full-player-top"><a class="full-player-back" href="#bibliotheque" aria-label="Retour à la bibliothèque">‹ <span>Bibliothèque</span></a><span>LECTEUR</span><button type="button" class="full-player-collapse" data-player-collapse aria-label="Réduire le lecteur">⌄</button></div><section class="player-panel full-player-panel" id="playerContent" data-product-id="${esc(p.id)}"><div class="player-loading"><span class="ico">♫</span><p>Préparation de votre écoute sécurisée…</p></div></section><p class="full-player-security">Écoute sécurisée · Réservée aux acheteurs</p></section>`;
 }
 
 let dpcAutoPlayerKey=null,dpcAutoPlayerLoading=false,dpcLastPositionSave=0,dpcShuffleEnabled=false;
@@ -268,16 +233,9 @@ const DPC_OFFLINE_DB='dpc-offline-v1';
 function openDpcOfflineDB(){
   return new Promise((resolve,reject)=>{
     if(!('indexedDB' in window))return reject(new Error('Le stockage privé hors connexion n’est pas pris en charge.'));
-    const request=indexedDB.open(DPC_OFFLINE_DB,2);
-    request.onupgradeneeded=()=>{
-      const db=request.result;
-      if(!db.objectStoreNames.contains('tracks'))db.createObjectStore('tracks',{keyPath:'key'});
-      if(!db.objectStoreNames.contains('keys'))db.createObjectStore('keys',{keyPath:'key'});
-      if(!db.objectStoreNames.contains('downloads'))db.createObjectStore('downloads',{keyPath:'key'});
-      if(!db.objectStoreNames.contains('chunks'))db.createObjectStore('chunks',{keyPath:'key'});
-    };
-    request.onsuccess=()=>resolve(request.result);
-    request.onerror=()=>reject(request.error||new Error('Stockage indisponible.'));
+    const request=indexedDB.open(DPC_OFFLINE_DB,1);
+    request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains('tracks'))db.createObjectStore('tracks',{keyPath:'key'});if(!db.objectStoreNames.contains('keys'))db.createObjectStore('keys',{keyPath:'key'});};
+    request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error||new Error('Stockage indisponible.'));
   });
 }
 async function dpcOfflineRequest(storeName,mode,operation){
@@ -317,20 +275,8 @@ async function dpcOfflineObjectUrl(track){
   const record=await dpcOfflineGet('tracks',uid+':'+track.id);
   if(!record)throw new Error('Ce titre n’est pas téléchargé sur cet appareil.');
   const key=await getDpcOfflineKey(uid);
-  let parts=[];
-  if(record.chunked){
-    const rows=await dpcOfflineAll('chunks');
-    const chunks=rows.filter(x=>x.downloadKey===record.key).sort((a,b)=>a.index-b.index);
-    if(chunks.length!==record.chunkCount)throw new Error('Le téléchargement hors connexion est incomplet. Reconnectez-vous pour le reprendre.');
-    for(const chunk of chunks){
-      const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv:chunk.iv},key,chunk.cipher);
-      parts.push(new Uint8Array(clear));
-    }
-  }else{
-    const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv:record.iv},key,record.cipher);
-    parts=[clear];
-  }
-  track._offlineUrl=URL.createObjectURL(new Blob(parts,{type:record.mime||'audio/mpeg'}));
+  const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv:record.iv},key,record.cipher);
+  track._offlineUrl=URL.createObjectURL(new Blob([clear],{type:record.mime||'audio/mpeg'}));
   track.offline=true;return track._offlineUrl;
 }
 async function refreshDpcOfflineProducts(){
@@ -342,11 +288,7 @@ async function removeDpcOfflineProduct(productId,button){
   if(button)button.disabled=true;
   try{
     const uid=window.DPC_USER.id,records=await getDpcOfflineRecords(uid,productId);
-    const allChunks=await dpcOfflineAll('chunks'),allDownloads=await dpcOfflineAll('downloads');
-    const downloadKeys=new Set([...records.map(x=>x.key),...allDownloads.filter(x=>x.userId===uid&&String(x.productId)===String(productId)).map(x=>x.key)]);
     for(const record of records)await dpcOfflineDelete('tracks',record.key);
-    for(const chunk of allChunks.filter(x=>downloadKeys.has(x.downloadKey)))await dpcOfflineDelete('chunks',chunk.key);
-    for(const download of allDownloads.filter(x=>downloadKeys.has(x.key)))await dpcOfflineDelete('downloads',download.key);
     state.offline=await dpcOfflineProductIds(uid);persist();
     toast('Téléchargement retiré de cet appareil.');render();
   }catch(error){if(button)button.disabled=false;toast(error.message||'Suppression impossible.');}
@@ -367,85 +309,32 @@ async function downloadDpcProductOffline(productId,button){
     const existing=await getDpcOfflineRecords(uid,productId);
     const already=new Set(existing.map(x=>String(x.trackId)));
     const tracks=result.data.filter(x=>!already.has(String(x.id)));
-    if(!tracks.length){state.offline=await dpcOfflineProductIds(uid);persist();toast('Cette musique est déjà disponible hors connexion.');if(button)button.disabled=false;render();return;}
-    const free=Number(estimate?.quota||0)-Number(estimate?.usage||0);
-    if(estimate?.quota&&free<8*1024*1024)throw new Error('Espace de stockage insuffisant sur le téléphone.');
-    const key=await getDpcOfflineKey(uid),product=pid(productId);
-    const CHUNK_SIZE=1024*1024;
-    let saved=0;
+    if(!tracks.length){state.offline=await dpcOfflineProductIds(uid);persist();toast('Cette musique est déjà disponible hors connexion.');if(button){button.disabled=false;}render();return;}
+    const expected=Number(estimate?.quota||0)-Number(estimate?.usage||0);
+    if(expected>0&&expected<8*1024*1024)throw new Error('Espace de stockage insuffisant sur le téléphone.');
+    const key=await getDpcOfflineKey(uid),product=pid(productId);let saved=0;
     for(let i=0;i<tracks.length;i++){
-      const track=tracks[i],downloadKey=uid+':'+track.id;
-      if(button)button.textContent='Préparation '+(i+1)+'/'+tracks.length+'…';
-      // Chaque piste est autorisée côté serveur avant son transfert. Les requêtes Range
-      // permettent de reprendre au dernier bloc chiffré déjà validé.
+      const track=tracks[i];
+      if(button)button.textContent='Téléchargement '+(i+1)+'/'+tracks.length+'…';
       const grant=await DPC.functions.invoke('dpc-audio-stream',{body:{action:'create',track_id:track.id}});
       if(grant.error||!grant.data?.stream_url)throw new Error('Le serveur n’a pas autorisé le téléchargement de '+(track.title||'la piste')+'.');
-      let streamUrl=grant.data.stream_url;
-      const head=await fetch(streamUrl,{method:'HEAD',cache:'no-store',credentials:'omit'});
-      if(!head.ok)throw new Error('Impossible de préparer le téléchargement ('+head.status+').');
-      const total=Number(head.headers.get('Content-Length')||0);
-      if(!Number.isSafeInteger(total)||total<=0)throw new Error('La taille de cette piste ne peut pas être vérifiée. Réessayez avec une meilleure connexion.');
-      const mime=head.headers.get('Content-Type')||'audio/mpeg';
+      const response=await fetch(grant.data.stream_url,{method:'GET',cache:'no-store',credentials:'omit'});
+      if(!response.ok)throw new Error('Téléchargement interrompu ('+response.status+'). Réessayez avec une meilleure connexion.');
+      const expectedBytes=Number(response.headers.get('Content-Length')||0),storageNow=await navigator.storage?.estimate?.().catch(()=>null),freeBytes=Number(storageNow?.quota||0)-Number(storageNow?.usage||0);
+      if(expectedBytes&&freeBytes>0&&freeBytes<expectedBytes+5*1024*1024)throw new Error('Espace insuffisant pour enregistrer cette piste. Libérez de la mémoire puis réessayez.');
+      const mime=response.headers.get('Content-Type')||'audio/mpeg';
       if(!mime.toLowerCase().startsWith('audio/')&&!mime.toLowerCase().includes('octet-stream'))throw new Error('Le serveur n’a pas renvoyé un fichier audio valide.');
-      let progress=await dpcOfflineGet('downloads',downloadKey);
-      if(progress&&(progress.totalBytes!==total||progress.mime!==mime)){
-        const stale=await dpcOfflineAll('chunks');
-        for(const chunk of stale.filter(x=>x.downloadKey===downloadKey))await dpcOfflineDelete('chunks',chunk.key);
-        await dpcOfflineDelete('downloads',downloadKey);progress=null;
-      }
-      if(!progress){
-        progress={key:downloadKey,userId:uid,trackId:String(track.id),productId:String(productId),totalBytes:total,mime,chunkSize:CHUNK_SIZE,nextIndex:0,createdAt:Date.now()};
-        await dpcOfflinePut('downloads',progress);
-      }
-      let offset=progress.nextIndex*CHUNK_SIZE;
-      const storageCheck=await navigator.storage?.estimate?.().catch(()=>null);
-      const remainingBytes=total-offset;
-      const availableBytes=Number(storageCheck?.quota||0)-Number(storageCheck?.usage||0);
-      if(storageCheck?.quota&&availableBytes<remainingBytes+5*1024*1024)throw new Error('Espace insuffisant pour terminer cette piste. Libérez de la mémoire puis reprenez le téléchargement.');
-      while(offset<total){
-        if(!navigator.onLine)throw new Error('Connexion interrompue. '+Math.floor(offset/total*100)+' % conservés : relancez le téléchargement pour reprendre.');
-        const end=Math.min(total-1,offset+CHUNK_SIZE-1);
-        let response=await fetch(streamUrl,{method:'GET',headers:{Range:'bytes='+offset+'-'+end},cache:'no-store',credentials:'omit'});
-        if(response.status===401){
-          const renewed=await DPC.functions.invoke('dpc-audio-stream',{body:{action:'create',track_id:track.id}});
-          if(renewed.error||!renewed.data?.stream_url)throw new Error('Autorisation expirée. Reconnectez-vous puis reprenez le téléchargement.');
-          streamUrl=renewed.data.stream_url;
-          response=await fetch(streamUrl,{method:'GET',headers:{Range:'bytes='+offset+'-'+end},cache:'no-store',credentials:'omit'});
-        }
-        if(response.status!==206)throw new Error('Le serveur ne permet pas de reprendre ce téléchargement (HTTP '+response.status+'). Les blocs déjà reçus sont conservés.');
-        const contentRange=response.headers.get('Content-Range')||'';
-        const match=contentRange.match(/^bytes (\d+)-(\d+)\/(\d+)$/i);
-        if(!match||Number(match[1])!==offset||Number(match[2])!==end||Number(match[3])!==total)throw new Error('Réponse de téléchargement invalide. Les blocs déjà reçus sont conservés.');
-        const bytes=await response.arrayBuffer();
-        if(bytes.byteLength!==end-offset+1)throw new Error('Bloc audio incomplet. Relancez pour reprendre le téléchargement.');
-        const iv=crypto.getRandomValues(new Uint8Array(12));
-        const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,bytes);
-        // Écrire le bloc avant d'avancer le curseur : en cas de fermeture brutale,
-        // le pire cas est de retélécharger un seul bloc, jamais toute la piste.
-        const index=progress.nextIndex,chunkKey=downloadKey+':'+index;
-        await dpcOfflinePut('chunks',{key:chunkKey,downloadKey,index,iv,cipher,size:bytes.byteLength});
-        progress={...progress,nextIndex:index+1,updatedAt:Date.now()};
-        await dpcOfflinePut('downloads',progress);
-        offset=progress.nextIndex*CHUNK_SIZE;
-        const percent=Math.min(100,Math.floor(offset/total*100));
-        if(button)button.textContent='Téléchargement '+percent+' % · '+(i+1)+'/'+tracks.length;
-      }
-      const chunks=(await dpcOfflineAll('chunks')).filter(x=>x.downloadKey===downloadKey);
-      if(chunks.length!==progress.nextIndex||chunks.reduce((sum,x)=>sum+x.size,0)!==total)throw new Error('Vérification des blocs échouée. Relancez le téléchargement.');
-      // Enregistrement final : le lecteur déchiffre les blocs en mémoire et crée
-      // une URL Blob interne. Aucun fichier n'est écrit dans les téléchargements Android.
-      await dpcOfflinePut('tracks',{key:downloadKey,userId:uid,trackId:String(track.id),productId:String(productId),title:track.title||product?.title||'Musique',productTitle:product?.title||'Musique',artist:product?.artist||'',trackNumber:Number(track.track_number)||1,mime,size:total,chunked:true,chunkCount:chunks.length,savedAt:Date.now()});
-      await dpcOfflineDelete('downloads',downloadKey);
+      const bytes=await response.arrayBuffer();
+      if(!bytes.byteLength)throw new Error('Le fichier audio reçu est vide.');
+      const iv=crypto.getRandomValues(new Uint8Array(12));
+      const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,bytes);
+      await dpcOfflinePut('tracks',{key:uid+':'+track.id,userId:uid,trackId:String(track.id),productId:String(productId),title:track.title||product?.title||'Musique',productTitle:product?.title||'Musique',artist:product?.artist||'',trackNumber:Number(track.track_number)||1,mime,iv,cipher,size:bytes.byteLength,savedAt:Date.now()});
       saved++;
     }
     state.offline=await dpcOfflineProductIds(uid);persist();
     toast(saved+' piste(s) enregistrée(s) dans cet appareil. Écoute hors connexion activée.');
     render();
-  }catch(error){
-    console.error('Téléchargement hors connexion :',error);
-    toast(error.message||'Téléchargement interrompu. Les blocs déjà reçus seront repris au prochain essai.');
-    if(button){button.disabled=false;button.textContent='Reprendre le téléchargement';}
-  }
+  }catch(error){console.error('Téléchargement hors connexion :',error);toast(error.message||'Téléchargement impossible.');if(button){button.disabled=false;button.textContent=state.offline.includes(String(productId))?'Retirer du téléphone':'Télécharger';}}
 }
 async function loadOfflinePlayerTracks(productId,host){
   const uid=window.DPC_USER?.id;if(!uid)return false;
@@ -544,32 +433,9 @@ function renderPlayerQueue(host){
     '<div class="full-player-info"><span class="full-player-kicker">'+esc(track.productTitle||p.title)+'</span><h1 id="fullPlayerTitle">'+esc(track.title||p.title)+'</h1><p id="fullPlayerArtist">'+esc(track.artist||p.artist)+'</p>'+
     '<div class="full-player-progress"><input id="fullPlayerSeek" type="range" min="0" max="1000" value="'+Math.round(elapsed*10)+'" step="1" aria-label="Position dans le morceau" '+(!duration?'disabled':'')+'><div class="full-player-times"><span id="fullPlayerElapsed">'+formatPlayerTime(elapsed)+'</span><span id="fullPlayerDuration">'+formatPlayerTime(duration)+'</span></div></div>'+
     '<div class="full-player-controls"><button type="button" data-player-shuffle aria-label="Lecture aléatoire" aria-pressed="'+String(dpcShuffleEnabled)+'" class="'+(dpcShuffleEnabled?'is-active':'')+'">⤨</button><button type="button" data-player-prev aria-label="Titre précédent">|‹</button><button type="button" id="fullPlayerPlay" data-player-play aria-label="'+(audio?.paused?'Lecture':'Pause')+'">'+(audio?.paused?'▶':'Ⅱ')+'</button><button type="button" data-player-next aria-label="Titre suivant">›|</button><button type="button" data-player-repeat aria-label="Mode répétition" aria-pressed="'+String(dpcRepeatMode!=='off')+'">'+(dpcRepeatMode==='one'?'↻¹':'↻')+'</button></div>'+
-    '<button type="button" class="full-player-library-trigger" data-player-menu-toggle aria-expanded="false" aria-controls="fullPlayerLibraryMenu">'+
-      '<span class="full-player-library-label"><strong>Ma bibliothèque</strong><small>'+dpcQueue.length+' titre'+(dpcQueue.length>1?'s':'')+' disponible'+(dpcQueue.length>1?'s':'')+'</small></span>'+
-      '<span class="full-player-library-icon" aria-hidden="true">☰</span><span class="full-player-library-chevron" aria-hidden="true">›</span></button>'+
-    '<button type="button" class="full-player-drawer-backdrop" data-player-menu-close aria-label="Fermer la file d’attente" hidden></button>'+
-    '<aside class="full-player-drawer" id="fullPlayerLibraryMenu" aria-label="File d’attente" aria-hidden="true" inert>'+
-      '<button type="button" class="full-player-sheet-handle" data-player-menu-close aria-label="Fermer"><span></span></button>'+
-      '<div class="full-player-drawer-head"><div><strong>File d’attente</strong><small>Lecture en cours : '+esc(track.productTitle||p.title)+'</small></div><button type="button" data-player-menu-close aria-label="Fermer">×</button></div>'+
-      '<div class="full-player-drawer-list">'+dpcQueue.map((t,i)=>{const tp=pid(t.productId),art=tp?artworkUrl(tp):'';return i===dpcQueueIndex?('<div class="player-track active is-current" aria-current="true"><span class="queue-cover" style="background-image:url(\''+esc(art)+'\')"></span><span class="queue-mini-spectrum" aria-label="Lecture en cours"><i></i><i></i><i></i><i></i></span><span class="queue-track-copy"><b>'+esc(t.title||('Piste '+(i+1)))+'</b><small>'+esc(t.artist||'')+'</small></span></div>'):('<button type="button" class="player-track" data-player-track="'+i+'"><span class="queue-cover" style="background-image:url(\''+esc(art)+'\')"></span><span class="queue-track-copy"><b>'+esc(t.title||('Piste '+(i+1)))+'</b><small>'+esc(t.artist||'')+'</small></span><span class="queue-track-handle" aria-hidden="true">≡</span></button>');}).join('')+'</div>'+
-    '</aside></div>';
+    '<div class="full-player-queue-head"><div><strong>À suivre</strong><span>'+dpcQueue.length+' titres dans votre bibliothèque</span></div><span class="full-player-queue-count">'+String(dpcQueueIndex+1)+' / '+dpcQueue.length+'</span></div>'+
+    '<div class="player-track-list">'+dpcQueue.map((t,i)=>'<button type="button" class="player-track '+(i===dpcQueueIndex?'active':'')+'" data-player-track="'+i+'"><span class="player-track-number">'+String(i+1).padStart(2,'0')+'</span><span><b>'+esc(t.title||('Piste '+(i+1)))+'</b><small>'+esc((t.productTitle?t.productTitle+' · ':'')+(t.artist||''))+'</small></span><span>'+(i===dpcQueueIndex&&!audio?.paused?'♫':'▶')+'</span></button>').join('')+'</div></div>';
   host._tracks=dpcQueue;
-  const playerPage=host.closest('.full-player-page');
-  if(playerPage){
-    let backdrop=playerPage.querySelector('.full-player-blur-layer');
-    if(!backdrop){
-      backdrop=document.createElement('div');
-      backdrop.className='full-player-blur-layer';
-      backdrop.setAttribute('aria-hidden','true');
-      const image=document.createElement('img');
-      image.alt='';
-      backdrop.appendChild(image);
-      playerPage.insertBefore(backdrop,playerPage.firstChild);
-    }
-    const backdropImage=backdrop.querySelector('img');
-    const backdropUrl=artworkUrl(p);
-    if(backdropImage&&backdropImage.getAttribute('src')!==backdropUrl)backdropImage.setAttribute('src',backdropUrl);
-  }
 }
 function showPersistentPlayer(){
   const dock=$('#persistentPlayer'),audio=$('#dpcAudio');
@@ -602,8 +468,6 @@ function updatePersistentPlayer(){
   if($('#playerElapsed'))$('#playerElapsed').textContent=formatPlayerTime(elapsed);
   if($('#playerDuration'))$('#playerDuration').textContent=formatPlayerTime(duration);
   document.querySelectorAll('[data-player-track]').forEach((b,i)=>b.classList.toggle('active',i===dpcQueueIndex));
-  const currentQueueRow=$('.full-player-drawer-list .player-track.is-current');
-  if(currentQueueRow)currentQueueRow.classList.toggle('is-playing',!audio.paused&&!audio.ended);
   if($('#playerTrackTitle'))$('#playerTrackTitle').textContent=track.title||p.title;
   const fullSeek=$('#fullPlayerSeek');
   if(fullSeek){fullSeek.max=String(Math.max(1,Math.round(duration*10)));if(document.activeElement!==fullSeek)fullSeek.value=String(Math.min(Number(fullSeek.max),Math.round(elapsed*10)));fullSeek.disabled=!duration;}
@@ -623,7 +487,6 @@ function updatePersistentPlayer(){
 }
 async function playDpcTrack(index,autoplay=true){
   const audio=$('#dpcAudio');
-  if(!window.DPC_USER){clearPersistentPlayer();toast('Connectez-vous pour écouter votre bibliothèque.');return;}
   if(!audio||!dpcQueue.length)return;
   audio.pause();
   dpcQueueIndex=(index+dpcQueue.length)%dpcQueue.length;
@@ -684,10 +547,7 @@ function setupPersistentPlayer(){
   if(!audio||audio.dataset.bound)return;
   audio.dataset.bound='1';
   audio.addEventListener('play',()=>{saveDpcPlayback(true);updatePersistentPlayer();});
-  audio.addEventListener('playing',()=>{if(navigator.mediaSession)navigator.mediaSession.playbackState='playing';saveDpcPlayback(false);updatePersistentPlayer();});
   audio.addEventListener('pause',()=>{saveDpcPlayback(true);updatePersistentPlayer();});
-  audio.addEventListener('emptied',()=>{if(navigator.mediaSession)navigator.mediaSession.playbackState='none';});
-  audio.addEventListener('waiting',()=>{if(navigator.mediaSession)navigator.mediaSession.playbackState=audio.paused?'paused':'playing';});
   audio.addEventListener('ended',()=>{
     if(dpcRepeatMode==='one'){audio.currentTime=0;audio.play().catch(()=>{});return;}
     if(dpcQueueIndex<dpcQueue.length-1 || dpcRepeatMode==='all')playNextTrack();
@@ -704,19 +564,8 @@ function setupPersistentPlayer(){
   audio.addEventListener('loadedmetadata',updatePersistentPlayer);
   audio.addEventListener('durationchange',updatePersistentPlayer);
   if(navigator.mediaSession){
-    const seekBy=seconds=>{if(!Number.isFinite(audio.duration))return;audio.currentTime=Math.max(0,Math.min(audio.duration,audio.currentTime+seconds));};
-    const actions={
-      play:()=>{if(audio.src)audio.play().catch(()=>{});},
-      pause:()=>audio.pause(),
-      stop:()=>audio.pause(),
-      previoustrack:playPreviousTrack,
-      nexttrack:playNextTrack,
-      seekbackward:details=>seekBy(-(Number(details?.seekOffset)||10)),
-      seekforward:details=>seekBy(Number(details?.seekOffset)||10),
-      seekto:details=>{if(Number.isFinite(Number(details?.seekTime))&&Number.isFinite(audio.duration))audio.currentTime=Math.max(0,Math.min(audio.duration,Number(details.seekTime)));updatePersistentPlayer();}
-    };
+    const actions={play:()=>audio.play().catch(()=>{}),pause:()=>audio.pause(),previoustrack:playPreviousTrack,nexttrack:playNextTrack};
     Object.entries(actions).forEach(([name,handler])=>{try{navigator.mediaSession.setActionHandler(name,handler);}catch{}});
-    try{navigator.mediaSession.setPositionState({duration:audio.duration||0,playbackRate:audio.playbackRate||1,position:audio.currentTime||0});}catch{}
   }
 }
 function clearPersistentPlayer(){
@@ -748,78 +597,8 @@ function pageCart(){
         <button class="btn btn-primary btn-block cart-pay-button" type="button" data-saspay-pay>Payer maintenant · ${money(cartTotal())}</button>
         <button class="btn btn-ghost btn-block cart-clear-button" type="button" data-clear-cart>Vider le panier</button>
       </div>
-      <div class="notice">Paiement sécurisé. Selon votre pays, choisissez le paiement disponible. Vos morceaux sont ajoutés à votre bibliothèque uniquement après confirmation du paiement.</div>
+      <div class="notice">Paiement sécurisé. Vos morceaux seront ajoutés à votre bibliothèque uniquement après confirmation effective du paiement par SASPay.</div>
     </section>`;
-}
-
-
-async function openDpcManualPaymentModal(products){
-  if(!DPC||!window.DPC_USER)throw new Error('Connectez-vous pour effectuer un paiement.');
-  const {data:config,error}=await DPC.functions.invoke('dpc-manual-payment',{body:{action:'get-config'}});
-  if(error)throw new Error(config?.error||error.message||'Impossible de charger les moyens de paiement.');
-  const methods=Array.isArray(config?.methods)?config.methods:[];
-  const overlay=document.createElement('div');
-  overlay.className='dpc-manual-overlay';
-  const total=products.reduce((sum,p)=>sum+Number(p.price||0),0);
-  overlay.innerHTML=`
-    <section class="dpc-manual-modal" role="dialog" aria-modal="true" aria-labelledby="dpcManualTitle">
-      <header class="dpc-manual-head"><img src="./assets/logo-delivreparchrist.svg" alt="DELIVREPARCHRIST"><button type="button" class="dpc-manual-close" aria-label="Fermer">×</button></header>
-      <div class="dpc-manual-intro"><span class="dpc-manual-icon">▣</span><div><h2 id="dpcManualTitle">Paiement de votre achat</h2><p>${products.length} article(s) · <strong>${money(total)}</strong></p></div></div>
-      <section class="dpc-manual-country">
-        <div class="dpc-manual-country-title"><strong>🇲🇱 Mali</strong><span>Paiement manuel</span></div>
-        <p class="dpc-manual-hint">Effectuez un transfert Mobile Money puis envoyez la preuve. Votre achat sera activé après vérification du paiement reçu.</p>
-        ${methods.length?'<div class="dpc-manual-methods">'+methods.map((m,i)=>'<button type="button" class="dpc-manual-method '+(i===0?'is-selected':'')+'" data-manual-method="'+esc(m.provider)+'" aria-pressed="'+(i===0?'true':'false')+'"><span class="dpc-manual-method-mark">'+(m.provider==='orange_money'?'OM':m.provider==='moov_money'?'M':'W')+'</span><strong>'+esc(m.display_name)+'</strong></button>').join('')+'</div>':'<div class="dpc-manual-empty">Les coordonnées de réception ne sont pas encore configurées. Contactez DPC ou réessayez plus tard.</div>'}
-        <div class="dpc-manual-recipient" ${methods.length?'':'hidden'}>
-          <div><small>Montant à envoyer</small><strong class="dpc-manual-total">${money(total)}</strong></div>
-          <div><small>Numéro bénéficiaire</small><strong data-manual-number></strong></div>
-          <div><small>Au nom de</small><strong data-manual-holder></strong></div>
-          <button type="button" class="dpc-manual-copy">Copier le numéro</button>
-        </div>
-        <p class="dpc-manual-warning">Ne confirmez aucun paiement si le nom du bénéficiaire affiché dans votre application Mobile Money ne correspond pas.</p>
-        <label class="dpc-manual-field">Référence de transaction <span>(facultatif)</span><input data-manual-reference maxlength="120" placeholder="Référence indiquée par votre opérateur"></label>
-        <label class="dpc-manual-field">Capture de paiement <span>JPG, PNG ou WebP · 5 Mo maximum</span><input data-manual-proof type="file" accept="image/jpeg,image/png,image/webp" required></label>
-        <button type="button" class="dpc-manual-submit" ${methods.length?'':'disabled'}>J’ai payé : envoyer ma preuve</button>
-      </section>
-      <section class="dpc-manual-other"><div><strong>Autres pays</strong><span>Paiement automatique</span><p>Pour les pays où SasPay est disponible, utilisez le paiement sécurisé habituel.</p></div><span class="dpc-manual-saspay">SasPay</span></section>
-      <footer class="dpc-manual-foot">La musique sera ajoutée à votre bibliothèque uniquement après validation du paiement.</footer>
-    </section>`;
-  document.body.appendChild(overlay);
-  let selected=methods[0]||null;
-  const close=()=>overlay.remove();
-  overlay.querySelector('.dpc-manual-close').addEventListener('click',close);
-  overlay.addEventListener('click',e=>{if(e.target===overlay)close()});
-  const number=overlay.querySelector('[data-manual-number]');
-  const holder=overlay.querySelector('[data-manual-holder]');
-  const recipient=overlay.querySelector('.dpc-manual-recipient');
-  const copy=overlay.querySelector('.dpc-manual-copy');
-  const submit=overlay.querySelector('.dpc-manual-submit');
-  const paint=()=>{
-    overlay.querySelectorAll('[data-manual-method]').forEach(b=>{
-      const active=b.dataset.manualMethod===selected?.provider;
-      b.classList.toggle('is-selected',active);b.setAttribute('aria-pressed',String(active));
-    });
-    if(selected){number.textContent=selected.account_number;holder.textContent=selected.holder_name;recipient.hidden=false;}
-  };
-  overlay.querySelectorAll('[data-manual-method]').forEach(b=>b.addEventListener('click',()=>{selected=methods.find(m=>m.provider===b.dataset.manualMethod)||null;paint()}));
-  if(selected)paint();
-  copy.addEventListener('click',async()=>{if(!selected)return;try{await navigator.clipboard.writeText(selected.account_number);toast('Numéro copié.')}catch{toast('Copie impossible sur cet appareil.')}});
-  submit.addEventListener('click',async()=>{
-    const file=overlay.querySelector('[data-manual-proof]').files?.[0];
-    const reference=overlay.querySelector('[data-manual-reference]').value.trim();
-    if(!selected)return toast('Aucun moyen de paiement n’est configuré.');
-    if(!file)return toast('Ajoutez la capture de votre paiement.');
-    if(file.size>5*1024*1024)return toast('La capture dépasse 5 Mo.');
-    if(!['image/jpeg','image/png','image/webp'].includes(file.type))return toast('Format de capture non accepté.');
-    submit.disabled=true;submit.textContent='Envoi de la preuve…';
-    try{
-      const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=()=>reject(new Error('Lecture de la capture impossible.'));reader.readAsDataURL(file)});
-      const base64=String(dataUrl).split(',')[1]||'';
-      const {data,error}=await DPC.functions.invoke('dpc-manual-payment',{body:{action:'submit',method:selected.provider,product_ids:products.map(p=>p.id),reference,proof_mime:file.type,proof_base64:base64}});
-      if(error||!data?.ok)throw new Error(data?.error||error?.message||'Envoi impossible.');
-      state.cart=state.cart.filter(id=>!products.some(p=>String(p.id)===String(id)));persist();close();render();
-      toast('Preuve envoyée. Votre achat sera débloqué après vérification.');
-    }catch(err){submit.disabled=false;submit.textContent='J’ai payé : envoyer ma preuve';toast(err.message||'Impossible d’envoyer la preuve.');}
-  });
 }
 
 
@@ -865,7 +644,7 @@ function printDpcInvoice(id){
 let authMode = 'login';
 // Les fournisseurs OAuth renvoient HTTP 400 dans Supabase tant que leurs identifiants ne sont pas configurés.
 const DPC_OAUTH_READY = {google:false,facebook:false};
-function authFormMarkup(){ const remember=(()=>{try{return localStorage.getItem('dpc_remember_session')!=='false';}catch{return true;}})(); return '<div class="auth-card"><div class="auth-tabs"><button class="auth-tab '+(authMode==='login'?'active':'')+'" data-auth-mode="login" type="button">Se connecter</button><button class="auth-tab '+(authMode==='signup'?'active':'')+'" data-auth-mode="signup" type="button">Créer un compte</button></div>'+(authMode==='login'?'<form id="loginForm" class="auth-form"><label>E-mail<input name="email" type="email" autocomplete="username" required></label><label>Mot de passe<input name="password" type="password" autocomplete="current-password" required></label><label class="remember-session"><input name="remember" type="checkbox" '+(remember?'checked':'')+'><span>Rester connecté sur cet appareil</span></label><button class="btn btn-primary btn-block" type="submit">Se connecter</button></form>':'<form id="signupForm" class="auth-form"><label>Nom<input name="full_name" autocomplete="name" required></label><label>Téléphone<input name="phone" type="tel" autocomplete="tel" required></label><label>E-mail<input name="email" type="email" autocomplete="email" required></label><label>Mot de passe<input name="password" type="password" autocomplete="new-password" minlength="8" required></label><button class="btn btn-primary btn-block" type="submit">Créer mon compte</button></form>')+'<div class="auth-divider"><span>ou continuer avec</span></div><div class="social-auth"><button class="social-btn google-btn" type="button" data-oauth="google"><span class="google-mark" aria-hidden="true">G</span>Continuer avec Google</button><button class="social-btn facebook-btn" type="button" data-oauth="facebook"><span class="facebook-mark" aria-hidden="true">f</span>Continuer avec Facebook</button></div><p class="auth-note">Vos identifiants ne sont pas enregistrés en clair. La session est conservée de façon sécurisée par le navigateur.</p></div>'; }
+function authFormMarkup(){ const remember=localStorage.getItem('dpc_remember_session')!=='false'; return '<div class="auth-card"><div class="auth-tabs"><button class="auth-tab '+(authMode==='login'?'active':'')+'" data-auth-mode="login" type="button">Se connecter</button><button class="auth-tab '+(authMode==='signup'?'active':'')+'" data-auth-mode="signup" type="button">Créer un compte</button></div>'+(authMode==='login'?'<form id="loginForm" class="auth-form"><label>E-mail<input name="email" type="email" autocomplete="username" required></label><label>Mot de passe<input name="password" type="password" autocomplete="current-password" required></label><label class="remember-session"><input name="remember" type="checkbox" '+(remember?'checked':'')+'><span>Rester connecté sur cet appareil</span></label><button class="btn btn-primary btn-block" type="submit">Se connecter</button></form>':'<form id="signupForm" class="auth-form"><label>Nom<input name="full_name" autocomplete="name" required></label><label>Téléphone<input name="phone" type="tel" autocomplete="tel" required></label><label>E-mail<input name="email" type="email" autocomplete="email" required></label><label>Mot de passe<input name="password" type="password" autocomplete="new-password" minlength="8" required></label><button class="btn btn-primary btn-block" type="submit">Créer mon compte</button></form>')+'<div class="auth-divider"><span>ou continuer avec</span></div><div class="social-auth"><button class="social-btn google-btn" type="button" data-oauth="google"><span class="google-mark" aria-hidden="true">G</span>Continuer avec Google</button><button class="social-btn facebook-btn" type="button" data-oauth="facebook"><span class="facebook-mark" aria-hidden="true">f</span>Continuer avec Facebook</button></div><p class="auth-note">Vos identifiants ne sont pas enregistrés en clair. La session est conservée de façon sécurisée par le navigateur.</p></div>'; }
 function pageAccount(){
  const user=window.DPC_USER;
  if(!user)return '<section class="auth-shell auth-shell-music">'+authFormMarkup()+'</section>';
@@ -898,9 +677,8 @@ function pageAccount(){
  '<p class="lead">Gagnez 1 point pour chaque 100 FCFA d’achat confirmé.</p><div class="rewards-info"><strong>Objectif : 100 points = 500 FCFA de réduction</strong><small>L’échange des points n’est pas encore activé. Vos points sont crédités après confirmation du paiement.</small></div></section></section>'+
  '<section class="account-tab-panel" role="tabpanel" data-account-panel="notifications" hidden><section class="account-panel notification-settings">'+
  '<div class="account-section-title"><div><span class="kicker">RESTER INFORMÉ</span><h2>Notifications</h2></div></div>'+
- '<p class="lead">Recevez une alerte pour les nouveaux albums, singles, promotions et confirmations de vos achats, même lorsque l’application est fermée.</p>'+
- '<button class="btn btn-primary btn-block" id="enablePushBtn" type="button">Activer les notifications</button><small class="notification-status" id="pushStatus">Vérification de cet appareil…</small>'+
- '<div class="dpc-notification-inbox"><h3>Votre historique</h3><div id="dpcNotificationList"><p class="notification-status">Chargement des notifications…</p></div></div></section></section>'+
+ '<p class="lead">Recevez une alerte pour les nouveaux albums, singles et promotions, même lorsque l’application est fermée.</p>'+
+ '<button class="btn btn-primary btn-block" id="enablePushBtn" type="button">Activer les notifications</button><small class="notification-status" id="pushStatus">Vérification de cet appareil…</small></section></section>'+
  '<button class="btn btn-ghost btn-block logout-button" id="logoutBtn" type="button">Se déconnecter</button></section>';
 }
 
@@ -971,43 +749,25 @@ function updateLibraryView(selected){
   const filter=selected||active?.dataset.libraryFilter||'all';
   const query=String($('#librarySearch')?.value||'').trim().toLocaleLowerCase('fr');
   document.querySelectorAll('[data-library-section]').forEach(section=>{
-    const type=section.dataset.librarySection;
-    const items=[...section.querySelectorAll('[data-library-item]')];
-    const visible=filter==='all'?(items.length>0):filter===type;
+    const type=section.dataset.librarySection,visible=filter==='all'||filter===type;
     section.hidden=!visible;if(!visible)return;
     let count=0;
-    items.forEach(item=>{const match=!query||(item.dataset.librarySearch||'').includes(query);item.hidden=!match;if(match)count++;});
+    section.querySelectorAll('[data-library-item]').forEach(item=>{const match=!query||(item.dataset.librarySearch||'').includes(query);item.hidden=!match;if(match)count++;});
     const empty=section.querySelector('.library-no-results');if(empty)empty.hidden=!query||count>0;
     const list=section.querySelector('.library-list');if(list)list.hidden=!!query&&count===0;
   });
 }
 function render(){
-  const authenticated = !!window.DPC_USER;
+  document.body.classList.toggle('auth-view', !window.DPC_USER);
   let {name, id} = currentRoute();
-  document.body.classList.toggle('auth-view', !authenticated && name === 'compte');
-  // Les visiteurs peuvent découvrir le catalogue et les pages publiques.
-  // Les espaces personnels restent strictement réservés aux sessions Supabase valides.
-  const publicRoutes = ['accueil','boutique','produit','apropos','support','mentions','confidentialite'];
-  if (!authenticated && !publicRoutes.includes(name)) {
-    name = 'compte'; id = undefined;
-    if (location.hash !== '#compte') location.hash = '#compte';
-  }
-  document.body.classList.toggle('home-view', name === 'accueil');
-  const mobileNav = document.querySelector('.mobile-nav');
-  mobileNav.hidden = false;
-  mobileNav.querySelectorAll('[data-route]').forEach(link => {
-    const visitorCanSee = ['accueil','boutique','compte'].includes(link.dataset.route);
-    const visible = authenticated || visitorCanSee;
-    link.hidden = !visible;
-    link.style.display = visible ? '' : 'none';
-  });
-  mobileNav.style.gridTemplateColumns = authenticated ? '' : 'repeat(3,minmax(0,1fr))';
+  const publicInfoRoutes = ['apropos','support','mentions','confidentialite'];
+  if (!window.DPC_USER && name !== 'compte' && !publicInfoRoutes.includes(name)) { if (dpcAuthReady) location.hash = '#compte'; name = 'compte'; id = undefined; }
+  document.querySelector('.mobile-nav').hidden = !window.DPC_USER;
   let html;
   if (name === 'produit') html = pageDetail(id);
   else if (name === 'lecteur') html = pagePlayer(id);
   else html = (ROUTES[name] || pageHome)();
   $('#app').innerHTML = html;
-  if(name==='bibliotheque') updateLibraryView('all');
   if(dpcQueue.length)updatePersistentPlayer();
   if(window.DPC_CLEAR_ERROR) window.DPC_CLEAR_ERROR();
   const key = NAV_FOR[name] || 'accueil';
@@ -1061,26 +821,6 @@ async function setupPushNotifications(){
   else if(Notification.permission==='granted'){status.textContent='Autorisation accordée. Terminez l’activation pour enregistrer cet appareil.';btn.textContent='Finaliser l’activation';}
  }catch(e){console.error('Vérification push :',e);status.textContent='Enregistrement incomplet : '+(e.message||'réessayez.');}
 }
-async function loadDpcNotifications(){
- const host=$('#dpcNotificationList');
- if(!host||!DPC||!window.DPC_USER)return;
- host.innerHTML='<p class="notification-status">Chargement…</p>';
- const {data,error}=await DPC.from('dpc_notifications')
-  .select('id,title,body,notification_type,created_at,read_at,data')
-  .eq('user_id',window.DPC_USER.id).order('created_at',{ascending:false}).limit(30);
- if(!host.isConnected)return;
- if(error){host.innerHTML='<p class="notification-status">Historique momentanément indisponible.</p>';console.warn('DPC notifications:',error.message);return;}
- if(!data?.length){host.innerHTML='<div class="dpc-notification-empty">Aucune notification pour le moment.</div>';return;}
- host.innerHTML=data.map(n=>'<article class="dpc-notification-item '+(n.read_at?'is-read':'is-unread')+'"><div class="dpc-notification-copy"><strong>'+esc(n.title)+'</strong><p>'+esc(n.body)+'</p><small>'+new Date(n.created_at).toLocaleString('fr-FR')+'</small></div>'+(n.read_at?'':'<button type="button" class="dpc-notification-read" data-notification-read="'+esc(n.id)+'">Marquer comme lue</button>')+'</article>').join('');
-}
-document.addEventListener('click',async e=>{
- const button=e.target.closest('[data-notification-read]');
- if(!button||!DPC||!window.DPC_USER)return;
- button.disabled=true;
- const {error}=await DPC.from('dpc_notifications').update({read_at:new Date().toISOString()}).eq('id',button.dataset.notificationRead).eq('user_id',window.DPC_USER.id);
- if(error){button.disabled=false;toast('Impossible de mettre à jour cette notification.');return;}
- await loadDpcNotifications();
-});
 async function togglePushNotifications(){
  const btn=$('#enablePushBtn'),status=$('#pushStatus');if(!btn||!status||!window.DPC_USER||!DPC)return;btn.disabled=true;
  try{
@@ -1123,18 +863,8 @@ function toast(msg){
   clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2200);
 }
 
-async function claimFreeProduct(id,button){
-  if(!DPC||!window.DPC_USER)return toast('Connectez-vous pour obtenir ce titre gratuitement.');
-  if(isOwned(id))return toast('Ce titre est déjà dans votre bibliothèque.');
-  if(button){button.disabled=true;button.textContent='Ajout…';}
-  const {data,error}=await DPC.functions.invoke('dpc-free-claim',{body:{product_id:String(id)}});
-  if(error||data?.error){if(button){button.disabled=false;button.textContent='Obtenir gratuitement';}return toast(data?.error||error?.message||'Impossible d’obtenir ce titre.');}
-  await syncDpcSession();await loadDpcCatalog();toast(data?.already_owned?'Ce titre est déjà dans votre bibliothèque.':'Titre ajouté gratuitement à votre bibliothèque.');render();
-}
 function addToCart(id){
-  if(!window.DPC_USER){authMode='signup';location.hash='#compte';toast('Créez un compte ou connectez-vous pour continuer votre achat.');return;}
   id = String(id);
-  if(pid(id)?.isFree)return toast('Ce titre est gratuit : utilisez « Obtenir gratuitement ».');
   if (isOwned(id)) return toast('Vous possédez déjà ce contenu.');
   if (state.cart.includes(id)) return toast('Déjà dans votre panier.');
   state.cart.push(id); persist();
@@ -1162,45 +892,13 @@ function tick(){
 document.addEventListener('click', async e => {
   const libraryFilter=e.target.closest('[data-library-filter]');
   if(libraryFilter){document.querySelectorAll('[data-library-filter]').forEach(b=>b.setAttribute('aria-pressed',b===libraryFilter?'true':'false'));updateLibraryView(libraryFilter.dataset.libraryFilter);return;}
-  const t = e.target.closest('[data-add],[data-free-claim],[data-remove],[data-clear-cart],[data-saspay-pay],[data-invoice-print],[data-favorite],[data-filter],[data-artist],[data-pay],[data-clear],[data-offline],[data-toggle],[data-prev],[data-next],[data-track],[data-player-track],[data-player-prev],[data-player-next],[data-player-repeat],[data-player-shuffle],[data-player-open],[data-player-menu-toggle],[data-player-menu-close],[data-player-collapse],[data-player-minimize],[data-player-restore],[data-player-close],[data-player-play]');
+  const t = e.target.closest('[data-add],[data-remove],[data-clear-cart],[data-saspay-pay],[data-invoice-print],[data-favorite],[data-filter],[data-artist],[data-pay],[data-clear],[data-offline],[data-toggle],[data-prev],[data-next],[data-track],[data-player-track],[data-player-prev],[data-player-next],[data-player-repeat],[data-player-shuffle],[data-player-open],[data-player-collapse],[data-player-minimize],[data-player-restore],[data-player-close],[data-player-play]');
   if (!t) return;
-  if (t.dataset.freeClaim !== undefined) return claimFreeProduct(t.dataset.freeClaim,t);
   if (t.dataset.add !== undefined) return addToCart(t.dataset.add);
   if (t.dataset.remove !== undefined){ state.cart = state.cart.filter(id => String(id) !== String(t.dataset.remove) && !isOwned(id)); persist(); return render(); }
   if (t.dataset.clearCart !== undefined){ state.cart=[]; persist(); toast('Panier vidé.'); return render(); }
   if (t.dataset.invoicePrint !== undefined){ return printDpcInvoice(t.dataset.invoicePrint); }
-  function dpcPaymentCountryHint(){
-  try{
-    const tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';
-    const byZone={
-      'Africa/Bamako':'ML','Africa/Abidjan':'CI','Africa/Dakar':'SN','Africa/Ouagadougou':'BF',
-      'Africa/Niamey':'NE','Africa/Lome':'TG','Africa/Porto-Novo':'BJ','Africa/Conakry':'GN',
-      'Africa/Monrovia':'LR','Africa/Freetown':'SL','Africa/Accra':'GH','Africa/Lagos':'NG',
-      'Africa/Douala':'CM','Africa/Kinshasa':'CD','Africa/Nairobi':'KE','Africa/Kampala':'UG',
-      'Africa/Dar_es_Salaam':'TZ','Africa/Maputo':'MZ','Africa/Cairo':'EG','Africa/Casablanca':'MA',
-      'Africa/Tunis':'TN','Africa/Algiers':'DZ','Africa/Tripoli':'LY','Africa/Khartoum':'SD',
-      'Africa/Johannesburg':'ZA','Europe/Paris':'FR','Europe/Brussels':'BE','Europe/London':'GB',
-      'America/New_York':'US','America/Los_Angeles':'US','America/Toronto':'CA'
-    };
-    if(byZone[tz])return byZone[tz];
-    const locale=Intl.DateTimeFormat().resolvedOptions().locale||navigator.language||'';
-    const match=locale.match(/[-_]([A-Z]{2})(?:$|[-_])/);
-    return match?match[1]:'';
-  }catch{return '';}
-}
-
-if (t.dataset.saspayPay !== undefined) {
-    if(dpcPaymentCountryHint()==='ML'){
-      if(!DPC||!window.DPC_USER)return toast('Connectez-vous pour effectuer un paiement.');
-      const manualProducts=state.cart.filter(id=>!isOwned(id)).map(pid).filter(Boolean);
-      if(!manualProducts.length)return toast('Votre panier est vide.');
-      const validManual=manualProducts.every(p=>/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(p.id)));
-      if(!validManual)return toast('Un article du panier est invalide. Actualisez la boutique.');
-      t.disabled=true;const oldText=t.textContent;t.textContent='Chargement des paiements…';
-      try{await openDpcManualPaymentModal(manualProducts)}catch(err){toast(err.message||'Paiement manuel indisponible.')}
-      finally{t.disabled=false;t.textContent=oldText}
-      return;
-    }
+  if (t.dataset.saspayPay !== undefined) {
     if (!DPC || !window.DPC_USER) return toast('Connectez-vous pour effectuer un paiement.');
     const products=state.cart.filter(id=>!isOwned(id)).map(pid).filter(Boolean);
     if(!products.length)return toast('Votre panier est vide.');
@@ -1208,8 +906,7 @@ if (t.dataset.saspayPay !== undefined) {
     if(!valid)return toast('Un article du panier est invalide. Actualisez la boutique.');
     t.disabled=true;const original=t.textContent;t.textContent='Préparation du paiement…';
     try{
-      const country_code=dpcPaymentCountryHint();
-      const {data,error}=await DPC.functions.invoke('dpc-saspay-checkout',{body:{product_ids:products.map(p=>p.id),country_code}});
+      const {data,error}=await DPC.functions.invoke('dpc-saspay-checkout',{body:{product_ids:products.map(p=>p.id)}});
       if(error||!data?.checkout_url)throw new Error(data?.error||error?.message||'Impossible de préparer le paiement.');
       location.assign(data.checkout_url);
     }catch(err){t.disabled=false;t.textContent=original;toast(err.message||'Paiement indisponible.');}
@@ -1226,16 +923,13 @@ if (t.dataset.saspayPay !== undefined) {
     return downloadDpcProductOffline(id,t);
   }
   if(t.dataset.playerOpen!==undefined){const productId=dpcQueue[dpcQueueIndex]?.productId||dpcCurrentProductId;if(productId)location.hash='#lecteur/'+productId;return;}
-  if(t.dataset.playerMenuToggle!==undefined){const drawer=$('#fullPlayerLibraryMenu'),backdrop=$('.full-player-drawer-backdrop'),open=drawer?.classList.contains('is-open');if(!drawer||!backdrop)return;drawer.classList.toggle('is-open',!open);drawer.setAttribute('aria-hidden',String(open));drawer.inert=open;backdrop.hidden=open;t.setAttribute('aria-expanded',String(!open));return;}
-  if(t.dataset.playerMenuClose!==undefined){const drawer=$('#fullPlayerLibraryMenu'),backdrop=$('.full-player-drawer-backdrop'),toggle=$('[data-player-menu-toggle]');if(drawer){drawer.classList.remove('is-open');drawer.setAttribute('aria-hidden','true');drawer.inert=true;}if(backdrop)backdrop.hidden=true;if(toggle){toggle.setAttribute('aria-expanded','false');toggle.focus?.();}return;}
-
   if(t.dataset.playerShuffle!==undefined)return toggleDpcShuffle();
   if(t.dataset.playerCollapse!==undefined){location.hash='#bibliotheque';return;}
   if(t.dataset.playerMinimize!==undefined){dpcPlayerMinimized=true;updatePersistentPlayer();return;}
   if(t.dataset.playerRestore!==undefined){dpcPlayerMinimized=false;updatePersistentPlayer();return;}
   if(t.dataset.playerClose!==undefined){clearPersistentPlayer();toast('Lecteur fermé.');return;}
   if(t.dataset.playerPlay!==undefined){const audio=$('#dpcAudio');if(audio?.paused)audio.play().catch(()=>{});else audio?.pause();return;}
-  if (t.dataset.playerTrack !== undefined){const drawer=$('#fullPlayerLibraryMenu'),backdrop=$('.full-player-drawer-backdrop'),toggle=$('[data-player-menu-toggle]');if(drawer){drawer.classList.remove('is-open');drawer.setAttribute('aria-hidden','true');drawer.inert=true;}if(backdrop)backdrop.hidden=true;if(toggle)toggle.setAttribute('aria-expanded','false');return playDpcTrack(Number(t.dataset.playerTrack),true);}
+  if (t.dataset.playerTrack !== undefined){return playDpcTrack(Number(t.dataset.playerTrack),true);}
   if(t.dataset.playerPrev!==undefined)return playPreviousTrack();
   if(t.dataset.playerNext!==undefined)return playNextTrack();
   if(t.dataset.playerRepeat!==undefined)return cycleRepeatMode();
@@ -1249,7 +943,6 @@ if (t.dataset.saspayPay !== undefined) {
 });
 
 document.addEventListener('input', e => {
-  
   if(e.target.id==='librarySearch'){updateLibraryView();return;}
   if(e.target.id==='playerSeek'||e.target.id==='fullPlayerSeek'){
     const audio=$('#dpcAudio');
@@ -1278,7 +971,6 @@ document.addEventListener('click',e=>{
  const selected=tab.dataset.accountTab;
  page.querySelectorAll('[data-account-tab]').forEach(b=>{const active=b===tab;b.classList.toggle('is-active',active);b.setAttribute('aria-selected',active?'true':'false');});
  page.querySelectorAll('[data-account-panel]').forEach(p=>{const active=p.dataset.accountPanel===selected;p.hidden=!active;p.classList.toggle('is-active',active);});
- if(selected==='notifications')loadDpcNotifications();
 });
 document.addEventListener('change',e=>{
  if(e.target.id!=='avatarFile')return;
@@ -1303,7 +995,7 @@ document.addEventListener('change',e=>{
 });
 // Account actions use delegated events so they survive re-rendering.
 document.addEventListener('click',e=>{const b=e.target.closest('#showProfileEditor');if(!b)return;const form=document.getElementById('profileForm');if(!form)return;const opening=form.hidden;form.hidden=!opening;b.setAttribute('aria-expanded',opening?'true':'false');b.textContent=opening?'Fermer la modification':'Modifier mon profil';if(opening)form.querySelector('input[name="full_name"]')?.focus();});
-document.addEventListener('click',async e=>{const b=e.target.closest('#logoutBtn');if(!b)return;e.preventDefault();b.disabled=true;b.textContent='Déconnexion…';const uid=window.DPC_USER?.id;if(uid)try{localStorage.removeItem('dpc_playback_'+uid);}catch{}++dpcSessionSyncVersion;window.DPC_USER=null;dpcAuthReady=true;clearPersistentPlayer();dpcAutoPlayerKey=null;state.profile=null;state.favorites=[];state.owned=[];state.loyaltyPoints=0;state.cart=[];persist();authMode='login';location.hash='#compte';render();try{localStorage.setItem('dpc_signout_origin','bouton-deconnexion');const {error}=await DPC.auth.signOut({scope:'local'});if(error)throw error;toast('Vous êtes déconnecté.');}catch(err){toast(err.message||'Déconnexion impossible.');syncDpcSession();}});
+document.addEventListener('click',async e=>{const b=e.target.closest('#logoutBtn');if(!b)return;e.preventDefault();b.disabled=true;b.textContent='Déconnexion…';try{const {error}=await DPC.auth.signOut({scope:'local'});if(error)throw error;window.DPC_USER=null;clearPersistentPlayer();dpcAutoPlayerKey=null;state.profile=null;state.favorites=[];state.owned=[];authMode='login';render();toast('Vous êtes déconnecté.');}catch(err){b.disabled=false;b.textContent='Se déconnecter';toast(err.message||'Déconnexion impossible.');}});
 document.addEventListener('submit',async e=>{
   if(e.target.id!=='reviewForm')return;
   e.preventDefault();
@@ -1328,9 +1020,9 @@ document.addEventListener('submit',async e=>{
   let avatar_url=state.profile?.avatar_url||window.DPC_USER.user_metadata?.avatar_url||null;
   if(file){
    if(!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>3145728)throw new Error('Photo invalide (JPG, PNG ou WebP, 3 Mo maximum).');
-   const normalizedAvatar=await dpcNormalizeImage(file,512,512),ext=normalizedAvatar.type==='image/webp'?'webp':'png',path=window.DPC_USER.id+'/profile-'+crypto.randomUUID()+'.'+ext;
+   const ext=file.type==='image/png'?'png':file.type==='image/webp'?'webp':'jpg',path=window.DPC_USER.id+'/profile-'+crypto.randomUUID()+'.'+ext;
    // Nouveau chemin à chaque photo : évite l'écrasement Storage (upsert) qui déclenche des droits supplémentaires.
-   const up=await DPC.storage.from('dpc-avatars').upload(path,normalizedAvatar,{upsert:false,contentType:normalizedAvatar.type,cacheControl:'3600'});
+   const up=await DPC.storage.from('dpc-avatars').upload(path,file,{upsert:false,contentType:file.type,cacheControl:'3600'});
    if(up.error)throw up.error;
    avatar_url=DPC.storage.from('dpc-avatars').getPublicUrl(path).data.publicUrl+'?v='+Date.now();
   }
@@ -1357,7 +1049,7 @@ document.addEventListener('submit',async e=>{
 });
 /* ---------- Installation PWA : invitation à chaque visite ---------- */
 const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-const isStandalone = ['standalone','fullscreen','minimal-ui'].some(mode => window.matchMedia(`(display-mode: ${mode})`).matches) || navigator.standalone === true || new URLSearchParams(window.location.search).get('source') === 'pwa';
+const isStandalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 let installPromptAvailable = false;
 
 function setupInstall(){
@@ -1408,47 +1100,31 @@ function setupInstall(){
     action.textContent = 'Installer maintenant';
     action.hidden = false;
     help.hidden = true;
-    show();
   });
   window.addEventListener('appinstalled', () => { hide(); localStorage.setItem('dpc_pwa_installed','1'); if(window.DPC_USER)setTimeout(maybePromptPushOnboarding,800); });
-  if (isIOS) show();
+  show();
 }
 
 /* ---------- Supabase : authentification et catalogue ---------- */
-// Stockage d'authentification tolérant aux restrictions de certains PWA/navigateurs.
-const dpcAuthMemoryStorage=new Map();
-const dpcSafeStorage={
-  get:(storage,key)=>{try{return storage.getItem(key);}catch(error){console.warn('Stockage DPC inaccessible:',error);return null;}},
-  set:(storage,key,value)=>{try{storage.setItem(key,value);return true;}catch(error){console.warn('Écriture stockage DPC refusée:',error);return false;}},
-  remove:(storage,key)=>{try{storage.removeItem(key);}catch(error){console.warn('Suppression stockage DPC refusée:',error);}}
-};
 const dpcAuthStorage={
   getItem:async key=>{
-    const remember=dpcSafeStorage.get(localStorage,'dpc_remember_session')!=='false';
-    const stored=remember?(dpcSafeStorage.get(localStorage,key)??dpcSafeStorage.get(sessionStorage,key)):dpcSafeStorage.get(sessionStorage,key);
-    return stored??dpcAuthMemoryStorage.get(key)??null;
+    const remember=localStorage.getItem('dpc_remember_session')!=='false';
+    if(remember)return localStorage.getItem(key) ?? sessionStorage.getItem(key);
+    localStorage.removeItem(key);
+    return sessionStorage.getItem(key);
   },
   setItem:async(key,value)=>{
-    dpcAuthMemoryStorage.set(key,value);
-    if(dpcSafeStorage.get(localStorage,'dpc_remember_session')==='false'){
-      dpcSafeStorage.set(sessionStorage,key,value);
-      dpcSafeStorage.remove(localStorage,key);
-    }else dpcSafeStorage.set(localStorage,key,value);
+    if(localStorage.getItem('dpc_remember_session')==='false'){
+      sessionStorage.setItem(key,value);
+      localStorage.removeItem(key);
+    }else localStorage.setItem(key,value);
   },
-  removeItem:async key=>{
-    dpcAuthMemoryStorage.delete(key);
-    dpcSafeStorage.remove(localStorage,key);
-    dpcSafeStorage.remove(sessionStorage,key);
-  }
+  removeItem:async key=>{localStorage.removeItem(key);sessionStorage.removeItem(key);}
 };
 const DPC = window.supabase && window.DPC_SUPABASE_URL && window.DPC_SUPABASE_KEY
   ? window.supabase.createClient(window.DPC_SUPABASE_URL, window.DPC_SUPABASE_KEY,{auth:{storage:dpcAuthStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}) : null;
-// Diagnostic temporaire : identifie l'origine d'un signOut côté application.
-if(DPC){const dpcOriginalSignOut=DPC.auth.signOut.bind(DPC.auth);DPC.auth.signOut=async(...args)=>{try{const stack=String(new Error().stack||'');const source=localStorage.getItem('dpc_signout_origin')||'appel-externe-ou-indirect';localStorage.removeItem('dpc_signout_origin');localStorage.setItem('dpc_signout_diag',source+'|'+new Date().toISOString());localStorage.setItem('dpc_signout_stack',stack);console.warn('[DPC AUTH DIAGNOSTIC] signOut déclenché:',source,stack);}catch{}return dpcOriginalSignOut(...args);};}
 window.DPC_USER = null;
 let dpcAuthReady = !DPC;
-// Évite qu'une lecture de session au démarrage efface l'écran pendant la connexion.
-let dpcLoginInProgress = false;
 async function queueOwnedPlayer(){
   if(!DPC||!window.DPC_USER||!state.owned.length||!CATALOG.length||dpcAutoPlayerLoading)return;
   const ids=state.owned.map(String).sort(),key=window.DPC_USER.id+':'+ids.join(',');
@@ -1457,88 +1133,27 @@ async function queueOwnedPlayer(){
   try{await loadPlayerTracks(ids[0],true);if(dpcQueue.length)dpcAutoPlayerKey=key;}
   finally{dpcAutoPlayerLoading=false;}
 }
-async function dpcPresencePing(){
-  if(!DPC||!window.DPC_USER)return true;
-  try{
-    const {error}=await DPC.rpc('dpc_touch_last_seen');
-    if(!error)return true;
-    if(/Compte suspendu/i.test(error.message||'')){
-      window.DPC_USER=null;
-      localStorage.setItem('dpc_signout_origin','compte-suspendu-presence');
-      await DPC.auth.signOut({scope:'local'});
-      dpcAuthReady=true;
-      location.hash='#compte';
-      toast('Votre compte a été suspendu. Contactez le support DELIVREPARCHRIST.');
-      render();
-      return false;
-    }
-    // Une erreur réseau ou technique de présence ne doit pas bloquer une
-    // authentification déjà validée par Supabase. Les règles RLS restent actives.
-    console.warn('Vérification de présence DPC indisponible :',error.message);
-    return true;
-  }catch(error){
-    console.warn('Vérification de présence DPC interrompue :',error);
-    return true;
-  }
-}
 async function syncDpcSession(){
-  // Une synchronisation de démarrage ne doit jamais concurrencer une connexion manuelle.
-  if(dpcLoginInProgress)return;
   if(!DPC){dpcAuthReady=true;return;}
-  const syncVersion=++dpcSessionSyncVersion;
-  try{
-    const {data:{session}}=await DPC.auth.getSession();
-    if(syncVersion!==dpcSessionSyncVersion)return;
-    if(dpcLoginInProgress&&!session?.user){dpcAuthReady=true;return;}
-    // Ne jamais effacer un utilisateur déjà authentifié à cause d'une lecture de session
-    // momentanément vide (stockage mobile/sessionStorage encore en cours de synchronisation).
-    if(session?.user){
-      window.DPC_USER=session.user;
-      // Le premier rendu peut afficher Connexion avant la fin de getSession() sur PWA.
-      // Si la session existe, rétablir Accueil une seule fois au démarrage.
-      if(dpcStartupRoutePending){dpcStartupRoutePending=false;if(location.hash==='#compte')location.hash='#accueil';}
-    }
-    else if(window.DPC_USER){dpcAuthReady=true;console.warn('Session DPC temporairement indisponible : utilisateur connecté conservé.');return;}
-    else window.DPC_USER=null;
-    dpcAuthReady=true;
-    if(!window.DPC_USER){
-      clearPersistentPlayer();dpcAutoPlayerKey=null;
-      state.profile=null;state.owned=[];state.favorites=[];state.loyaltyPoints=0;state.cart=[];persist();
-      // Une session absente ne doit pas renvoyer les visiteurs vers Connexion
-      // lorsqu'ils consultent une page publique (Accueil, Boutique, fiche produit…).
-      const publicRoutes=['accueil','boutique','produit','apropos','support','mentions','confidentialite'];
-      const currentName=currentRoute().name;
-      if(!publicRoutes.includes(currentName))location.hash='#compte';
-      const pf=document.getElementById('profileForm');
-      const authForm=document.getElementById('loginForm')||document.getElementById('signupForm');
-      if(publicRoutes.includes(currentName)||(!authForm&&(!pf||pf.hidden)))render();
-      return;
-    }
-    const uid=window.DPC_USER.id;
-    if(!await dpcPresencePing()||syncVersion!==dpcSessionSyncVersion)return;
-    const [pr,pu,fa,ll]=await Promise.all([DPC.from('profiles').select('full_name,phone,avatar_url').eq('id',uid).maybeSingle(),DPC.from('purchases').select('product_id').eq('user_id',uid),DPC.from('favorite_products').select('product_id').eq('user_id',uid),DPC.from('dpc_loyalty_ledger').select('points').eq('user_id',uid)]);
-    if(syncVersion!==dpcSessionSyncVersion||window.DPC_USER?.id!==uid)return;
-    state.profile=pr.data||null;state.loyaltyPoints=ll.error?state.loyaltyPoints:(ll.data||[]).reduce((sum,row)=>sum+Number(row.points||0),0);state.owned=pu.error?store.get('dpc_owned',state.owned):(pu.data||[]).map(x=>x.product_id);state.cart=state.cart.filter(id=>!isOwned(id));persist();state.favorites=fa.error?store.get('dpc_favorites',state.favorites):[...new Set([...(fa.data||[]).map(x=>String(x.product_id)),...store.get('dpc_favorites',[]).map(String)])];
-    await refreshDpcOfflineProducts();if(syncVersion!==dpcSessionSyncVersion||window.DPC_USER?.id!==uid)return;
-    if(!state.owned.length){clearPersistentPlayer();dpcAutoPlayerKey=null;}else queueOwnedPlayer();const pf=document.getElementById('profileForm');if(!pf||pf.hidden)render();setTimeout(()=>{if(window.DPC_USER?.id===uid)maybePromptPushOnboarding();},900);
-  }catch(error){console.error('Synchronisation de session DPC:',error);if(syncVersion===dpcSessionSyncVersion)dpcAuthReady=true;}
+  const {data:{session}} = await DPC.auth.getSession();
+  window.DPC_USER = session?.user || null;
+  dpcAuthReady = true;
+  if(!window.DPC_USER && currentRoute().name !== 'compte') location.hash = '#compte';
+  if(window.DPC_USER){const uid=window.DPC_USER.id;const [pr,pu,fa,ll]=await Promise.all([DPC.from('profiles').select('full_name,phone,avatar_url').eq('id',uid).maybeSingle(),DPC.from('purchases').select('product_id').eq('user_id',uid),DPC.from('favorite_products').select('product_id').eq('user_id',uid),DPC.from('dpc_loyalty_ledger').select('points').eq('user_id',uid)]);state.profile=pr.data||null;state.loyaltyPoints=ll.error?state.loyaltyPoints:(ll.data||[]).reduce((sum,row)=>sum+Number(row.points||0),0);state.owned=pu.error?store.get('dpc_owned',state.owned):(pu.data||[]).map(x=>x.product_id);state.cart=state.cart.filter(id=>!isOwned(id));persist();state.favorites=fa.error?store.get('dpc_favorites',state.favorites):[...new Set([...(fa.data||[]).map(x=>String(x.product_id)),...store.get('dpc_favorites',[]).map(String)])];await refreshDpcOfflineProducts();if(!state.owned.length){clearPersistentPlayer();dpcAutoPlayerKey=null;}else queueOwnedPlayer();}else{clearPersistentPlayer();dpcAutoPlayerKey=null;state.profile=null;state.owned=[];state.favorites=[];state.loyaltyPoints=0;}const profileForm=document.getElementById('profileForm');if(!profileForm||profileForm.hidden)render();if(window.DPC_USER)setTimeout(maybePromptPushOnboarding,900);
 }
 async function loadDpcCatalog(){
   if(!DPC) return;
-  const [catalogResult,promoResult,adsResult]=await Promise.all([DPC.from('products').select('id,product_type,title,artist_name,description,price_xof,is_free,cover_path,is_published,sales_count,created_at').eq('is_published',true).order('created_at',{ascending:false}),DPC.from('promotions').select('id,product_id,title,discount_type,discount_value,starts_at,ends_at,popup_enabled,popup_message,popup_frequency').eq('is_active',true).lte('starts_at',new Date().toISOString()).gt('ends_at',new Date().toISOString()),DPC.from('dpc_advertisements').select('id,title,subtitle,image_path,target_url,sort_order').eq('is_active',true).or('starts_at.is.null,starts_at.lte.'+new Date().toISOString()).or('ends_at.is.null,ends_at.gt.'+new Date().toISOString()).order('sort_order',{ascending:true})]);
+  const [catalogResult,promoResult,adsResult]=await Promise.all([DPC.from('products').select('id,product_type,title,artist_name,description,price_xof,cover_path,is_published,sales_count,created_at').eq('is_published',true).order('created_at',{ascending:false}),DPC.from('promotions').select('id,product_id,title,discount_type,discount_value,starts_at,ends_at,popup_enabled,popup_message,popup_frequency').eq('is_active',true).lte('starts_at',new Date().toISOString()).gt('ends_at',new Date().toISOString()),DPC.from('dpc_advertisements').select('id,title,subtitle,image_path,target_url,sort_order').eq('is_active',true).or('starts_at.is.null,starts_at.lte.'+new Date().toISOString()).or('ends_at.is.null,ends_at.gt.'+new Date().toISOString()).order('sort_order',{ascending:true})]);
   const {data,error}=catalogResult;
   if(error){console.warn('Catalogue Supabase:',error.message);const cached=store.get('dpc_catalog_cache',[]);if(cached.length){CATALOG=cached;if(state.owned.length)queueOwnedPlayer();if(['accueil','boutique','bibliotheque','lecteur'].includes(currentRoute().name))render();}return;}window.DPC_ADVERTISEMENTS=(adsResult.data||[]).map(a=>{const target=String(a.target_url||'').trim();let safe='';if(target){try{const u=new URL(target);if(['https:','http:'].includes(u.protocol))safe=u.href;}catch{}}return {...a,target_url:safe,image_url:DPC.storage.from('dpc-ads').getPublicUrl(a.image_path).data.publicUrl};});
   if(data){
     const promoByProduct=new Map((promoResult.data||[]).map(x=>[String(x.product_id),x]));
     const trackResult=data.length?await DPC.from('tracks').select('product_id,title,track_number').in('product_id',data.map(x=>x.id)).order('track_number',{ascending:true}):{data:[]};
     const tracksByProduct=new Map();(trackResult.data||[]).forEach(t=>{const key=String(t.product_id);if(!tracksByProduct.has(key))tracksByProduct.set(key,[]);tracksByProduct.get(key).push({title:t.title,number:t.track_number});});
-    const next=data.map(p=>{const base=Number(p.price_xof)||0,pr=promoByProduct.get(String(p.id));let discounted=base;if(pr){discounted=pr.discount_type==='percentage'?Math.max(1,Math.round(base*(100-Number(pr.discount_value))/100)):Math.max(1,base-Number(pr.discount_value));}const trackList=tracksByProduct.get(String(p.id))||[];return {id:p.id,type:p.product_type,title:p.title,artist:p.artist_name,isFree:p.is_free===true,price:discounted,basePrice:base,promoPrice:discounted<base?discounted:null,promoTitle:pr?.title||'',tracks:trackList.length||1,trackList,art:p.cover_path||'cover-adoration.jpg',desc:p.description||'',salesCount:p.sales_count||0,remote:true};});
+    const next=data.map(p=>{const base=Number(p.price_xof)||0,pr=promoByProduct.get(String(p.id));let discounted=base;if(pr){discounted=pr.discount_type==='percentage'?Math.max(1,Math.round(base*(100-Number(pr.discount_value))/100)):Math.max(1,base-Number(pr.discount_value));}const trackList=tracksByProduct.get(String(p.id))||[];return {id:p.id,type:p.product_type,title:p.title,artist:p.artist_name,price:discounted,basePrice:base,promoPrice:discounted<base?discounted:null,promoTitle:pr?.title||'',tracks:trackList.length||1,trackList,art:p.cover_path||'cover-adoration.jpg',desc:p.description||'',salesCount:p.sales_count||0,remote:true};});
     window.DPC_ACTIVE_POPUPS=(promoResult.data||[]).filter(x=>x.popup_enabled);maybeShowDpcPopup();
     const changed=JSON.stringify(next)!==JSON.stringify(CATALOG),adsChanged=JSON.stringify(window.DPC_ADVERTISEMENTS)!==window.DPC_ADVERTISEMENTS_SNAPSHOT;window.DPC_ADVERTISEMENTS_SNAPSHOT=JSON.stringify(window.DPC_ADVERTISEMENTS);
     CATALOG=next;
-    const previousCartLength=state.cart.length;
-    state.cart=state.cart.filter(id=>!pid(id)?.isFree);
-    if(state.cart.length!==previousCartLength)persist();
     store.set('dpc_catalog_cache',next);
     if(state.owned.length)queueOwnedPlayer();
     if((changed||adsChanged) && ['accueil','boutique','bibliotheque','lecteur'].includes(currentRoute().name)){
@@ -1610,34 +1225,18 @@ function bindDpcForms(){
     if(data.session){window.DPC_USER=data.user;location.hash='#accueil';toast('Compte créé avec succès.');render();}
     else toast('Compte créé. Vérifiez votre e-mail pour confirmer votre adresse.');
   });
-
+  const lf=$('#loginForm'); if(lf) lf.addEventListener('submit',async e=>{
+    e.preventDefault(); if(!DPC) return toast('Connexion serveur indisponible.');
+    const submit=lf.querySelector('[type=submit]'); submit.disabled=true;
+    const f=new FormData(lf);localStorage.setItem('dpc_remember_session',f.get('remember')==='on'?'true':'false');const {data,error}=await DPC.auth.signInWithPassword({email:String(f.get('email')).trim(),password:String(f.get('password'))});
+    submit.disabled=false;
+    if(error) return toast(error.message); window.DPC_USER=data.user; location.hash='#accueil'; await syncDpcSession(); toast('Connexion réussie.');
+  });
 }
-// Gestion déléguée : le formulaire peut être recréé par un rendu PWA sans perdre son submit.
-document.addEventListener('submit',async e=>{
- const form=e.target;
- if(!(form instanceof HTMLFormElement)||form.id!=='loginForm')return;
- e.preventDefault();
- if(!DPC)return toast('Connexion serveur indisponible.');
- const submit=form.querySelector('[type="submit"]');if(!submit||submit.disabled)return;
- submit.disabled=true;const originalLabel=submit.textContent;submit.textContent='Connexion…';
- ++dpcSessionSyncVersion;dpcLoginInProgress=true;
- try{
-  const f=new FormData(form),email=String(f.get('email')||'').trim(),password=String(f.get('password')||'');
-  try{localStorage.setItem('dpc_remember_session',f.get('remember')==='on'?'true':'false');}catch(storageError){console.warn('Préférence de session non enregistrée:',storageError);}
-  const {data,error}=await DPC.auth.signInWithPassword({email,password});
-  if(error){dpcLoginInProgress=false;toast(error.message);return;}
-  if(!data?.user||!data?.session){dpcLoginInProgress=false;toast('Connexion non confirmée par le serveur. Réessayez.');return;}
-  window.DPC_USER=data.session.user||data.user;dpcAuthReady=true;dpcStartupRoutePending=false;
-  location.hash='#accueil';render();toast('Connexion réussie. Bienvenue dans votre espace.');dpcLoginInProgress=false;
-  syncDpcSession().then(()=>{if(window.DPC_USER?.id===data.user.id)render();}).catch(error=>console.warn('Données du compte non synchronisées :',error));
- }catch(error){dpcLoginInProgress=false;console.error('Connexion DPC :',error);toast(error?.message||'Connexion impossible. Vérifiez votre réseau puis réessayez.');}
- finally{if(submit.isConnected){submit.disabled=false;submit.textContent=originalLabel;}}
-});
 const originalRender=render;
 render=function(){originalRender();bindDpcForms();setupHomeCarousel();};
 if(DPC){
-  const dpcSignOutDiag=localStorage.getItem('dpc_signout_diag');if(dpcSignOutDiag){localStorage.removeItem('dpc_signout_diag');setTimeout(()=>toast('Diagnostic déconnexion : '+dpcSignOutDiag.split('|')[0]+' (origine exacte enregistrée)'),1800);}
-  DPC.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){++dpcSessionSyncVersion;window.DPC_USER=null;dpcAuthReady=true;clearPersistentPlayer();dpcAutoPlayerKey=null;state.profile=null;state.owned=[];state.favorites=[];state.loyaltyPoints=0;state.cart=[];persist();location.hash='#compte';render();return;}if(session?.user&&(event==='SIGNED_IN'||event==='INITIAL_SESSION'||event==='TOKEN_REFRESHED')){window.DPC_USER=session.user;dpcAuthReady=true;}if(event==='SIGNED_IN'&&(dpcLoginInProgress||window.DPC_USER?.id===session?.user?.id))return;setTimeout(syncDpcSession,0);});
+  DPC.auth.onAuthStateChange(()=>{setTimeout(syncDpcSession,0)});
   let dpcFocusRefreshAt=0;
   const refreshAfterReturn=()=>{if(document.visibilityState==='hidden'||!window.DPC_USER)return;const profileForm=document.getElementById('profileForm'),avatarInput=document.getElementById('avatarFile');if((profileForm&&!profileForm.hidden)||(avatarInput&&avatarInput.files&&avatarInput.files.length))return;const now=Date.now();if(now-dpcFocusRefreshAt<4000)return;dpcFocusRefreshAt=now;syncDpcSession();};
   window.addEventListener('focus',refreshAfterReturn);
@@ -1651,38 +1250,22 @@ window.addEventListener('beforeunload',()=>saveDpcPlayback(true));
 /* ---------- Démarrage ---------- */
 
 $('#year').textContent = new Date().getFullYear();
-// À chaque lancement du PWA, repartir de l'accueil plutôt que de restaurer l'onglet Profil.
-location.hash = '#accueil';
+if (!location.hash) location.hash = '#compte';
 setupInstall();
 setupPersistentPlayer();
 render();
-if(DPC){syncDpcSession();loadDpcCatalog();setInterval(loadDpcCatalog,60000);setInterval(()=>{if(window.DPC_USER)dpcPresencePing();},120000);}
+if(DPC){syncDpcSession();loadDpcCatalog();setInterval(loadDpcCatalog,60000);}
 
-/* Mises à jour PWA : téléchargement silencieux, aucune recharge forcée.
-   La nouvelle version est mise en attente et sera activée à la prochaine ouverture complète. */
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-  let dpcUpdateRegistration = null;
-  let dpcUpdateCheckInFlight = false;
-
-  const checkDpcUpdates = async () => {
-    if (dpcUpdateCheckInFlight || document.visibilityState !== 'visible') return;
-    dpcUpdateCheckInFlight = true;
-    try {
-      if (!dpcUpdateRegistration) {
-        dpcUpdateRegistration = await navigator.serviceWorker.register('./service-worker.js', {
-          updateViaCache: 'none'
-        });
-      }
-      // Le navigateur télécharge la nouvelle version en arrière-plan.
-      // Ne pas envoyer SKIP_WAITING : cela évite controllerchange et location.reload().
-      await dpcUpdateRegistration.update();
-    } catch (error) {
-      console.warn('DELIVREPARCHRIST : vérification des mises à jour indisponible.', error);
-    } finally {
-      dpcUpdateCheckInFlight = false;
-    }
-  };
-
-  // Première vérification après 15 secondes, puis contrôle silencieux périodique.
-  setInterval(checkDpcUpdates, 3 * 1000);
+/* Mises à jour de l'application : vérification discrète, sans rechargement forcé.
+   Le nouveau Service Worker reste en attente jusqu'à la fermeture naturelle des
+   onglets ouverts. La nouvelle version est active à la prochaine ouverture. */
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js').then(reg=>{
+      reg.update().catch(()=>{});
+      setInterval(()=>{
+        if(document.visibilityState==='visible') reg.update().catch(()=>{});
+      },5*60*1000);
+    }).catch(error=>console.warn('DELIVREPARCHRIST : vérification des mises à jour indisponible.',error));
+  });
 }

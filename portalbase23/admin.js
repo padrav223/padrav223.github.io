@@ -21,14 +21,44 @@ function showLogin(msg=''){ $('#adminView').classList.add('hidden');$('#loginVie
 $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();const b=$('#loginBtn');b.disabled=true;b.textContent='Connexion…';$('#loginError').textContent='';try{const {data,error}=await sb.auth.signInWithPassword({email:$('#email').value.trim(),password:$('#password').value});if(error)throw error;await checkAccess(data.session)}catch(err){$('#loginError').textContent=errorText(err)}finally{b.disabled=false;b.textContent='Se connecter'}});
 $('#logoutBtn').addEventListener('click',async()=>{const {error}=await sb.auth.signOut({scope:'local'});if(error)toast(errorText(error));else{profile=null;showLogin();toast('Déconnexion effectuée.')}});
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.page)));
-async function navigate(page){currentPage=page;document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));const root=$('#page');root.innerHTML='<div class="card spinner">Chargement…</div>';try{if(page==='overview')await overview(root);if(page==='products')await productsPage(root);if(page==='orders')await ordersPage(root);if(page==='customers')await customersPage(root);if(page==='promotions')await promotionsPage(root)}catch(e){root.innerHTML='<div class="notice error">'+esc(errorText(e))+'</div>'}}
+async function navigate(page){currentPage=page;document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));const root=$('#page');root.innerHTML='<div class="card spinner">Chargement…</div>';try{if(page==='overview')await overview(root);if(page==='products')await productsPage(root);if(page==='orders')await ordersPage(root);if(page==='customers')await customersPage(root);if(page==='promotions')await promotionsPage(root);if(page==='notifications')await notificationsPage(root)}catch(e){root.innerHTML='<div class="notice error">'+esc(errorText(e))+'</div>'}}
+async function sendDpcPush(payload){
+ const {data,error}=await sb.functions.invoke('dpc-send-push',{body:payload});
+ if(error)throw error;if(data?.error)throw new Error(data.error);return data||{};
+}
+async function notificationsPage(root){
+ root.innerHTML='<div class="heading"><h1>Notifications push</h1><span class="muted">Envoi aux appareils abonnés</span></div>'+
+ '<div class="card"><p class="muted">Envoyez une annonce aux utilisateurs. Les personnes qui ont autorisé les notifications recevront une alerte même si DPC est fermé ; tous les destinataires verront aussi le message dans leur historique de notifications.</p>'+
+ '<form id="pushForm"><div class="formgrid">'+
+ '<div class="field span2"><label for="pushTitle">Titre de la notification</label><input id="pushTitle" maxlength="100" required placeholder="Ex. Nouveau single disponible"></div>'+
+ '<div class="field span2"><label for="pushBody">Message</label><textarea id="pushBody" maxlength="180" required placeholder="Écrivez votre annonce…"></textarea></div>'+
+ '<div class="field"><label for="pushAudience">Destinataires</label><select id="pushAudience"><option value="all">Tous les utilisateurs</option><option value="customers">Clients</option><option value="publishers">Artistes / éditeurs</option><option value="admins">Administrateurs</option></select></div>'+
+ '<div class="field"><label for="pushUrl">Destination au clic</label><select id="pushUrl"><option value="/#accueil">Accueil DPC</option><option value="/#boutique">Boutique</option><option value="/#bibliotheque">Bibliothèque</option></select></div>'+
+ '</div><div class="toolbar"><button class="btn" id="pushSubmit" type="submit">Envoyer la notification</button></div><p id="pushStatus" class="muted" role="status"></p></form></div>'+
+ '<div class="notice">Les notifications sont envoyées uniquement aux appareils qui ont autorisé les notifications. Les utilisateurs suspendus sont exclus.</div>';
+ $('#pushForm').onsubmit=async e=>{
+  e.preventDefault();const b=$('#pushSubmit'),status=$('#pushStatus');if(b.disabled)return;
+  b.disabled=true;b.textContent='Envoi…';status.textContent='Préparation des destinataires…';
+  try{
+   const result=await sendDpcPush({title:$('#pushTitle').value.trim(),body:$('#pushBody').value.trim(),audience:$('#pushAudience').value,url:$('#pushUrl').value,source:'manual',type:'announcement',tag:'dpc-admin-'+Date.now()});
+   status.textContent='Notification enregistrée pour '+(result.recipients||0)+' compte(s). Push envoyé à '+(result.sent||0)+' appareil(s).';
+   toast('Notification envoyée.');e.target.reset();
+  }catch(err){status.textContent='Échec de l’envoi : '+errorText(err);toast('Impossible d’envoyer la notification.');}
+  finally{b.disabled=false;b.textContent='Envoyer la notification';}
+ };
+}
 async function count(table){const {count,error}=await sb.from(table).select('*',{count:'exact',head:true});if(error)throw error;return count||0}
 async function overview(root){const [p,o,u,b]=await Promise.all([count('products'),count('orders'),count('profiles'),count('purchases')]);const {data:recent,error}=await sb.from('orders').select('id,total_xof,status,created_at').order('created_at',{ascending:false}).limit(6);if(error)throw error;root.innerHTML='<div class="heading"><h1>Vue générale</h1><span class="muted">Bienvenue, '+esc(profile.full_name||'administrateur')+'</span></div><div class="stats">'+[['Publications',p],['Commandes',o],['Comptes',u],['Achats confirmés',b]].map(x=>'<div class="stat"><strong>'+x[1]+'</strong><span>'+x[0]+'</span></div>').join('')+'</div><section class="section"><h2>Commandes récentes</h2>'+ordersTable(recent||[])+'</section><div class="notice">Les données et les actions sont protégées par les règles d’accès Supabase. Ne partagez jamais votre mot de passe ni une clé secrète.</div>'}
 function ordersTable(rows){if(!rows.length)return '<div class="card empty">Aucune commande enregistrée.</div>';return '<div class="tablewrap"><table><thead><tr><th>Référence</th><th>Montant</th><th>État</th><th>Date</th></tr></thead><tbody>'+rows.map(o=>'<tr><td>'+esc(o.id.slice(0,8).toUpperCase())+'</td><td>'+money(o.total_xof)+'</td><td><span class="pill '+(o.status==='paid'?'good':'warn')+'">'+esc(o.status)+'</span></td><td>'+new Date(o.created_at).toLocaleString('fr-FR')+'</td></tr>').join('')+'</tbody></table></div>'}
 async function loadProducts(){const {data,error}=await sb.from('products').select('*').order('created_at',{ascending:false});if(error)throw error;products=data||[];return products}
 async function productsPage(root){await loadProducts();root.innerHTML='<div class="heading"><h1>Musique & publications</h1><button id="newProduct" class="btn">+ Ajouter une publication</button></div><div id="productFormSlot"></div><div class="tablewrap"><table><thead><tr><th>Titre</th><th>Artiste</th><th>Type</th><th>Prix</th><th>Visibilité</th><th>Action</th></tr></thead><tbody>'+products.map(p=>'<tr><td>'+esc(p.title)+'</td><td>'+esc(p.artist_name)+'</td><td>'+esc(p.product_type)+'</td><td>'+money(p.price_xof)+'</td><td><span class="pill '+(p.is_published?'good':'warn')+'">'+(p.is_published?'Publié':'Brouillon')+'</span></td><td><button class="btn secondary" data-toggle="'+p.id+'" data-state="'+p.is_published+'">'+(p.is_published?'Dépublier':'Publier')+'</button></td></tr>').join('')+'</tbody></table></div>';
  $('#newProduct').onclick=()=>productForm($('#productFormSlot'));
- root.querySelectorAll('[data-toggle]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{const {error}=await sb.from('products').update({is_published:b.dataset.state!=='true'}).eq('id',b.dataset.toggle);if(error)throw error;toast('Publication mise à jour.');await productsPage(root)}catch(e){toast(errorText(e));b.disabled=false}});
+ root.querySelectorAll('[data-toggle]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{const publish=b.dataset.state!=='true';const {error}=await sb.from('products').update({is_published:publish}).eq('id',b.dataset.toggle);if(error)throw error;
+   if(publish){
+    const product=products.find(x=>x.id===b.dataset.toggle);
+    try{await sendDpcPush({title:product?.product_type==='album'?'Nouvel album disponible':'Nouveau single disponible',body:(product?.title||'Une nouvelle musique')+' — '+(product?.artist_name||'DELIVREPARCHRIST'),url:'/#boutique',source:'event',type:'new_release',tag:'dpc-release-'+b.dataset.toggle});toast('Publication en ligne et notification envoyée.');}
+    catch(pushError){console.error('DPC release notification failed',pushError);toast('Publication en ligne ; notification non envoyée : '+errorText(pushError));}
+   }else toast('Publication mise à jour.');await productsPage(root)}catch(e){toast(errorText(e));b.disabled=false}});
 }
 function productForm(slot){
  let attempt=null;
@@ -129,7 +159,29 @@ function productForm(slot){
 function safeName(s){return String(s||'fichier').normalize('NFKD').replace(/[^a-zA-Z0-9._-]+/g,'-').slice(-100)||'fichier'}
 async function ordersPage(root){const {data,error}=await sb.from('orders').select('*').order('created_at',{ascending:false}).limit(200);if(error)throw error;root.innerHTML='<div class="heading"><h1>Commandes & paiements</h1><span class="muted">200 dernières commandes maximum</span></div>'+ordersTable(data||[])}
 async function customersPage(root){const {data,error}=await sb.from('profiles').select('id,full_name,phone,role,created_at').order('created_at',{ascending:false}).limit(300);if(error)throw error;root.innerHTML='<div class="heading"><h1>Utilisateurs</h1><span class="muted">'+data.length+' comptes affichés</span></div><div class="tablewrap"><table><thead><tr><th>Nom</th><th>Téléphone</th><th>Rôle</th><th>Inscription</th></tr></thead><tbody>'+data.map(u=>'<tr><td>'+esc(u.full_name)+'</td><td>'+esc(u.phone)+'</td><td><span class="pill">'+esc(u.role)+'</span></td><td>'+new Date(u.created_at).toLocaleDateString('fr-FR')+'</td></tr>').join('')+'</tbody></table></div>'}
-async function promotionsPage(root){const {data,error}=await sb.from('promotions').select('*').order('created_at',{ascending:false});if(error)throw error;root.innerHTML='<div class="heading"><h1>Promotions</h1></div><div class="card"><p class="muted">Les promotions déjà enregistrées dans la base :</p>'+(data.length?'<div class="tablewrap"><table><thead><tr><th>Offre</th><th>Produit</th><th>Début</th><th>Fin</th><th>Active</th></tr></thead><tbody>'+data.map(x=>'<tr><td>'+esc(x.title)+'</td><td>'+esc(x.product_id.slice(0,8))+'</td><td>'+new Date(x.starts_at).toLocaleDateString('fr-FR')+'</td><td>'+new Date(x.ends_at).toLocaleDateString('fr-FR')+'</td><td>'+(x.is_active?'Oui':'Non')+'</td></tr>').join('')+'</tbody></table></div>':'<div class="empty">Aucune promotion enregistrée.</div>')+'</div>'}
+async function promotionsPage(root){
+ const {data,error}=await sb.from('promotions').select('*').order('created_at',{ascending:false});if(error)throw error;
+ root.innerHTML='<div class="heading"><h1>Promotions</h1></div><div class="card"><p class="muted">Activez une promotion pour la rendre visible. Une notification est envoyée lorsqu’elle est activée et que sa période a commencé.</p>'+
+ (data.length?'<div class="tablewrap"><table><thead><tr><th>Offre</th><th>Produit</th><th>Début</th><th>Fin</th><th>État</th><th>Action</th></tr></thead><tbody>'+data.map(x=>'<tr><td>'+esc(x.title)+'</td><td>'+esc(x.product_id.slice(0,8))+'</td><td>'+new Date(x.starts_at).toLocaleDateString('fr-FR')+'</td><td>'+new Date(x.ends_at).toLocaleDateString('fr-FR')+'</td><td><span class="pill '+(x.is_active?'good':'warn')+'">'+(x.is_active?'Active':'Inactive')+'</span></td><td><button class="btn secondary" data-promo-toggle="'+x.id+'" data-active="'+x.is_active+'">'+(x.is_active?'Désactiver':'Activer')+'</button></td></tr>').join('')+'</tbody></table></div>':'<div class="empty">Aucune promotion enregistrée.</div>')+'</div>';
+ root.querySelectorAll('[data-promo-toggle]').forEach(b=>b.onclick=async()=>{
+  b.disabled=true;const next=b.dataset.active!=='true';
+  try{
+   const {error}=await sb.from('promotions').update({is_active:next}).eq('id',b.dataset.promoToggle);if(error)throw error;
+   if(next){
+    const promo=data.find(x=>x.id===b.dataset.promoToggle);
+    const now=Date.now(),starts=new Date(promo.starts_at).getTime(),ends=new Date(promo.ends_at).getTime();
+    if(starts<=now&&ends>now){
+     try{
+      const {data:product}=await sb.from('products').select('title,artist_name').eq('id',promo.product_id).maybeSingle();
+      await sendDpcPush({title:'Nouvelle promotion sur DPC',body:(promo.title||'Offre spéciale')+(product?.title?' — '+product.title:''),url:'/#boutique',source:'event',type:'promotion',tag:'dpc-promo-'+promo.id});
+      toast('Promotion activée et notification envoyée.');
+     }catch(pushError){toast('Promotion activée ; notification non envoyée : '+errorText(pushError));}
+    }else toast('Promotion activée. Elle est programmée pour une date ultérieure.');
+   }else toast('Promotion désactivée.');
+   await promotionsPage(root);
+  }catch(e){toast(errorText(e));b.disabled=false}
+ });
+}
 sb.auth.onAuthStateChange((_event,session)=>{if(session)checkAccess(session);else if(profile){profile=null;showLogin()}});
 sb.auth.getSession().then(({data})=>checkAccess(data.session));
 })();
