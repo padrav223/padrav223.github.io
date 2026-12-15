@@ -150,8 +150,8 @@ function pageLibrary(){
   }).join('')+'</div>':'<div class="library-empty-inline">Aucun contenu dans cette catégorie pour le moment.</div>';
   const empty='<div class="empty library-empty"><div class="ico">♫</div><h2>Votre bibliothèque vous attend</h2><p>Les albums et singles achetés apparaîtront ici. Découvrez les artistes et vos premières musiques.</p><a class="btn btn-primary" href="#boutique">Découvrir la musique</a></div>';
   const favHtml=favs.length?'<div class="list library-list">'+favs.map(p=>'<div class="row library-row" data-library-item data-library-search="'+esc((p.title+' '+p.artist).toLocaleLowerCase('fr'))+'">'+thumb(p)+'<div class="info"><b>'+esc(p.title)+'</b><span>'+esc(p.artist)+'</span><a class="link" href="#produit/'+p.id+'">Voir le titre</a></div><button class="favorite-btn" type="button" data-favorite="'+p.id+'" aria-pressed="true" aria-label="Retirer des favoris">♥</button></div>').join('')+'</div>':'<div class="library-empty-inline">Ajoutez des titres à vos favoris depuis la boutique pour les retrouver ici.</div>';
-  const filters=[['all','Tout'],['album','Albums'],['single','Singles'],['instrumental','Instrumentales'],['favorite','Favoris']].map(([k,l],i)=>'<button type="button" class="library-filter" data-library-filter="'+k+'" aria-pressed="'+(i===0?'true':'false')+'">'+l+'</button>').join('');
-  return head+'<section class="library-tools"><label class="library-search"><span aria-hidden="true">⌕</span><input id="librarySearch" type="search" placeholder="Rechercher dans ma bibliothèque" aria-label="Rechercher dans ma bibliothèque"></label><div class="library-filters" role="group" aria-label="Filtrer la bibliothèque">'+filters+'</div></section>'
+  const filters='<select class="library-filter-select" id="libraryCategoryFilter" aria-label="Choisir une catégorie de bibliothèque"><option value="album">Albums</option><option value="single">Singles</option><option value="instrumental">Instrumentales</option></select>';
+  return head+'<section class="library-tools"><label class="library-search"><span aria-hidden="true">⌕</span><input id="librarySearch" type="search" placeholder="Rechercher dans ma bibliothèque" aria-label="Rechercher dans ma bibliothèque"></label><div class="library-filters">'+filters+'</div></section>'
     +(owned.length?'<section class="library-section" data-library-section="album"><div class="head"><div><h2>Mes albums</h2><small>Vos albums achetés</small></div><span class="account-count">'+albums.length+'</span></div>'+renderOwned(albums)+'<p class="library-no-results" hidden>Aucun résultat pour cette recherche.</p></section><section class="library-section" data-library-section="single"><div class="head"><div><h2>Mes singles</h2><small>Vos titres achetés</small></div><span class="account-count">'+singles.length+'</span></div>'+renderOwned(singles)+'<p class="library-no-results" hidden>Aucun résultat pour cette recherche.</p></section><section class="library-section" data-library-section="instrumental"><div class="head"><div><h2>Mes instrumentales</h2><small>Vos beats achetés</small></div><span class="account-count">'+instrumentals.length+'</span></div>'+renderOwned(instrumentals)+'<p class="library-no-results" hidden>Aucun résultat pour cette recherche.</p></section>':'<section class="library-section">'+empty+'</section>')
     +'<section class="library-section" data-library-section="favorite"><div class="head"><div><h2>Mes favoris</h2><small>Les titres à retrouver facilement</small></div><span class="account-count">'+favs.length+'</span></div>'+favHtml+'<p class="library-no-results" hidden>Aucun résultat pour cette recherche.</p></section>';
 }
@@ -747,8 +747,8 @@ function currentRoute(){
 function stopPlayer(){ clearInterval(timer); timer = null; playing = false; }
 
 function updateLibraryView(selected){
-  const active=document.querySelector('[data-library-filter][aria-pressed="true"]');
-  const filter=selected||active?.dataset.libraryFilter||'all';
+  const picker=document.querySelector('#libraryCategoryFilter');
+  const filter=selected||picker?.value||'album';
   const query=String($('#librarySearch')?.value||'').trim().toLocaleLowerCase('fr');
   document.querySelectorAll('[data-library-section]').forEach(section=>{
     const type=section.dataset.librarySection,visible=filter==='all'||filter===type;
@@ -763,6 +763,7 @@ function render(){
   let {name, id} = currentRoute();
   document.body.classList.toggle('auth-view', !window.DPC_USER);
   document.body.classList.toggle('auth-home-view', !window.DPC_USER && name==='accueil');
+  document.body.classList.toggle('dpc-home-page', name==='accueil');
   // Mode visiteur : découverte en lecture seule (accueil, boutique, fiches produit).
   // Les espaces personnels et actions réservées restent derrière l'authentification.
   if (!window.DPC_USER && !['accueil','boutique','produit','compte'].includes(name)) {
@@ -913,8 +914,6 @@ function tick(){
 /* ---------- Événements ---------- */
 
 document.addEventListener('click', async e => {
-  const libraryFilter=e.target.closest('[data-library-filter]');
-  if(libraryFilter){document.querySelectorAll('[data-library-filter]').forEach(b=>b.setAttribute('aria-pressed',b===libraryFilter?'true':'false'));updateLibraryView(libraryFilter.dataset.libraryFilter);return;}
   const t = e.target.closest('[data-add],[data-remove],[data-clear-cart],[data-saspay-pay],[data-invoice-print],[data-favorite],[data-filter],[data-artist],[data-pay],[data-clear],[data-offline],[data-toggle],[data-prev],[data-next],[data-track],[data-player-track],[data-player-prev],[data-player-next],[data-player-repeat],[data-player-shuffle],[data-player-open],[data-player-collapse],[data-player-minimize],[data-player-restore],[data-player-close],[data-player-play]');
   if (!t) return;
   if (t.dataset.add !== undefined) return addToCart(t.dataset.add);
@@ -965,6 +964,7 @@ document.addEventListener('click', async e => {
   if (t.dataset.track !== undefined){ trackIdx = Number(t.dataset.track); pos = 0; return render(); }
 });
 
+document.addEventListener('change', e => {if(e.target?.id==='libraryCategoryFilter')updateLibraryView(e.target.value);});
 document.addEventListener('input', e => {
   if(e.target.id==='librarySearch'){updateLibraryView();return;}
   if(e.target.id==='playerSeek'||e.target.id==='fullPlayerSeek'){
