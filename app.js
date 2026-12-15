@@ -1549,7 +1549,7 @@ window.addEventListener('beforeunload',()=>saveDpcPlayback(true));
 
 $('#year').textContent = new Date().getFullYear();
 // À chaque lancement du PWA, repartir de l'accueil plutôt que de restaurer l'onglet Profil.
-location.hash = '#compte';
+location.hash = '#accueil';
 setupInstall();
 setupPersistentPlayer();
 render();
