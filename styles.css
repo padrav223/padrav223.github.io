@@ -1517,3 +1517,34 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh;min-h
   .detail-single-description,.detail-single-audio{padding:13px}
   .detail-single-info h1{font-size:18px}
 }
+
+
+/* Ajustement de la fiche Single : métadonnées et actions sur une seule rangée */
+.detail-single-top{grid-template-columns:116px minmax(0,1fr);gap:14px;align-items:start}
+.detail-single-meta{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;min-width:0;margin-top:5px}
+.detail-single-meta .meta-line{margin:0;min-width:0;overflow-wrap:anywhere}
+.detail-single-sales,.detail-single-rating{font-size:11px;line-height:1.3;color:var(--muted);white-space:nowrap}
+.detail-single-info .price-big{margin:12px 0 10px}
+.detail-single-actions{display:flex;align-items:stretch;gap:8px;width:100%;min-width:0}
+.detail-single-actions .detail-single-favorite{display:flex;flex:0 1 44%;min-width:0;min-height:46px;align-items:center;justify-content:center;padding:6px 7px;border:1px solid var(--line);border-radius:11px;background:var(--panel2);color:var(--white);font-size:12px;line-height:1.2;text-align:center;white-space:normal;overflow-wrap:anywhere}
+.detail-single-primary{display:flex;flex:1 1 56%;min-width:0}
+.detail-single-primary .btn{box-sizing:border-box;display:flex;width:100%;min-width:0;min-height:46px;align-items:center;justify-content:center;padding:7px 9px;text-align:center;white-space:normal;overflow-wrap:anywhere;line-height:1.2;font-size:13px}
+.detail-single-actions:not(:has(.detail-single-favorite)) .detail-single-primary{flex:1 1 100%}
+@media(min-width:560px){
+  .detail-single-top{grid-template-columns:148px minmax(0,1fr);gap:20px}
+  .detail-single-actions{max-width:440px;gap:10px}
+  .detail-single-actions .detail-single-favorite{flex-basis:42%;font-size:13px}
+  .detail-single-primary .btn{font-size:14px}
+}
+@media(min-width:800px){
+  .detail-single-top{grid-template-columns:180px minmax(0,1fr);gap:26px}
+  .detail-single-actions{max-width:480px}
+}
+@media(max-width:380px){
+  .detail-single-top{grid-template-columns:100px minmax(0,1fr);gap:11px}
+  .detail-single-actions{gap:6px}
+  .detail-single-actions .detail-single-favorite{flex-basis:42%;padding-inline:4px;font-size:11px}
+  .detail-single-primary .btn{padding-inline:5px;font-size:12px}
+  .detail-single-meta{gap:3px 7px}
+  .detail-single-sales,.detail-single-rating{font-size:10px}
+}
