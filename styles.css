@@ -3071,3 +3071,52 @@ body.home-view #app > .home-carousel{
   .product-detail-page .detail-secondary-row .detail-description h2{font-size:15px}
   .product-detail-page .detail-secondary-row .detail-description p{font-size:12px;line-height:1.5}
 }
+
+
+/* Fiche produit — prix centré au-dessus du bouton d'achat, sur tous les écrans. */
+.product-detail-page .detail-purchase{
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  gap:12px;
+}
+.product-detail-page .detail-purchase .detail-price-panel{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  width:100%;
+  text-align:center;
+}
+.product-detail-page .detail-purchase .detail-price-panel>span{
+  display:block;
+  width:100%;
+  text-align:center;
+}
+.product-detail-page .detail-purchase .detail-price-panel .price-big{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  width:100%;
+  margin:0;
+  text-align:center;
+  font-size:clamp(23px,4vw,29px);
+}
+.product-detail-page .detail-purchase .detail-actions{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  width:100%;
+}
+.product-detail-page .detail-purchase .detail-buy-button{
+  display:flex;
+  width:100%;
+  min-height:50px;
+  justify-content:center;
+}
+@media(max-width:600px){
+  .product-detail-page .detail-purchase{gap:10px}
+  .product-detail-page .detail-purchase .detail-price-panel{gap:4px}
+  .product-detail-page .detail-purchase .detail-price-panel>span{font-size:12px}
+  .product-detail-page .detail-purchase .detail-price-panel .price-big{font-size:24px}
+}
