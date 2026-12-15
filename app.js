@@ -1246,12 +1246,33 @@ function bindDpcForms(){
 }
 const originalRender=render;
 render=function(){originalRender();bindDpcForms();setupHomeCarousel();};
+let dpcCatalogRefreshBusy=false;
+async function refreshDpcCatalogSafely(){
+  if(!DPC||dpcCatalogRefreshBusy||document.visibilityState!=='visible')return;
+  const route=currentRoute().name;
+  if(!['accueil','boutique'].includes(route))return;
+  dpcCatalogRefreshBusy=true;
+  try{await loadDpcCatalog();}
+  catch(error){console.warn('Actualisation silencieuse du catalogue DPC :',error);}
+  finally{dpcCatalogRefreshBusy=false;}
+}
 if(DPC){
   DPC.auth.onAuthStateChange(()=>{setTimeout(syncDpcSession,0)});
   let dpcFocusRefreshAt=0;
-  const refreshAfterReturn=()=>{if(document.visibilityState==='hidden'||!window.DPC_USER)return;const profileForm=document.getElementById('profileForm'),avatarInput=document.getElementById('avatarFile');if((profileForm&&!profileForm.hidden)||(avatarInput&&avatarInput.files&&avatarInput.files.length))return;const now=Date.now();if(now-dpcFocusRefreshAt<4000)return;dpcFocusRefreshAt=now;syncDpcSession();};
+  const refreshAfterReturn=()=>{
+    if(document.visibilityState==='hidden')return;
+    const route=currentRoute().name;
+    if(!['accueil','boutique'].includes(route))return;
+    // Ne jamais remplacer un formulaire en cours de saisie ou un profil en édition.
+    const loginForm=document.getElementById('loginForm'),signupForm=document.getElementById('signupForm');
+    const profileForm=document.getElementById('profileForm'),avatarInput=document.getElementById('avatarFile');
+    if(loginForm||signupForm||(profileForm&&!profileForm.hidden)||(avatarInput&&avatarInput.files&&avatarInput.files.length))return;
+    const now=Date.now();if(now-dpcFocusRefreshAt<4000)return;dpcFocusRefreshAt=now;
+    syncDpcSession();refreshDpcCatalogSafely();
+  };
   window.addEventListener('focus',refreshAfterReturn);
   document.addEventListener('visibilitychange',refreshAfterReturn);
+  window.addEventListener('pageshow',event=>{if(event.persisted)refreshAfterReturn();});
 }
 
 /* Conserve la position même si le navigateur ferme/recharge brutalement l'onglet. */
@@ -1265,7 +1286,7 @@ if (!location.hash) location.hash = '#accueil';
 setupInstall();
 setupPersistentPlayer();
 render();
-if(DPC){syncDpcSession();loadDpcCatalog();setInterval(loadDpcCatalog,60000);}
+if(DPC){syncDpcSession();refreshDpcCatalogSafely();setInterval(refreshDpcCatalogSafely,15000);}
 
 /* Mises à jour de l'application : vérification discrète, sans rechargement forcé.
    Le nouveau Service Worker reste en attente jusqu'à la fermeture naturelle des
