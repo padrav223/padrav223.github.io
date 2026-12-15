@@ -1245,6 +1245,13 @@ body:has(#persistentPlayer:not([hidden])){padding-bottom:calc(var(--nav) + env(s
 .full-player-queue-head span{font-size:11px;color:#a99a91}
 .full-player-queue-count{font-variant-numeric:tabular-nums}
 .full-player-panel .player-track-list{width:100%;margin-top:0;gap:7px}
+
+.full-player-queue-menu{width:100%;max-width:620px;margin:0 auto;border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;border-radius:0!important}
+.full-player-queue-toggle{border:0!important;border-bottom:1px solid rgba(255,255,255,.12)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;padding:12px 2px!important;margin:8px 0!important;cursor:pointer;touch-action:manipulation}
+.full-player-panel .player-track-list{border:0!important;outline:0!important;background:transparent!important;box-shadow:none!important;border-radius:0!important;padding:0!important}
+.full-player-panel .player-track{border:0!important;border-bottom:1px solid rgba(255,255,255,.09)!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;min-height:58px;cursor:pointer;touch-action:manipulation}
+.full-player-panel .player-track.active{border-left:3px solid var(--orange)!important;background:rgba(241,90,36,.09)!important}
+
 .full-player-panel .player-track{padding:12px 13px;border-radius:12px;background:rgba(255,255,255,.035);border-color:rgba(255,255,255,.07)}
 .full-player-panel .player-track.active{background:rgba(241,90,36,.13);border-color:rgba(241,90,36,.55)}
 .full-player-panel .player-track span:nth-child(2){display:flex;flex-direction:column;gap:3px}
