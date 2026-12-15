@@ -53,7 +53,7 @@ function card(p, home=false){
     <div class="product-meta">
       <a class="product-title" href="#produit/${p.id}">${esc(p.title)}</a>
       <div class="product-artist">${esc(p.artist)}</div>
-      <div class="product-foot"><span class="price">${isOwned(p.id) ? '<span class="chip owned-label">Déjà acheté</span>' : priceHTML(p)}</span>${home ? '<span class="product-sales">♫ '+sales+' vente(s)</span>' : '<div class="product-controls">'+actionFor(p)+'</div>'}</div>
+      <div class="product-foot"><span class="price">${isOwned(p.id) ? '<span class="chip owned-label">Déjà acheté</span>' : priceHTML(p)}</span>${home ? '<span class="product-sales">♫ '+sales+' vente(s)</span>' : '<div class="product-controls">'+(window.DPC_USER?actionFor(p):'<a class="btn btn-ghost" href="#produit/'+p.id+'">Découvrir</a>')+'</div>'}</div>
     </div>
   </article>`;
 }
@@ -158,11 +158,13 @@ function pageLibrary(){
 function pageDetail(id){
   const p = pid(id); if (!p) return notFound();
   const owned = isOwned(p.id);
-  const actions = owned
-    ? `<a class="btn btn-primary" href="#lecteur/${p.id}">Écouter</a>`
-    : state.cart.includes(p.id)
-      ? `<a class="btn btn-ghost" href="#panier">Voir le panier</a>`
-      : `<button class="btn btn-primary" data-add="${p.id}">Ajouter au panier</button>`;
+  const actions = !window.DPC_USER
+    ? `<a class="btn btn-primary" href="#compte">Se connecter pour accéder</a>`
+    : owned
+      ? `<a class="btn btn-primary" href="#lecteur/${p.id}">Écouter</a>`
+      : state.cart.includes(p.id)
+        ? `<a class="btn btn-ghost" href="#panier">Voir le panier</a>`
+        : `<button class="btn btn-primary" data-add="${p.id}">Ajouter au panier</button>`;
   const trackRows=p.trackList?.length?p.trackList:[{title:p.title,number:1}];
   const tracks = trackRows.map((t,i)=>`<div class="track"><span class="n">${Number(t.number)||i+1}</span><span>${esc(t.title||('Piste '+(i+1)))}</span></div>`).join('');
   return `
@@ -172,7 +174,7 @@ function pageDetail(id){
         <span class="kicker">${p.type === 'album' ? 'Album' : 'Single'} · ${p.tracks} ${p.tracks > 1 ? 'titres' : 'titre'}</span>
         <h1>${esc(p.title)}</h1>
         <div class="meta-line">${esc(p.artist)}</div>
-        <button class="favorite-detail" type="button" data-favorite="${p.id}" aria-pressed="${state.favorites.includes(String(p.id))}">${state.favorites.includes(String(p.id)) ? "♥ Retirer des favoris" : "♡ Ajouter aux favoris"}</button>
+        ${window.DPC_USER ? `<button class="favorite-detail" type="button" data-favorite="${p.id}" aria-pressed="${state.favorites.includes(String(p.id))}">${state.favorites.includes(String(p.id)) ? "♥ Retirer des favoris" : "♡ Ajouter aux favoris"}</button>` : ''}
         <div class="price-big">${owned ? '<span class="chip owned-label">Déjà acheté</span>' : priceHTML(p)}</div>
         <div class="product-social-proof"><span>♫ ${Number(p.salesCount||0)} achat(s)</span><span id="reviewSummary">Chargement des avis…</span></div>
         <div class="actions">${actions}<a class="btn btn-ghost" href="#boutique">Retour</a></div>
@@ -760,9 +762,13 @@ function updateLibraryView(selected){
 function render(){
   document.body.classList.toggle('auth-view', !window.DPC_USER);
   let {name, id} = currentRoute();
-  const publicInfoRoutes = ['apropos','support','mentions','confidentialite'];
-  if (!window.DPC_USER && name !== 'compte' && !publicInfoRoutes.includes(name)) { if (dpcAuthReady) location.hash = '#compte'; name = 'compte'; id = undefined; }
-  document.querySelector('.mobile-nav').hidden = !window.DPC_USER;
+  // Mode visiteur : découverte en lecture seule (accueil, boutique, fiches produit).
+  // Les espaces personnels et actions réservées restent derrière l'authentification.
+  if (!window.DPC_USER && !['accueil','boutique','produit','compte'].includes(name)) {
+    if (dpcAuthReady) location.hash = '#accueil';
+    name = 'accueil'; id = undefined;
+  }
+  document.querySelector('.mobile-nav').hidden = false;
   let html;
   if (name === 'produit') html = pageDetail(id);
   else if (name === 'lecteur') html = pagePlayer(id);
@@ -1250,7 +1256,7 @@ window.addEventListener('beforeunload',()=>saveDpcPlayback(true));
 /* ---------- Démarrage ---------- */
 
 $('#year').textContent = new Date().getFullYear();
-if (!location.hash) location.hash = '#compte';
+if (!location.hash) location.hash = '#accueil';
 setupInstall();
 setupPersistentPlayer();
 render();
