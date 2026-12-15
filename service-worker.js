@@ -1,6 +1,6 @@
-const CACHE = 'dpc-v6.97-20261215-authbootfix';
+const CACHE = 'dpc-v6.98-20261215-refresh3s-test';
 const SHELL = [
-  './', './index.html', './styles.css?v=20261212-46', './app.js?v=20261215-authbootfix', './supabase-config.js', './manifest.webmanifest',
+  './', './index.html', './styles.css?v=20261212-46', './app.js?v=20261215-refresh3s-test', './supabase-config.js', './manifest.webmanifest',
   './assets/logo-delivreparchrist.jpg', './assets/hero-worship.jpg', './assets/family-auth.jpg',
   './assets/cover-adoration.jpg', './assets/cover-louange.jpg', './assets/cover-fidele.jpg', './assets/cover-mafoi.jpg',
   './assets/icon-192.png?v=20261215-2', './assets/icon-512.png?v=20261215-2', './assets/icon-maskable-512.png?v=20261215-2', './assets/apple-touch-icon.png?v=20261215-2'
