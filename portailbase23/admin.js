@@ -48,18 +48,24 @@ async function advertisementsPage(root){
 }
 function advertisementForm(slot,ad=null){
  const dateValue=v=>v?new Date(v).toISOString().slice(0,16):'';
- slot.innerHTML='<div class="card section"><div class="heading"><h2>'+(ad?'Modifier la publicité':'Nouvelle publicité')+'</h2></div>'+
+ slot.innerHTML='<section class="ad-form-clean"><div class="heading"><h2>'+(ad?'Modifier la publicité':'Nouvelle publicité')+'</h2></div>'+
  '<form id="adForm"><div class="formgrid">'+
  '<div class="field span2"><label for="adTitle">Titre interne / de la publicité</label><input id="adTitle" maxlength="160" required></div>'+
  '<div class="field span2"><label for="adSubtitle">Sous-titre (facultatif)</label><input id="adSubtitle" maxlength="240"></div>'+
- '<div class="field span2"><label for="adImage">Image de bannière '+(ad?'(facultatif pour conserver l’image actuelle)':'')+'</label><input id="adImage" type="file" accept="image/jpeg,image/png,image/webp" '+(ad?'':'required')+'><span class="filehint">JPG, PNG ou WebP — 8 Mo maximum.</span></div>'+
+ '<div class="field span2"><label for="adImage">Image de bannière '+(ad?'(facultatif pour conserver l’image actuelle)':'')+'</label><input id="adImage" name="adImage" type="file" accept="image/jpeg,image/png,image/webp" '+(ad?'':'required')+'><span class="filehint">JPG, PNG ou WebP — 8 Mo maximum.</span></div>'+
  '<div class="field span2"><label for="adUrl">Lien au clic (facultatif, HTTPS uniquement)</label><input id="adUrl" type="url" placeholder="https://…"></div>'+
  '<div class="field"><label for="adOrder">Ordre d’affichage</label><input id="adOrder" type="number" min="1" step="1" value="1" required></div>'+
  '<div class="field"><label for="adActive">État</label><select id="adActive"><option value="true">Activée</option><option value="false">Désactivée</option></select></div>'+
  '<div class="field"><label for="adStart">Début d’affichage (facultatif)</label><input id="adStart" type="datetime-local"></div>'+
  '<div class="field"><label for="adEnd">Fin d’affichage (facultatif)</label><input id="adEnd" type="datetime-local"></div>'+
- '</div><div class="toolbar"><button class="btn" id="adSave" type="submit">Enregistrer</button><button class="btn secondary" type="button" id="adCancel">Annuler</button></div><p id="adStatus" class="muted" role="status"></p></form></div>';
- const f=$('#adForm');f.elements.adTitle.value=ad?.title||'';f.elements.adSubtitle.value=ad?.subtitle||'';f.elements.adUrl.value=ad?.target_url||'';f.elements.adOrder.value=ad?.sort_order??1;f.elements.adActive.value=String(ad?.is_active??true);f.elements.adStart.value=dateValue(ad?.starts_at);f.elements.adEnd.value=dateValue(ad?.ends_at);
+ '</div><div class="toolbar"><button class="btn" id="adSave" type="submit">Enregistrer</button><button class="btn secondary" type="button" id="adCancel">Annuler</button></div><p id="adStatus" class="muted" role="status" aria-live="polite"></p></form></section>';
+ const f=$('#adForm');
+ const imageInput=f.querySelector('#adImage');
+ let restoreAdScroll=false,adScrollY=0;
+ imageInput.addEventListener('click',()=>{adScrollY=window.scrollY;restoreAdScroll=true;});
+ imageInput.addEventListener('change',()=>{if(restoreAdScroll)requestAnimationFrame(()=>window.scrollTo({top:adScrollY,behavior:'instant'}));const file=imageInput.files?.[0];const hint=imageInput.parentElement?.querySelector('.filehint');if(hint&&file)hint.textContent=file.name+' · '+(file.size/1024/1024).toFixed(2)+' Mo';});
+ window.addEventListener('focus',function restoreAfterAdPicker(){if(!restoreAdScroll)return;restoreAdScroll=false;requestAnimationFrame(()=>window.scrollTo({top:adScrollY,behavior:'instant'}));},{once:true});
+ f.elements.adTitle.value=ad?.title||'';f.elements.adSubtitle.value=ad?.subtitle||'';f.elements.adUrl.value=ad?.target_url||'';f.elements.adOrder.value=ad?.sort_order??1;f.elements.adActive.value=String(ad?.is_active??true);f.elements.adStart.value=dateValue(ad?.starts_at);f.elements.adEnd.value=dateValue(ad?.ends_at);
  $('#adCancel').onclick=()=>slot.innerHTML='';
  f.onsubmit=async e=>{
   e.preventDefault();const b=$('#adSave'),status=$('#adStatus'),file=f.elements.adImage.files[0];if(b.disabled)return;b.disabled=true;
