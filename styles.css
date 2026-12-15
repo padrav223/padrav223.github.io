@@ -1736,39 +1736,14 @@ body:has(.full-player-page) .mobile-nav{
 
 
 
-/* Grand lecteur DPC — spectre animé et file d'attente repliable */
-.full-player-spectrum{
-  display:flex;align-items:center;justify-content:center;gap:4px;
-  width:min(100%,240px);height:38px;margin:14px auto 18px;
-  opacity:.58;
-}
-.full-player-spectrum span{
-  display:block;width:4px;height:calc(var(--bar)*2px);
-  min-height:4px;border-radius:99px;background:var(--orange);
-  transform:scaleY(.28);transform-origin:center;
-}
-.full-player-spectrum.is-playing{opacity:1}
-.full-player-spectrum.is-playing span{
-  animation:dpc-spectrum .72s ease-in-out infinite alternate;
-  animation-delay:calc(var(--bar)*-55ms);
-}
-@keyframes dpc-spectrum{
-  from{transform:scaleY(.22)}
-  to{transform:scaleY(1)}
-}
-.full-player-queue-toggle{
-  display:flex;align-items:center;justify-content:space-between;gap:12px;
-  width:100%;min-height:46px;margin:8px 0 10px;padding:0 14px;
-  border:1px solid rgba(241,90,36,.42);border-radius:12px;
-  background:rgba(241,90,36,.09);color:var(--white);
-  font-size:13px;font-weight:700;text-align:left;
-}
-.full-player-queue-toggle span:last-child{color:var(--orange);font-size:18px}
+/* Grand lecteur DPC — menu de liste de lecture et spectre sur le titre actif */
+.full-player-queue-toggle{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;margin:12px 0 8px;padding:0 14px;border:1px solid rgba(241,90,36,.42);border-radius:12px;background:rgba(241,90,36,.09);color:var(--white);font-size:13px;font-weight:700;text-align:left}
+.full-player-queue-menu-meta{display:flex;align-items:center;gap:9px;color:#b9aaa2;font-size:11px;font-weight:500}
+.full-player-queue-menu-meta b{color:var(--orange);font-size:18px}
 .full-player-panel .player-track-list[hidden]{display:none!important}
-.full-player-panel .player-track-list:not([hidden]){
-  display:flex;flex-direction:column;max-height:min(34dvh,300px);
-  overflow-y:auto;padding:2px 2px 8px;overscroll-behavior:contain;
-}
-@media(prefers-reduced-motion:reduce){
-  .full-player-spectrum.is-playing span{animation:none;transform:scaleY(.6)}
-}
+.full-player-panel .player-track-list:not([hidden]){display:flex;flex-direction:column;max-height:min(38dvh,340px);overflow-y:auto;padding:2px 2px 8px;overscroll-behavior:contain}
+.player-track-spectrum{display:flex;align-items:center;justify-content:center;gap:2px;width:24px;height:22px}
+.player-track-spectrum i{display:block;width:3px;height:5px;border-radius:3px;background:var(--orange);animation:dpc-queue-spectrum .55s ease-in-out infinite alternate}
+.player-track-spectrum i:nth-child(2){animation-delay:-.35s}.player-track-spectrum i:nth-child(3){animation-delay:-.18s}.player-track-spectrum i:nth-child(4){animation-delay:-.42s}.player-track-spectrum i:nth-child(5){animation-delay:-.27s}
+@keyframes dpc-queue-spectrum{from{height:4px}to{height:19px}}
+@media(prefers-reduced-motion:reduce){.player-track-spectrum i{animation:none;height:9px}}
