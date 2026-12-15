@@ -2044,3 +2044,10 @@ body.auth-view .auth-tab.active{
   border-radius:9px!important;
   box-shadow:none!important;
 }
+
+
+/* Bannières partenaires : masquer uniquement le libellé partenaire et le titre. */
+.home-carousel .ad-overlay .ad-kicker,
+.home-carousel .ad-overlay > strong{
+  display:none!important;
+}
