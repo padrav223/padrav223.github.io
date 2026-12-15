@@ -748,7 +748,7 @@ function pageCart(){
         <button class="btn btn-primary btn-block cart-pay-button" type="button" data-saspay-pay>Payer maintenant · ${money(cartTotal())}</button>
         <button class="btn btn-ghost btn-block cart-clear-button" type="button" data-clear-cart>Vider le panier</button>
       </div>
-      <div class="notice">Paiement sécurisé. Vos morceaux seront ajoutés à votre bibliothèque uniquement après confirmation effective du paiement par SASPay.</div>
+      <div class="notice">Paiement sécurisé. Selon votre pays, choisissez le paiement disponible. Vos morceaux sont ajoutés à votre bibliothèque uniquement après confirmation du paiement.</div>
     </section>`;
 }
 
