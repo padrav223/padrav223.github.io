@@ -2188,3 +2188,27 @@ body.auth-view .auth-tab.active{
   width:100%!important;min-width:0!important;min-height:36px!important;
   padding:6px 7px!important;font-size:12px!important;
 }
+
+
+/* DPC — liste de lecture du grand lecteur : panneau 52% avec réduction accessible */
+.full-player-panel .player-track-list:not([hidden]){
+  height:52dvh!important;
+  max-height:52dvh!important;
+  min-height:0!important;
+  box-sizing:border-box!important;
+}
+.full-player-panel .player-track-list-head{
+  position:sticky!important;top:0!important;z-index:2!important;
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  flex:0 0 auto!important;min-height:42px!important;margin:-18px -14px 10px!important;
+  padding:8px 14px!important;background:#141414!important;
+  border-bottom:1px solid rgba(255,255,255,.12)!important;
+  color:#fff!important;font-size:13px!important;font-weight:700!important;
+}
+.full-player-panel .player-track-list-head button{
+  display:inline-flex!important;align-items:center!important;gap:7px!important;
+  min-height:30px!important;padding:5px 10px!important;border:1px solid rgba(241,90,36,.5)!important;
+  border-radius:8px!important;background:rgba(241,90,36,.12)!important;color:var(--orange,#f15a24)!important;
+  font-size:12px!important;font-weight:700!important;
+}
+.full-player-panel .player-track-list:not([hidden]) .player-track{flex:0 0 auto!important}
