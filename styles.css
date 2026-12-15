@@ -3121,3 +3121,45 @@ body.home-view #app > .home-carousel{
   .product-detail-page .detail-purchase .detail-price-panel .price-big{font-size:24px}
 }
 
+
+/* Paiement manuel Mobile Money — ajout isolé, palette DPC conservée */
+.dpc-manual-overlay{position:fixed;inset:0;z-index:10050;background:rgba(0,0,0,.78);backdrop-filter:blur(7px);display:flex;align-items:center;justify-content:center;padding:14px;overflow-y:auto}
+.dpc-manual-modal{width:min(680px,100%);max-height:min(94dvh,900px);overflow:auto;background:#111;color:#f7f7f7;border:1px solid #383838;border-radius:22px;box-shadow:0 24px 90px #000b;padding:clamp(16px,3vw,26px)}
+.dpc-manual-head{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #2b2b2b;padding-bottom:13px}
+.dpc-manual-head img{width:190px;max-height:44px;object-fit:contain;object-position:left center}
+.dpc-manual-close{font-size:32px;line-height:1;color:#aaa;padding:2px 8px}
+.dpc-manual-intro{display:flex;align-items:center;gap:14px;padding:18px 0}
+.dpc-manual-icon{width:52px;height:52px;display:grid;place-items:center;background:var(--orange);color:#111;border-radius:15px;font-size:25px;font-weight:900}
+.dpc-manual-intro h2{font-size:clamp(19px,4vw,25px);margin:0 0 3px}
+.dpc-manual-intro p{margin:0;color:#bbb}
+.dpc-manual-intro p strong{color:#fff}
+.dpc-manual-country{border:1px solid #65402f;background:linear-gradient(145deg,#21150f,#151515 70%);border-radius:17px;padding:16px}
+.dpc-manual-country-title{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:20px}
+.dpc-manual-country-title span,.dpc-manual-other>div>span{font-size:12px;font-weight:800;background:#402316;color:#ffb18b;border:1px solid #7d482f;border-radius:99px;padding:5px 10px}
+.dpc-manual-hint{color:#d0c4bd;margin:9px 0 14px}
+.dpc-manual-methods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.dpc-manual-method{min-width:0;border:1px solid #49413d;border-radius:12px;padding:12px 7px;background:#171717;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;color:#f5f5f5}
+.dpc-manual-method.is-selected{border:2px solid var(--orange);background:#2a190f;box-shadow:0 0 0 2px #f15a2422}
+.dpc-manual-method-mark{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--orange);color:#111;font-size:11px;font-weight:900}
+.dpc-manual-method strong{font-size:13px}
+.dpc-manual-recipient{margin-top:14px;background:#201c19;border:1px solid #49372d;border-radius:13px;padding:13px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.dpc-manual-recipient>div{display:grid;gap:3px;min-width:0}
+.dpc-manual-recipient small,.dpc-manual-field span{font-size:11px;color:#aaa}
+.dpc-manual-recipient strong{overflow-wrap:anywhere;font-size:15px}
+.dpc-manual-recipient .dpc-manual-total{font-size:20px;color:#ff9b6d}
+.dpc-manual-copy{grid-column:1/-1;border:1px solid var(--orange);border-radius:10px;padding:9px;color:#ffb18b;font-weight:800}
+.dpc-manual-empty{border:1px dashed #9b674f;border-radius:12px;padding:15px;color:#ffd0b7;background:#241912}
+.dpc-manual-warning{font-size:12px;color:#ffbd9c;margin:12px 0}
+.dpc-manual-field{display:grid;gap:6px;margin-top:12px;font-weight:700;font-size:13px}
+.dpc-manual-field span{font-weight:400}
+.dpc-manual-field input{width:100%;min-width:0;background:#0b0b0b;border:1px solid #414141;border-radius:10px;padding:11px;color:#fff}
+.dpc-manual-field input[type=file]{font-size:12px}
+.dpc-manual-submit{width:100%;margin-top:15px;background:var(--orange);color:#111;border-radius:12px;padding:14px;font-weight:900}
+.dpc-manual-submit:disabled{opacity:.45;cursor:not-allowed}
+.dpc-manual-other{margin-top:13px;padding:14px;border:1px solid #343434;border-radius:14px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.dpc-manual-other>div>strong{font-size:17px;margin-right:9px}
+.dpc-manual-other>div>span{display:inline-block;background:#173326;color:#8ce0ad;border-color:#2e7250}
+.dpc-manual-other p{font-size:12px;color:#aaa;margin:5px 0 0}
+.dpc-manual-saspay{font-size:20px;font-weight:900;color:#f4f4f4;white-space:nowrap}
+.dpc-manual-foot{text-align:center;color:#aaa;font-size:11px;margin:13px 0 0}
+@media(max-width:480px){.dpc-manual-overlay{padding:7px;align-items:flex-start}.dpc-manual-modal{max-height:96dvh;border-radius:16px;padding:13px}.dpc-manual-head img{width:155px}.dpc-manual-methods{gap:6px}.dpc-manual-method{padding:10px 3px;gap:5px}.dpc-manual-method strong{font-size:11px}.dpc-manual-recipient{grid-template-columns:1fr}.dpc-manual-copy{grid-column:auto}.dpc-manual-other{align-items:flex-start;flex-direction:column}.dpc-manual-other>div>strong{display:block;margin-bottom:6px}}
