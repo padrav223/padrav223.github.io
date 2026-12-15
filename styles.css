@@ -2915,3 +2915,28 @@ body.home-view #app > .home-carousel{
 
 /* Indicateurs de contenus gratuits dans le catalogue. */
 .free-price{display:inline-flex;align-items:center;font-weight:750;color:#75d6a0;letter-spacing:.01em}
+
+
+/* Boutique : alignement strict des actions sur chaque ligne de cartes */
+#grid>.grid{align-items:stretch}
+#grid .product{height:100%;display:flex;flex-direction:column}
+#grid .product-meta{flex:1 1 auto;display:flex;flex-direction:column;align-items:stretch;gap:4px}
+#grid .product-title{min-height:2.5em;line-height:1.25;margin:0}
+#grid .product-artist{min-height:1.25em;line-height:1.25;margin:0}
+#grid .product-foot{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin-top:auto;padding-top:6px;width:100%}
+#grid .product-foot>.price{display:block;min-height:1.25em;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#grid .product-controls{display:flex;align-items:stretch;width:100%;min-width:0}
+#grid .product-controls .card-main-action{display:flex;align-items:center;justify-content:center;width:100%;height:42px;min-height:42px;max-height:42px;padding:0 8px;line-height:1.15;white-space:normal;text-align:center;overflow:hidden}
+@media(max-width:380px){
+ #grid .product-meta{padding:8px;gap:3px}
+ #grid .product-title{font-size:13px}
+ #grid .product-artist{font-size:11px}
+ #grid .product-foot>.price{font-size:12px}
+ #grid .product-controls .card-main-action{height:40px;min-height:40px;max-height:40px;font-size:11px}
+}
+@media(min-width:768px){
+ #grid .product-meta{padding:12px;gap:5px}
+ #grid .product-title{font-size:15px}
+ #grid .product-artist{font-size:13px}
+ #grid .product-controls .card-main-action{height:44px;min-height:44px;max-height:44px}
+}
