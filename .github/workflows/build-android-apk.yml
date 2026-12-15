@@ -47,6 +47,7 @@ jobs:
           mkdir -p android/app/src/main/res/raw
           mkdir -p android/app/src/main/res/mipmap-mdpi android/app/src/main/res/mipmap-hdpi android/app/src/main/res/mipmap-xhdpi android/app/src/main/res/mipmap-xxhdpi android/app/src/main/res/mipmap-xxxhdpi
           mkdir -p android/app/src/main/res/drawable
+          python3 -m pip install --user pillow
           python3 - <<'PY'
           import math, wave, struct
           from pathlib import Path
