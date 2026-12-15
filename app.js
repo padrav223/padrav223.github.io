@@ -1409,7 +1409,19 @@ async function syncDpcSession(){
     else if(window.DPC_USER){dpcAuthReady=true;console.warn('Session DPC temporairement indisponible : utilisateur connecté conservé.');return;}
     else window.DPC_USER=null;
     dpcAuthReady=true;
-    if(!window.DPC_USER){clearPersistentPlayer();dpcAutoPlayerKey=null;state.profile=null;state.owned=[];state.favorites=[];state.loyaltyPoints=0;state.cart=[];persist();location.hash='#compte';const pf=document.getElementById('profileForm');const authForm=document.getElementById('loginForm')||document.getElementById('signupForm');if(!authForm&&(!pf||pf.hidden))render();return;}
+    if(!window.DPC_USER){
+      clearPersistentPlayer();dpcAutoPlayerKey=null;
+      state.profile=null;state.owned=[];state.favorites=[];state.loyaltyPoints=0;state.cart=[];persist();
+      // Une session absente ne doit pas renvoyer les visiteurs vers Connexion
+      // lorsqu'ils consultent une page publique (Accueil, Boutique, fiche produit…).
+      const publicRoutes=['accueil','boutique','produit','apropos','support','mentions','confidentialite'];
+      const currentName=currentRoute().name;
+      if(!publicRoutes.includes(currentName))location.hash='#compte';
+      const pf=document.getElementById('profileForm');
+      const authForm=document.getElementById('loginForm')||document.getElementById('signupForm');
+      if(publicRoutes.includes(currentName)||(!authForm&&(!pf||pf.hidden)))render();
+      return;
+    }
     const uid=window.DPC_USER.id;
     if(!await dpcPresencePing()||syncVersion!==dpcSessionSyncVersion)return;
     const [pr,pu,fa,ll]=await Promise.all([DPC.from('profiles').select('full_name,phone,avatar_url').eq('id',uid).maybeSingle(),DPC.from('purchases').select('product_id').eq('user_id',uid),DPC.from('favorite_products').select('product_id').eq('user_id',uid),DPC.from('dpc_loyalty_ledger').select('points').eq('user_id',uid)]);
