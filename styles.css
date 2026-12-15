@@ -1918,3 +1918,101 @@ body:has(.full-player-page) .mobile-nav{
 @media(hover:hover){
   #app .btn:focus-visible,#app button:focus-visible,#app a:focus-visible{outline-offset:3px}
 }
+
+
+/* DPC FLAT INTERFACE — suppression des cadres décoratifs, fonctionnalités préservées */
+/* Aplatit les blocs de contenu sur l'ensemble des pages sans toucher aux contrôles interactifs. */
+#app .product,
+#app .product-meta,
+#app .shop-card-bottom,
+#app .shop-card-foot,
+#app .cart-summary,
+#app .invoice-card,
+#app .invoice-card-items,
+#app .account-panel,
+#app .account-summary-note,
+#app .account-profile-panel,
+#app .account-tab-panel,
+#app .account-shortcut,
+#app .library-summary,
+#app .library-row,
+#app .library-empty-inline,
+#app .library-section,
+#app .detail-single-description,
+#app .detail-single-audio,
+#app .rewards-info,
+#app .dpc-rewards-panel,
+#app .dpc-info-menu,
+#app .dpc-promo-modal,
+#app .install-modal,
+#app .push-onboarding-card,
+#app .full-player-panel,
+#app .full-player-queue-menu,
+#app .full-player-panel .player-track-list,
+#app .full-player-panel .player-track{
+  border:0!important;
+  outline:0;
+  box-shadow:none!important;
+}
+/* Les blocs de contenu ne ressemblent plus à des cartes encadrées. */
+#app .product,
+#app .product-meta,
+#app .shop-card-bottom,
+#app .shop-card-foot,
+#app .account-panel,
+#app .account-summary-note,
+#app .account-profile-panel,
+#app .account-tab-panel,
+#app .account-shortcut,
+#app .library-summary,
+#app .library-row,
+#app .library-empty-inline,
+#app .detail-single-description,
+#app .detail-single-audio,
+#app .rewards-info,
+#app .dpc-rewards-panel,
+#app .full-player-panel,
+#app .full-player-queue-menu,
+#app .full-player-panel .player-track-list,
+#app .full-player-panel .player-track{
+  border-radius:0!important;
+}
+/* Retire les fonds de panneaux et cadres flottants, sans masquer les contenus ni les actions. */
+#app .account-panel,
+#app .account-summary-note,
+#app .account-profile-panel,
+#app .account-tab-panel,
+#app .account-shortcut,
+#app .library-summary,
+#app .library-row,
+#app .library-empty-inline,
+#app .detail-single-description,
+#app .detail-single-audio,
+#app .rewards-info,
+#app .dpc-rewards-panel,
+#app .full-player-panel,
+#app .full-player-queue-menu,
+#app .full-player-panel .player-track-list,
+#app .full-player-panel .player-track{
+  background:transparent!important;
+}
+/* Conserve les repères utiles : focus clavier, champs de saisie, boutons et états actifs. */
+#app input,#app select,#app textarea,
+#app button,#app a.btn,
+#app .account-tab[aria-selected="true"],
+#app .library-filter[aria-pressed="true"],
+#app .filter[aria-pressed="true"],
+#app .full-player-panel .player-track.active{
+  outline-offset:3px;
+}
+#app :focus-visible{
+  outline:2px solid var(--orange,#f15a24);
+  outline-offset:3px;
+}
+#app .dpc-info-menu a+a,
+#app .invoice-card-items,
+#app .full-player-panel .player-track{
+  border-top:0!important;
+  border-left:0!important;
+  border-right:0!important;
+}
