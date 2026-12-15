@@ -1315,3 +1315,18 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh;min-h
 .library-offline-btn:disabled{opacity:.55}
 .offline-state{display:block;color:var(--muted);font-size:11px;margin-top:3px}
 @media(max-width:480px){.library-actions{flex-direction:column;align-items:stretch;gap:5px}.library-actions .library-play,.library-offline-btn{min-height:36px;padding:0 9px;font-size:12px}}
+
+
+/* DPC — garder la navigation au-dessus de la barre système Android (PWA mobile) */
+@media(max-width:799px){
+  :root{--dpc-system-bottom:max(env(safe-area-inset-bottom,0px),24px)}
+  .mobile-nav{
+    bottom:var(--dpc-system-bottom)!important;
+    height:var(--nav)!important;
+    padding-bottom:0!important;
+  }
+  body{padding-bottom:calc(var(--nav) + var(--dpc-system-bottom) + 16px)!important}
+  .persistent-player{bottom:calc(var(--nav) + var(--dpc-system-bottom) + 5px)!important}
+  .install{bottom:calc(var(--nav) + var(--dpc-system-bottom) + 12px)!important}
+  .toast{bottom:calc(var(--nav) + var(--dpc-system-bottom) + 16px)!important}
+}
