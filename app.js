@@ -181,7 +181,6 @@ function pageDetail(id){
         <div class="detail-single-top">
           <div class="detail-single-cover">
             ${cover(p)}
-            ${favoriteAction}
           </div>
           <div class="detail-single-info">
             <div class="detail-single-headingline">
@@ -195,6 +194,7 @@ function pageDetail(id){
               <span class="detail-single-rating" id="reviewSummary">Chargement des avis…</span>
             </div>
             <div class="detail-single-actions">
+              ${favoriteAction}
               <div class="detail-single-primary">${actions}</div>
             </div>
           </div>
