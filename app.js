@@ -812,7 +812,7 @@ function render(){
   document.body.classList.toggle('dpc-home-page', name==='accueil');
   // Mode visiteur : découverte en lecture seule (accueil, boutique, fiches produit).
   // Les espaces personnels et actions réservées restent derrière l'authentification.
-  if (!window.DPC_USER && !['accueil','boutique','produit','compte'].includes(name)) {
+  if (!window.DPC_USER && !['accueil','boutique','produit','compte','apropos','support','mentions','confidentialite'].includes(name)) {
     if (dpcAuthReady) location.hash = '#accueil';
     name = 'accueil'; id = undefined;
   }
