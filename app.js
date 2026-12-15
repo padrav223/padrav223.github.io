@@ -913,8 +913,8 @@ function updateLibraryView(selected){
 }
 function render(){
   const authenticated = !!window.DPC_USER;
-  document.body.classList.toggle('auth-view', !authenticated);
   let {name, id} = currentRoute();
+  document.body.classList.toggle('auth-view', !authenticated && name === 'compte');
   // Les visiteurs peuvent découvrir le catalogue et les pages publiques.
   // Les espaces personnels restent strictement réservés aux sessions Supabase valides.
   const publicRoutes = ['accueil','boutique','produit','apropos','support','mentions','confidentialite'];
