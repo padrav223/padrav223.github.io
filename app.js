@@ -1136,6 +1136,8 @@ const DPC = window.supabase && window.DPC_SUPABASE_URL && window.DPC_SUPABASE_KE
   ? window.supabase.createClient(window.DPC_SUPABASE_URL, window.DPC_SUPABASE_KEY,{auth:{storage:dpcAuthStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}) : null;
 window.DPC_USER = null;
 let dpcAuthReady = !DPC;
+let dpcBootstrapping = !!DPC;
+let dpcSessionSyncPromise = null;
 async function queueOwnedPlayer(){
   if(!DPC||!window.DPC_USER||!state.owned.length||!CATALOG.length||dpcAutoPlayerLoading)return;
   const ids=state.owned.map(String).sort(),key=window.DPC_USER.id+':'+ids.join(',');
@@ -1144,13 +1146,22 @@ async function queueOwnedPlayer(){
   try{await loadPlayerTracks(ids[0],true);if(dpcQueue.length)dpcAutoPlayerKey=key;}
   finally{dpcAutoPlayerLoading=false;}
 }
-async function syncDpcSession(){
+async function syncDpcSessionInternal(){
   if(!DPC){dpcAuthReady=true;return;}
   const {data:{session}} = await DPC.auth.getSession();
   window.DPC_USER = session?.user || null;
   dpcAuthReady = true;
 
-  if(window.DPC_USER){const uid=window.DPC_USER.id;const [pr,pu,fa,ll]=await Promise.all([DPC.from('profiles').select('full_name,phone,avatar_url').eq('id',uid).maybeSingle(),DPC.from('purchases').select('product_id').eq('user_id',uid),DPC.from('favorite_products').select('product_id').eq('user_id',uid),DPC.from('dpc_loyalty_ledger').select('points').eq('user_id',uid)]);state.profile=pr.data||null;state.loyaltyPoints=ll.error?state.loyaltyPoints:(ll.data||[]).reduce((sum,row)=>sum+Number(row.points||0),0);state.owned=pu.error?store.get('dpc_owned',state.owned):(pu.data||[]).map(x=>x.product_id);state.cart=state.cart.filter(id=>!isOwned(id));persist();state.favorites=fa.error?store.get('dpc_favorites',state.favorites):[...new Set([...(fa.data||[]).map(x=>String(x.product_id)),...store.get('dpc_favorites',[]).map(String)])];await refreshDpcOfflineProducts();if(!state.owned.length){clearPersistentPlayer();dpcAutoPlayerKey=null;}else queueOwnedPlayer();}else{clearPersistentPlayer();dpcAutoPlayerKey=null;state.profile=null;state.owned=[];state.favorites=[];state.loyaltyPoints=0;}const profileForm=document.getElementById('profileForm');if(!profileForm||profileForm.hidden)render();if(window.DPC_USER)setTimeout(maybePromptPushOnboarding,900);
+  if(window.DPC_USER){const uid=window.DPC_USER.id;const [pr,pu,fa,ll]=await Promise.all([DPC.from('profiles').select('full_name,phone,avatar_url').eq('id',uid).maybeSingle(),DPC.from('purchases').select('product_id').eq('user_id',uid),DPC.from('favorite_products').select('product_id').eq('user_id',uid),DPC.from('dpc_loyalty_ledger').select('points').eq('user_id',uid)]);state.profile=pr.data||null;state.loyaltyPoints=ll.error?state.loyaltyPoints:(ll.data||[]).reduce((sum,row)=>sum+Number(row.points||0),0);state.owned=pu.error?store.get('dpc_owned',state.owned):(pu.data||[]).map(x=>x.product_id);state.cart=state.cart.filter(id=>!isOwned(id));persist();state.favorites=fa.error?store.get('dpc_favorites',state.favorites):[...new Set([...(fa.data||[]).map(x=>String(x.product_id)),...store.get('dpc_favorites',[]).map(String)])];await refreshDpcOfflineProducts();if(!state.owned.length){clearPersistentPlayer();dpcAutoPlayerKey=null;}else queueOwnedPlayer();}else{clearPersistentPlayer();dpcAutoPlayerKey=null;state.profile=null;state.owned=[];state.favorites=[];state.loyaltyPoints=0;}const profileForm=document.getElementById('profileForm');if(!profileForm||profileForm.hidden)render();if(!dpcBootstrapping && (!profileForm||profileForm.hidden))render();if(window.DPC_USER)setTimeout(maybePromptPushOnboarding,900);
+}
+function syncDpcSession(){
+  if(dpcSessionSyncPromise)return dpcSessionSyncPromise;
+  dpcSessionSyncPromise=syncDpcSessionInternal().catch(error=>{
+    console.error('DPC session sync:',error);
+    dpcAuthReady=true;
+    throw error;
+  }).finally(()=>{dpcSessionSyncPromise=null;});
+  return dpcSessionSyncPromise;
 }
 async function loadDpcCatalog(){
   if(!DPC) return;
@@ -1238,10 +1249,16 @@ function bindDpcForms(){
   });
   const lf=$('#loginForm'); if(lf) lf.addEventListener('submit',async e=>{
     e.preventDefault(); if(!DPC) return toast('Connexion serveur indisponible.');
-    const submit=lf.querySelector('[type=submit]'); submit.disabled=true;
-    const f=new FormData(lf);localStorage.setItem('dpc_remember_session',f.get('remember')==='on'?'true':'false');const {data,error}=await DPC.auth.signInWithPassword({email:String(f.get('email')).trim(),password:String(f.get('password'))});
-    submit.disabled=false;
-    if(error) return toast(error.message); window.DPC_USER=data.user; location.hash='#accueil'; await syncDpcSession(); toast('Connexion réussie.');
+    const submit=lf.querySelector('[type=submit]'); if(submit.disabled)return; submit.disabled=true;
+    try{
+      const f=new FormData(lf);
+      localStorage.setItem('dpc_remember_session',f.get('remember')==='on'?'true':'false');
+      const {data,error}=await DPC.auth.signInWithPassword({email:String(f.get('email')).trim(),password:String(f.get('password'))});
+      if(error)throw error;
+      window.DPC_USER=data.user;location.hash='#accueil';
+      await syncDpcSession();toast('Connexion réussie.');
+    }catch(error){console.error('Connexion DPC:',error);toast(error.message||'Connexion impossible. Vérifiez votre connexion Internet et réessayez.');}
+    finally{if(submit.isConnected)submit.disabled=false;}
   });
 }
 const originalRender=render;
@@ -1285,8 +1302,15 @@ $('#year').textContent = new Date().getFullYear();
 if (!location.hash) location.hash = '#accueil';
 setupInstall();
 setupPersistentPlayer();
-render();
-if(DPC){syncDpcSession();refreshDpcCatalogSafely();setInterval(refreshDpcCatalogSafely,15000);}
+if(DPC){
+  syncDpcSession().catch(()=>{}).finally(()=>{
+    dpcBootstrapping=false;
+    // Une ancienne route Compte restaurée par Android ne doit pas devenir la page d'accueil d'un visiteur.
+    if(!window.DPC_USER && new URLSearchParams(location.search).get('source')==='pwa' && currentRoute().name==='compte')location.hash='#accueil';
+    render();refreshDpcCatalogSafely();
+  });
+  setInterval(refreshDpcCatalogSafely,15000);
+}else{dpcBootstrapping=false;render();}
 
 /* Mises à jour de l'application : vérification discrète, sans rechargement forcé.
    Le nouveau Service Worker reste en attente jusqu'à la fermeture naturelle des
