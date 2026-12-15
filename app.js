@@ -1285,6 +1285,13 @@ async function loadDpcCatalog(){
   const {data,error}=catalogResult;
   if(error){console.warn('Catalogue Supabase:',error.message);const cached=store.get('dpc_catalog_cache',[]);if(cached.length){CATALOG=cached;if(state.owned.length)queueOwnedPlayer();}if(adsChanged&&['accueil','boutique'].includes(currentRoute().name))render();else if(cached.length&&['accueil','boutique','bibliotheque','lecteur'].includes(currentRoute().name))render();return;}
   if(data){
+    // Ne pas attendre la requête secondaire des pistes pour afficher les bannières.
+    if(adsChanged&&['accueil','boutique'].includes(currentRoute().name)){
+      const y=window.scrollY,activeId=document.activeElement?.id;
+      const selectionStart=document.activeElement?.selectionStart,selectionEnd=document.activeElement?.selectionEnd;
+      render();window.scrollTo({top:y,behavior:'instant'});
+      if(activeId){const active=document.getElementById(activeId);if(active){active.focus({preventScroll:true});if(typeof selectionStart==='number'&&typeof active.setSelectionRange==='function')active.setSelectionRange(selectionStart,selectionEnd);}}
+    }
     const promoByProduct=new Map((promoResult.data||[]).map(x=>[String(x.product_id),x]));
     const trackResult=data.length?await DPC.from('tracks').select('product_id,title,track_number').in('product_id',data.map(x=>x.id)).order('track_number',{ascending:true}):{data:[]};
     const tracksByProduct=new Map();(trackResult.data||[]).forEach(t=>{const key=String(t.product_id);if(!tracksByProduct.has(key))tracksByProduct.set(key,[]);tracksByProduct.get(key).push({title:t.title,number:t.track_number});});
@@ -1294,7 +1301,7 @@ async function loadDpcCatalog(){
     CATALOG=next;
     store.set('dpc_catalog_cache',next);
     if(state.owned.length)queueOwnedPlayer();
-    if((changed||adsChanged) && ['accueil','boutique','bibliotheque','lecteur'].includes(currentRoute().name)){
+    if(changed && ['accueil','boutique','bibliotheque','lecteur'].includes(currentRoute().name)){
       const y=window.scrollY, activeId=document.activeElement?.id;
       const selectionStart=document.activeElement?.selectionStart, selectionEnd=document.activeElement?.selectionEnd;
       render();window.scrollTo({top:y,behavior:'instant'});
