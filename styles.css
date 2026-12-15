@@ -1421,3 +1421,50 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh;min-h
 #app #grid .shop-card-bottom .product-controls{display:flex;align-items:stretch;justify-content:stretch;width:100%;min-width:0}
 #app #grid .shop-card-bottom .product-controls .card-main-action,
 #app #grid .shop-card-bottom .product-controls .btn{display:flex;box-sizing:border-box;align-items:center;justify-content:center;text-align:center;width:100%;min-width:0;max-width:100%;min-height:48px;height:auto;margin:0;padding:0 12px;border-radius:12px;font-size:14px;line-height:1.2;font-weight:700;white-space:normal;overflow-wrap:anywhere;word-break:normal;flex:1 1 auto}
+
+
+/* Boutique connectée : stabiliser la ligne ventes / prix / déjà acheté sans toucher aux autres pages. */
+#app #grid .shop-card-bottom .shop-card-foot{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  align-items:center;
+  column-gap:6px;
+  min-height:26px;
+}
+#app #grid .shop-card-bottom .shop-card-sales{
+  min-width:0;
+  justify-self:start;
+  white-space:nowrap;
+  line-height:1.2;
+}
+#app #grid .shop-card-bottom .shop-card-price{
+  min-width:0;
+  min-height:26px;
+  justify-self:stretch;
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  text-align:right;
+}
+#app #grid .shop-card-bottom .shop-card-price .owned-label{
+  display:inline-flex;
+  align-items:center;
+  justify-content:flex-end;
+  min-height:20px;
+  margin:0;
+  line-height:1.2;
+  white-space:nowrap;
+}
+#app #grid .shop-card-bottom .shop-card-price .promo-price{
+  display:inline-flex;
+  flex-direction:row;
+  align-items:baseline;
+  justify-content:flex-end;
+  flex-wrap:wrap;
+  gap:4px;
+  line-height:1.2;
+}
+#app #grid .shop-card-bottom .shop-card-price .promo-price del,
+#app #grid .shop-card-bottom .shop-card-price .promo-price strong{
+  line-height:1.2;
+}
