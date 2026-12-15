@@ -51,11 +51,51 @@ async function count(table){const {count,error}=await sb.from(table).select('*',
 async function overview(root){const [p,o,u,b]=await Promise.all([count('products'),count('orders'),count('profiles'),count('purchases')]);const {data:recent,error}=await sb.from('orders').select('id,total_xof,status,created_at').order('created_at',{ascending:false}).limit(6);if(error)throw error;root.innerHTML='<div class="heading"><h1>Vue générale</h1><span class="muted">Bienvenue, '+esc(profile.full_name||'administrateur')+'</span></div><div class="stats">'+[['Publications',p],['Commandes',o],['Comptes',u],['Achats confirmés',b]].map(x=>'<div class="stat"><strong>'+x[1]+'</strong><span>'+x[0]+'</span></div>').join('')+'</div><section class="section"><h2>Commandes récentes</h2>'+ordersTable(recent||[])+'</section><div class="notice">Les données et les actions sont protégées par les règles d’accès Supabase. Ne partagez jamais votre mot de passe ni une clé secrète.</div>'}
 function ordersTable(rows){if(!rows.length)return '<div class="card empty">Aucune commande enregistrée.</div>';return '<div class="tablewrap"><table><thead><tr><th>Référence</th><th>Montant</th><th>État</th><th>Date</th></tr></thead><tbody>'+rows.map(o=>'<tr><td>'+esc(o.id.slice(0,8).toUpperCase())+'</td><td>'+money(o.total_xof)+'</td><td><span class="pill '+(o.status==='paid'?'good':'warn')+'">'+esc(o.status)+'</span></td><td>'+new Date(o.created_at).toLocaleString('fr-FR')+'</td></tr>').join('')+'</tbody></table></div>'}
 async function loadProducts(){const {data,error}=await sb.from('products').select('*').order('created_at',{ascending:false});if(error)throw error;products=data||[];return products}
-async function productsPage(root){await loadProducts();root.innerHTML='<div class="heading"><h1>Musique & publications</h1><button id="newProduct" class="btn">+ Ajouter une publication</button></div><div id="productFormSlot"></div><div class="tablewrap"><table><thead><tr><th>Titre</th><th>Artiste</th><th>Type</th><th>Prix</th><th>Visibilité</th><th>Action</th></tr></thead><tbody>'+products.map(p=>'<tr><td>'+esc(p.title)+'</td><td>'+esc(p.artist_name)+'</td><td>'+esc(p.product_type)+'</td><td>'+money(p.price_xof)+'</td><td><span class="pill '+(p.is_published?'good':'warn')+'">'+(p.is_published?'Publié':'Brouillon')+'</span></td><td><button class="btn secondary" data-toggle="'+p.id+'" data-state="'+p.is_published+'">'+(p.is_published?'Dépublier':'Publier')+'</button></td></tr>').join('')+'</tbody></table></div>';
+async function productsPage(root){
+ await loadProducts();
+ root.innerHTML='<div class="heading"><h1>Musique & publications</h1><button id="newProduct" class="btn">+ Ajouter une publication</button></div><div id="productFormSlot"></div><div class="tablewrap"><table><thead><tr><th>Titre</th><th>Artiste</th><th>Type</th><th>Tarif</th><th>Visibilité</th><th>Actions</th></tr></thead><tbody>'+products.map(p=>'<tr><td>'+esc(p.title)+'</td><td>'+esc(p.artist_name)+'</td><td>'+esc(p.product_type)+'</td><td>'+(p.is_free?'<span class="pill good">Gratuit</span>':money(p.price_xof))+'</td><td><span class="pill '+(p.is_published?'good':'warn')+'">'+(p.is_published?'Publié':'Brouillon')+'</span></td><td><div class="toolbar"><button class="btn secondary" data-edit="'+p.id+'">Modifier</button><button class="btn secondary" data-free="'+p.id+'" data-isfree="'+!!p.is_free+'">'+(p.is_free?'Rendre payant':'Rendre gratuit')+'</button><button class="btn secondary" data-toggle="'+p.id+'" data-state="'+p.is_published+'">'+(p.is_published?'Dépublier':'Publier')+'</button></div></td></tr>').join('')+'</tbody></table></div>';
  $('#newProduct').onclick=()=>productForm($('#productFormSlot'));
- root.querySelectorAll('[data-toggle]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{const publish=b.dataset.state!=='true';const {error}=await sb.from('products').update({is_published:publish}).eq('id',b.dataset.toggle);if(error)throw error;
-   toast(publish?'Publication en ligne. La notification automatique est déclenchée.':'Publication mise à jour.');await productsPage(root)}catch(e){toast(errorText(e));b.disabled=false}});
+ root.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editProductForm($('#productFormSlot'),products.find(p=>p.id===b.dataset.edit)));
+ root.querySelectorAll('[data-free]').forEach(b=>b.onclick=async()=>{
+  const p=products.find(x=>x.id===b.dataset.free);if(!p)return;
+  let nextPrice=0;
+  if(p.is_free){const raw=prompt('Nouveau prix de vente en FCFA :',String(p.price_xof>0?p.price_xof:1000));if(raw===null)return;nextPrice=Math.floor(Number(raw));if(!Number.isSafeInteger(nextPrice)||nextPrice<1){toast('Indiquez un prix valide supérieur à zéro.');return}}
+  if(!confirm(p.is_free?'Confirmer le retour en mode payant ?':'Confirmer le passage en gratuit ? Les achats existants seront conservés.'))return;
+  b.disabled=true;
+  try{const {error}=await sb.from('products').update({is_free:!p.is_free,price_xof:nextPrice}).eq('id',p.id);if(error)throw error;toast(p.is_free?'Publication redevenue payante.':'Publication maintenant gratuite.');await productsPage(root)}
+  catch(e){toast(errorText(e));b.disabled=false}
+ });
+ root.querySelectorAll('[data-toggle]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{const publish=b.dataset.state!=='true';const {error}=await sb.from('products').update({is_published:publish}).eq('id',b.dataset.toggle);if(error)throw error;toast(publish?'Publication en ligne. La notification automatique est déclenchée.':'Publication mise à jour.');await productsPage(root)}catch(e){toast(errorText(e));b.disabled=false}});
 }
+async function editProductForm(slot,p){
+ if(!p)return;
+ const {data:tracks,error}=await sb.from('tracks').select('id,title,track_number,audio_path').eq('product_id',p.id).order('track_number');
+ if(error){toast(errorText(error));return}
+ slot.innerHTML='<div class="card section"><div class="heading"><h2>Modifier la publication</h2><span class="muted">'+esc(p.title)+'</span></div><form id="editProductForm"><div class="formgrid"><div class="field"><label>Type</label><select name="product_type"><option value="single">Single</option><option value="album">Album / EP</option><option value="instrumental">Instrumental</option></select></div><div class="field"><label>Prix (FCFA)</label><input name="price_xof" type="number" min="0" required></div><div class="field"><label>Titre</label><input name="title" required maxlength="180></div><div class="field"><label>Artiste / Producteur</label><input name="artist_name" required maxlength="160></div><div class="field span2"><label>Description</label><textarea name="description"></textarea></div><div class="field"><label>Remplacer la pochette (facultatif)</label><input name="cover" type="file" accept="image/jpeg,image/png,image/webp"><span class="filehint">Laissez vide pour conserver la pochette actuelle.</span></div><div class="field"><label>Tarification</label><label><input name="is_free" type="checkbox" style="width:auto"> Rendre cette publication gratuite</label></div></div><h3>Morceaux</h3><div class="track-edit-list">'+tracks.map(t=>'<div class="field"><label>'+esc('Piste '+t.track_number+' — '+t.title)+'</label><input type="text" name="track_title_'+t.id+'" value="'+esc(t.title)+'" required><input type="file" name="track_file_'+t.id+'" accept="audio/*"><span class="filehint">Fichier audio facultatif : laissez vide pour conserver le fichier actuel.</span></div>').join('')+'</div><div class="toolbar"><button class="btn" type="submit">Enregistrer les modifications</button><button class="btn secondary" type="button" id="cancelEdit">Annuler</button></div><p id="editStatus" class="muted" role="status"></p></form></div>';
+ const form=$('#editProductForm');form.elements.product_type.value=p.product_type;form.elements.price_xof.value=p.price_xof;form.elements.title.value=p.title;form.elements.artist_name.value=p.artist_name;form.elements.description.value=p.description||'';form.elements.is_free.checked=!!p.is_free;
+ form.elements.is_free.onchange=()=>{form.elements.price_xof.disabled=form.elements.is_free.checked;if(form.elements.is_free.checked)form.elements.price_xof.value=0;else if(Number(form.elements.price_xof.value)<=0)form.elements.price_xof.value=1000};
+ form.elements.price_xof.disabled=!!p.is_free;
+ $('#cancelEdit').onclick=()=>slot.innerHTML='';
+ form.onsubmit=async e=>{
+  e.preventDefault();const b=form.querySelector('[type=submit]'),status=$('#editStatus');if(b.disabled)return;b.disabled=true;
+  try{
+   const isFree=form.elements.is_free.checked,price=isFree?0:Math.floor(Number(form.elements.price_xof.value));
+   if(!isFree&&(!Number.isSafeInteger(price)||price<1))throw new Error('Le prix doit être supérieur à zéro.');
+   const patch={product_type:form.elements.product_type.value,title:form.elements.title.value.trim(),artist_name:form.elements.artist_name.value.trim(),description:form.elements.description.value.trim(),is_free:isFree,price_xof:price};
+   const cover=form.elements.cover.files[0];
+   if(cover){if(cover.size>10*1024*1024)throw new Error('La pochette dépasse 10 Mo.');const path=p.id+'/cover-edit-'+Date.now()+'-'+safeName(cover.name);status.textContent='Envoi de la nouvelle pochette…';const {error}=await sb.storage.from('dpc-covers').upload(path,cover,{contentType:cover.type,upsert:false});if(error)throw error;patch.cover_path=path}
+   status.textContent='Enregistrement des informations…';const {error:updateError}=await sb.from('products').update(patch).eq('id',p.id);if(updateError)throw updateError;
+   for(const t of tracks){
+    const title=form.elements['track_title_'+t.id].value.trim();const file=form.elements['track_file_'+t.id].files[0];const trackPatch={title};
+    if(file){status.textContent='Remplacement audio : '+t.title+'…';const path=p.id+'/audio-edit-'+t.id+'-'+Date.now()+'-'+safeName(file.name);const {error:uploadError}=await sb.storage.from('dpc-audio').upload(path,file,{contentType:file.type||'audio/mpeg',upsert:false});if(uploadError)throw uploadError;trackPatch.audio_path=path}
+    const {error:trackError}=await sb.from('tracks').update(trackPatch).eq('id',t.id);if(trackError)throw trackError;
+   }
+   toast('Publication modifiée. Les achats et statistiques existants sont conservés.');await productsPage($('#page'));
+  }catch(err){status.textContent='Modifications non terminées : '+errorText(err);toast(errorText(err))}
+  finally{b.disabled=false}
+ };
+}
+
 function productForm(slot){
  let attempt=null;
  const ATTEMPT_KEY='dpc_publish_attempt_v2';
