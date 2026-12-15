@@ -1,8 +1,8 @@
-const CACHE = 'dpc-v7.11-20261215-free-catalog-fix1';
+const CACHE = 'dpc-v7.12-20261215-live-ads-first1';
 const SHELL = [
-  './', './index.html', './styles.css?v=20261215-free-catalog-fix1', './app.js?v=20261215-free-catalog-fix1',
+  './', './index.html', './styles.css?v=20261215-live-ads-first1', './app.js?v=20261215-free-catalog-fix1',
   './supabase-config.js', './manifest.webmanifest?v=20261215-free-catalog-fix1',
-  './assets/logo-delivreparchrist.jpg', './assets/hero-worship.jpg', './assets/family-auth.jpg',
+  './assets/logo-delivreparchrist.jpg', './assets/family-auth.jpg',
   './assets/cover-adoration.jpg', './assets/cover-louange.jpg', './assets/cover-fidele.jpg', './assets/cover-mafoi.jpg',
   './assets/icon-192.png?v=20261215-free-catalog-fix1', './assets/icon-512.png?v=20261215-free-catalog-fix1',
   './assets/icon-maskable-512.png?v=20261215-free-catalog-fix1', './assets/apple-touch-icon.png?v=20261215-free-catalog-fix1'
