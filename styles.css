@@ -1356,3 +1356,18 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh;min-h
   .install{bottom:calc(var(--nav) + var(--dpc-android-safe) + 12px)!important}
   .toast{bottom:calc(var(--nav) + var(--dpc-android-safe) + 16px)!important}
 }
+
+/* Accueil visiteur : garder la recherche accessible sans modifier les autres écrans d'accès. */
+.auth-home-view .home-search{display:block!important}
+/* Support WhatsApp discret, uniquement injecté sur l'accueil. */
+.dpc-support-fab{
+  position:fixed;right:max(16px,env(safe-area-inset-right));
+  bottom:calc(var(--nav) + env(safe-area-inset-bottom) + 14px);
+  z-index:35;width:48px;height:48px;border-radius:50%;
+  display:grid;place-items:center;background:#25D366;color:#fff;
+  border:2px solid rgba(255,255,255,.92);box-shadow:0 5px 18px rgba(0,0,0,.42);
+  -webkit-tap-highlight-color:transparent;
+}
+.dpc-support-fab svg{width:27px;height:27px;stroke:none}
+.dpc-support-fab:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media(min-width:800px){.dpc-support-fab{right:max(24px,calc((100vw - 1120px)/2));bottom:24px}}
