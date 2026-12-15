@@ -1266,6 +1266,8 @@ render=function(){originalRender();bindDpcForms();setupHomeCarousel();};
 let dpcCatalogRefreshBusy=false;
 async function refreshDpcCatalogSafely(){
   if(!DPC||dpcCatalogRefreshBusy||document.visibilityState!=='visible')return;
+  const active=document.activeElement, audio=document.getElementById('dpcAudio');
+  if((active&&(/^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName)||active.isContentEditable))||(audio&&!audio.paused))return;
   const route=currentRoute().name;
   if(!['accueil','boutique'].includes(route))return;
   dpcCatalogRefreshBusy=true;
@@ -1306,10 +1308,10 @@ if(DPC){
   syncDpcSession().catch(()=>{}).finally(()=>{
     dpcBootstrapping=false;
     // Une ancienne route Compte restaurée par Android ne doit pas devenir la page d'accueil d'un visiteur.
-    if(!window.DPC_USER && new URLSearchParams(location.search).get('source')==='pwa' && currentRoute().name==='compte')location.hash='#accueil';
-    render();refreshDpcCatalogSafely();
+    if(new URLSearchParams(location.search).get('source')==='pwa' && currentRoute().name==='compte')location.hash='#accueil';
+    render();setTimeout(refreshDpcCatalogSafely,2000);
   });
-  setInterval(refreshDpcCatalogSafely,3000);
+  setInterval(refreshDpcCatalogSafely,15000);
 }else{dpcBootstrapping=false;render();}
 
 /* Mises à jour de l'application : vérification discrète, sans rechargement forcé.
@@ -1318,10 +1320,12 @@ if(DPC){
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')){
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./service-worker.js').then(reg=>{
-      reg.update().catch(()=>{});
-      setInterval(()=>{
+      // Première vérification après le démarrage, puis contrôle discret toutes les 15 secondes.
+      const checkForDpcUpdate=()=>{
         if(document.visibilityState==='visible') reg.update().catch(()=>{});
-      },3000);
+      };
+      setTimeout(checkForDpcUpdate,2000);
+      setInterval(checkForDpcUpdate,15000);
     }).catch(error=>console.warn('DELIVREPARCHRIST : vérification des mises à jour indisponible.',error));
   });
 }
