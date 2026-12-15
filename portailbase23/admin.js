@@ -14,14 +14,14 @@ async function checkAccess(session){
  if(error||!data||!['superadmin','admin','publisher'].includes(data.role)){
   await sb.auth.signOut({scope:'local'});showLogin('Ce compte ne possède pas les droits d’administration.');return;
  }
- profile=data;$('#adminEmail').textContent=session.user.email||data.full_name||'Administrateur';const pushNav=document.querySelector('[data-page="notifications"]');if(pushNav)pushNav.classList.toggle('hidden',!['superadmin','admin'].includes(data.role));const adsNav=document.querySelector('[data-page="advertisements"]');if(adsNav)adsNav.classList.toggle('hidden',!['superadmin','admin'].includes(data.role));
+ profile=data;try{const savedPage=sessionStorage.getItem('dpc-admin-current-page');if(savedPage==='advertisements')currentPage=savedPage;}catch(_){}$('#adminEmail').textContent=session.user.email||data.full_name||'Administrateur';const pushNav=document.querySelector('[data-page="notifications"]');if(pushNav)pushNav.classList.toggle('hidden',!['superadmin','admin'].includes(data.role));const adsNav=document.querySelector('[data-page="advertisements"]');if(adsNav)adsNav.classList.toggle('hidden',!['superadmin','admin'].includes(data.role));
  $('#loginView').classList.add('hidden');$('#adminView').classList.remove('hidden');await navigate(currentPage);
 }
 function showLogin(msg=''){ $('#adminView').classList.add('hidden');$('#loginView').classList.remove('hidden');$('#loginError').textContent=msg; }
 $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();const b=$('#loginBtn');b.disabled=true;b.textContent='Connexion…';$('#loginError').textContent='';try{const {data,error}=await sb.auth.signInWithPassword({email:$('#email').value.trim(),password:$('#password').value});if(error)throw error;await checkAccess(data.session)}catch(err){$('#loginError').textContent=errorText(err)}finally{b.disabled=false;b.textContent='Se connecter'}});
 $('#logoutBtn').addEventListener('click',async()=>{const {error}=await sb.auth.signOut({scope:'local'});if(error)toast(errorText(error));else{profile=null;showLogin();toast('Déconnexion effectuée.')}});
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.page)));
-async function navigate(page){currentPage=page;document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));const root=$('#page');root.innerHTML='<div class="card spinner">Chargement…</div>';try{if(page==='overview')await overview(root);if(page==='products')await productsPage(root);if(page==='orders')await ordersPage(root);if(page==='customers')await customersPage(root);if(page==='promotions')await promotionsPage(root);if(page==='advertisements')await advertisementsPage(root);if(page==='notifications')await notificationsPage(root)}catch(e){root.innerHTML='<div class="notice error">'+esc(errorText(e))+'</div>'}}
+async function navigate(page){currentPage=page;try{sessionStorage.setItem('dpc-admin-current-page',page)}catch(_){}document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));const root=$('#page');root.innerHTML='<div class="card spinner">Chargement…</div>';try{if(page==='overview')await overview(root);if(page==='products')await productsPage(root);if(page==='orders')await ordersPage(root);if(page==='customers')await customersPage(root);if(page==='promotions')await promotionsPage(root);if(page==='advertisements')await advertisementsPage(root);if(page==='notifications')await notificationsPage(root)}catch(e){root.innerHTML='<div class="notice error">'+esc(errorText(e))+'</div>'}}
 async function sendDpcPush(payload){
  const {data,error}=await sb.functions.invoke('dpc-send-push',{body:payload});
  if(error)throw error;if(data?.error)throw new Error(data.error);return data||{};
@@ -45,8 +45,9 @@ async function advertisementsPage(root){
   try{const {error}=await sb.from('dpc_advertisements').update({is_active:b.dataset.active!=='true'}).eq('id',b.dataset.adToggle);if(error)throw error;toast('État de la publicité mis à jour.');await advertisementsPage(root)}
   catch(e){toast(errorText(e));b.disabled=false}
  });
+ try{const raw=sessionStorage.getItem('dpc-ad-form-draft');if(raw){const draft=JSON.parse(raw);if(draft?.pending){advertisementForm($('#adFormSlot'),draft.adId?rows.find(x=>x.id===draft.adId)||null:null,draft.fields||{});if(draft.scrollY)requestAnimationFrame(()=>window.scrollTo(0,draft.scrollY));}}}catch(_){}
 }
-function advertisementForm(slot,ad=null){
+function advertisementForm(slot,ad=null,draft={}){
  const dateValue=v=>v?new Date(v).toISOString().slice(0,16):'';
  slot.innerHTML='<section class="ad-form-clean"><div class="heading"><h2>'+(ad?'Modifier la publicité':'Nouvelle publicité')+'</h2></div>'+
  '<form id="adForm"><div class="formgrid">'+
@@ -59,14 +60,13 @@ function advertisementForm(slot,ad=null){
  '<div class="field"><label for="adStart">Début d’affichage (facultatif)</label><input id="adStart" type="datetime-local"></div>'+
  '<div class="field"><label for="adEnd">Fin d’affichage (facultatif)</label><input id="adEnd" type="datetime-local"></div>'+
  '</div><div class="toolbar"><button class="btn" id="adSave" type="submit">Enregistrer</button><button class="btn secondary" type="button" id="adCancel">Annuler</button></div><p id="adStatus" class="muted" role="status" aria-live="polite"></p></form></section>';
- const f=$('#adForm');
- const imageInput=f.querySelector('#adImage');
- let restoreAdScroll=false,adScrollY=0;
- imageInput.addEventListener('click',()=>{adScrollY=window.scrollY;restoreAdScroll=true;});
- imageInput.addEventListener('change',()=>{if(restoreAdScroll)requestAnimationFrame(()=>window.scrollTo({top:adScrollY,behavior:'instant'}));const file=imageInput.files?.[0];const hint=imageInput.parentElement?.querySelector('.filehint');if(hint&&file)hint.textContent=file.name+' · '+(file.size/1024/1024).toFixed(2)+' Mo';});
- window.addEventListener('focus',function restoreAfterAdPicker(){if(!restoreAdScroll)return;restoreAdScroll=false;requestAnimationFrame(()=>window.scrollTo({top:adScrollY,behavior:'instant'}));},{once:true});
- f.elements.adTitle.value=ad?.title||'';f.elements.adSubtitle.value=ad?.subtitle||'';f.elements.adUrl.value=ad?.target_url||'';f.elements.adOrder.value=ad?.sort_order??1;f.elements.adActive.value=String(ad?.is_active??true);f.elements.adStart.value=dateValue(ad?.starts_at);f.elements.adEnd.value=dateValue(ad?.ends_at);
- $('#adCancel').onclick=()=>slot.innerHTML='';
+ const f=$('#adForm'),imageInput=f.querySelector('#adImage'),draftKey='dpc-ad-form-draft';
+ const fields=()=>({title:f.elements.adTitle.value,subtitle:f.elements.adSubtitle.value,url:f.elements.adUrl.value,order:f.elements.adOrder.value,active:f.elements.adActive.value,start:f.elements.adStart.value,end:f.elements.adEnd.value});
+ const persistDraft=()=>{try{sessionStorage.setItem(draftKey,JSON.stringify({pending:true,adId:ad?.id||null,fields:fields(),scrollY:window.scrollY}));sessionStorage.setItem('dpc-admin-current-page','advertisements')}catch(_){}};
+ f.addEventListener('input',persistDraft);f.addEventListener('change',persistDraft);imageInput.addEventListener('click',persistDraft);
+ imageInput.addEventListener('change',()=>{persistDraft();const file=imageInput.files?.[0],hint=imageInput.parentElement?.querySelector('.filehint');if(hint&&file)hint.textContent=file.name+' · '+(file.size/1024/1024).toFixed(2)+' Mo';});
+ f.elements.adTitle.value=draft.title??ad?.title??'';f.elements.adSubtitle.value=draft.subtitle??ad?.subtitle??'';f.elements.adUrl.value=draft.url??ad?.target_url??'';f.elements.adOrder.value=draft.order??ad?.sort_order??1;f.elements.adActive.value=draft.active??String(ad?.is_active??true);f.elements.adStart.value=draft.start??dateValue(ad?.starts_at);f.elements.adEnd.value=draft.end??dateValue(ad?.ends_at);
+ $('#adCancel').onclick=()=>{try{sessionStorage.removeItem(draftKey)}catch(_){}slot.innerHTML='';};
  f.onsubmit=async e=>{
   e.preventDefault();const b=$('#adSave'),status=$('#adStatus'),file=f.elements.adImage.files[0];if(b.disabled)return;b.disabled=true;
   try{
@@ -83,7 +83,7 @@ function advertisementForm(slot,ad=null){
    status.textContent='Enregistrement…';
    const result=ad?await sb.from('dpc_advertisements').update(payload).eq('id',ad.id):await sb.from('dpc_advertisements').insert(payload);
    if(result.error)throw result.error;
-   toast(ad?'Publicité mise à jour.':'Publicité ajoutée au carrousel.');await advertisementsPage($('#page'));
+   try{sessionStorage.removeItem('dpc-ad-form-draft');sessionStorage.removeItem('dpc-admin-current-page')}catch(_){}toast(ad?'Publicité mise à jour.':'Publicité ajoutée au carrousel.');await advertisementsPage($('#page'));
   }catch(err){status.textContent='Enregistrement impossible : '+errorText(err);toast(errorText(err));}
   finally{b.disabled=false}
  };
