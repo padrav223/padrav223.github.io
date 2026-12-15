@@ -753,6 +753,76 @@ function pageCart(){
 }
 
 
+async function openDpcManualPaymentModal(products){
+  if(!DPC||!window.DPC_USER)throw new Error('Connectez-vous pour effectuer un paiement.');
+  const {data:config,error}=await DPC.functions.invoke('dpc-manual-payment',{body:{action:'get-config'}});
+  if(error)throw new Error(config?.error||error.message||'Impossible de charger les moyens de paiement.');
+  const methods=Array.isArray(config?.methods)?config.methods:[];
+  const overlay=document.createElement('div');
+  overlay.className='dpc-manual-overlay';
+  const total=products.reduce((sum,p)=>sum+Number(p.price||0),0);
+  overlay.innerHTML=\`
+    <section class="dpc-manual-modal" role="dialog" aria-modal="true" aria-labelledby="dpcManualTitle">
+      <header class="dpc-manual-head"><img src="./assets/logo-delivreparchrist.svg" alt="DELIVREPARCHRIST"><button type="button" class="dpc-manual-close" aria-label="Fermer">×</button></header>
+      <div class="dpc-manual-intro"><span class="dpc-manual-icon">▣</span><div><h2 id="dpcManualTitle">Paiement de votre achat</h2><p>\${products.length} article(s) · <strong>\${money(total)}</strong></p></div></div>
+      <section class="dpc-manual-country">
+        <div class="dpc-manual-country-title"><strong>🇲🇱 Mali</strong><span>Paiement manuel</span></div>
+        <p class="dpc-manual-hint">Effectuez un transfert Mobile Money puis envoyez la preuve. Votre achat sera activé après vérification du paiement reçu.</p>
+        \${methods.length?'<div class="dpc-manual-methods">'+methods.map((m,i)=>'<button type="button" class="dpc-manual-method '+(i===0?'is-selected':'')+'" data-manual-method="'+esc(m.provider)+'" aria-pressed="'+(i===0?'true':'false')+'"><span class="dpc-manual-method-mark">'+(m.provider==='orange_money'?'OM':m.provider==='moov_money'?'M':'W')+'</span><strong>'+esc(m.display_name)+'</strong></button>').join('')+'</div>':'<div class="dpc-manual-empty">Les coordonnées de réception ne sont pas encore configurées. Contactez DPC ou réessayez plus tard.</div>'}
+        <div class="dpc-manual-recipient" \${methods.length?'':'hidden'}>
+          <div><small>Montant à envoyer</small><strong class="dpc-manual-total">\${money(total)}</strong></div>
+          <div><small>Numéro bénéficiaire</small><strong data-manual-number></strong></div>
+          <div><small>Au nom de</small><strong data-manual-holder></strong></div>
+          <button type="button" class="dpc-manual-copy">Copier le numéro</button>
+        </div>
+        <p class="dpc-manual-warning">Ne confirmez aucun paiement si le nom du bénéficiaire affiché dans votre application Mobile Money ne correspond pas.</p>
+        <label class="dpc-manual-field">Référence de transaction <span>(facultatif)</span><input data-manual-reference maxlength="120" placeholder="Référence indiquée par votre opérateur"></label>
+        <label class="dpc-manual-field">Capture de paiement <span>JPG, PNG ou WebP · 5 Mo maximum</span><input data-manual-proof type="file" accept="image/jpeg,image/png,image/webp" required></label>
+        <button type="button" class="dpc-manual-submit" \${methods.length?'':'disabled'}>J’ai payé : envoyer ma preuve</button>
+      </section>
+      <section class="dpc-manual-other"><div><strong>Autres pays</strong><span>Paiement automatique</span><p>Pour les pays où SasPay est disponible, utilisez le paiement sécurisé habituel.</p></div><span class="dpc-manual-saspay">SasPay</span></section>
+      <footer class="dpc-manual-foot">La musique sera ajoutée à votre bibliothèque uniquement après validation du paiement.</footer>
+    </section>\`;
+  document.body.appendChild(overlay);
+  let selected=methods[0]||null;
+  const close=()=>overlay.remove();
+  overlay.querySelector('.dpc-manual-close').addEventListener('click',close);
+  overlay.addEventListener('click',e=>{if(e.target===overlay)close()});
+  const number=overlay.querySelector('[data-manual-number]');
+  const holder=overlay.querySelector('[data-manual-holder]');
+  const recipient=overlay.querySelector('.dpc-manual-recipient');
+  const copy=overlay.querySelector('.dpc-manual-copy');
+  const submit=overlay.querySelector('.dpc-manual-submit');
+  const paint=()=>{
+    overlay.querySelectorAll('[data-manual-method]').forEach(b=>{
+      const active=b.dataset.manualMethod===selected?.provider;
+      b.classList.toggle('is-selected',active);b.setAttribute('aria-pressed',String(active));
+    });
+    if(selected){number.textContent=selected.account_number;holder.textContent=selected.holder_name;recipient.hidden=false;}
+  };
+  overlay.querySelectorAll('[data-manual-method]').forEach(b=>b.addEventListener('click',()=>{selected=methods.find(m=>m.provider===b.dataset.manualMethod)||null;paint()}));
+  if(selected)paint();
+  copy.addEventListener('click',async()=>{if(!selected)return;try{await navigator.clipboard.writeText(selected.account_number);toast('Numéro copié.')}catch{toast('Copie impossible sur cet appareil.')}});
+  submit.addEventListener('click',async()=>{
+    const file=overlay.querySelector('[data-manual-proof]').files?.[0];
+    const reference=overlay.querySelector('[data-manual-reference]').value.trim();
+    if(!selected)return toast('Aucun moyen de paiement n’est configuré.');
+    if(!file)return toast('Ajoutez la capture de votre paiement.');
+    if(file.size>5*1024*1024)return toast('La capture dépasse 5 Mo.');
+    if(!['image/jpeg','image/png','image/webp'].includes(file.type))return toast('Format de capture non accepté.');
+    submit.disabled=true;submit.textContent='Envoi de la preuve…';
+    try{
+      const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||''));reader.onerror=()=>reject(new Error('Lecture de la capture impossible.'));reader.readAsDataURL(file)});
+      const base64=String(dataUrl).split(',')[1]||'';
+      const {data,error}=await DPC.functions.invoke('dpc-manual-payment',{body:{action:'submit',method:selected.provider,product_ids:products.map(p=>p.id),reference,proof_mime:file.type,proof_base64:base64}});
+      if(error||!data?.ok)throw new Error(data?.error||error?.message||'Envoi impossible.');
+      state.cart=state.cart.filter(id=>!products.some(p=>String(p.id)===String(id)));persist();close();render();
+      toast('Preuve envoyée. Votre achat sera débloqué après vérification.');
+    }catch(err){submit.disabled=false;submit.textContent='J’ai payé : envoyer ma preuve';toast(err.message||'Impossible d’envoyer la preuve.');}
+  });
+}
+
+
 let dpcInvoices = [];
 
 function pageInvoices(){
@@ -1120,6 +1190,17 @@ document.addEventListener('click', async e => {
 }
 
 if (t.dataset.saspayPay !== undefined) {
+    if(dpcPaymentCountryHint()==='ML'){
+      if(!DPC||!window.DPC_USER)return toast('Connectez-vous pour effectuer un paiement.');
+      const manualProducts=state.cart.filter(id=>!isOwned(id)).map(pid).filter(Boolean);
+      if(!manualProducts.length)return toast('Votre panier est vide.');
+      const validManual=manualProducts.every(p=>/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(p.id)));
+      if(!validManual)return toast('Un article du panier est invalide. Actualisez la boutique.');
+      t.disabled=true;const oldText=t.textContent;t.textContent='Chargement des paiements…';
+      try{await openDpcManualPaymentModal(manualProducts)}catch(err){toast(err.message||'Paiement manuel indisponible.')}
+      finally{t.disabled=false;t.textContent=oldText}
+      return;
+    }
     if (!DPC || !window.DPC_USER) return toast('Connectez-vous pour effectuer un paiement.');
     const products=state.cart.filter(id=>!isOwned(id)).map(pid).filter(Boolean);
     if(!products.length)return toast('Votre panier est vide.');
