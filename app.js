@@ -174,18 +174,22 @@ function pageDetail(id){
     return `
       <section class="detail detail-single" aria-label="Fiche du single">
         <div class="detail-single-top">
-          <div class="detail-single-cover">${cover(p)}</div>
+          <div class="detail-single-cover">
+            ${cover(p)}
+            ${favoriteAction}
+          </div>
           <div class="detail-single-info">
-            <span class="kicker">Single · ${p.tracks} ${p.tracks > 1 ? 'titres' : 'titre'}</span>
+            <div class="detail-single-headingline">
+              <span class="kicker">Single · ${p.tracks} ${p.tracks > 1 ? 'titres' : 'titre'}</span>
+              <div class="price-big">${owned ? '<span class="chip owned-label">Déjà acheté</span>' : priceHTML(p)}</div>
+            </div>
             <h1>${esc(p.title)}</h1>
             <div class="detail-single-meta">
               <span class="meta-line">${esc(p.artist)}</span>
               <span class="detail-single-sales">♫ ${Number(p.salesCount||0)} achat(s)</span>
               <span class="detail-single-rating" id="reviewSummary">Chargement des avis…</span>
             </div>
-            <div class="price-big">${owned ? '<span class="chip owned-label">Déjà acheté</span>' : priceHTML(p)}</div>
             <div class="detail-single-actions">
-              ${favoriteAction}
               <div class="detail-single-primary">${actions}</div>
             </div>
           </div>
