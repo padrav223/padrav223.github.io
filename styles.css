@@ -1500,3 +1500,38 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh;min-h
   line-height:1.2;
   text-align:center;
 }
+
+/* Bibliothèque : conserver des boutons lisibles sur mobile, sans réduction du texte. */
+#app .library-actions .library-play,
+#app .library-actions .library-offline-btn{
+  box-sizing:border-box;
+  min-height:44px;
+  height:44px;
+  padding:0 12px;
+  font-size:13px;
+  line-height:1.2;
+  flex-shrink:0;
+}
+#app .library-actions .library-play{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+}
+@media(max-width:480px){
+  #app .library-actions .library-play,
+  #app .library-actions .library-offline-btn{
+    min-height:44px;
+    height:44px;
+    padding:0 12px;
+    font-size:13px;
+  }
+}
+@media(max-width:380px){
+  #app .library-actions .library-play,
+  #app .library-actions .library-offline-btn{
+    min-height:44px;
+    height:44px;
+    padding:0 12px;
+    font-size:13px;
+  }
+}
