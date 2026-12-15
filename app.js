@@ -167,12 +167,13 @@ function pageDetail(id){
         : `<button class="btn btn-primary" data-add="${p.id}">Ajouter au panier</button>`;
   const trackRows=p.trackList?.length?p.trackList:[{title:p.title,number:1}];
   const tracks = trackRows.map((t,i)=>`<div class="track"><span class="n">${Number(t.number)||i+1}</span><span>${esc(t.title||('Piste '+(i+1)))}</span></div>`).join('');
-  if (p.type === 'single') {
+  {
+    const productTypeLabel = p.type === 'album' ? 'Album' : p.type === 'single' ? 'Single' : (p.type === 'instrumental' || p.type === 'beat') ? 'Instrumentale' : String(p.type||'Contenu').charAt(0).toUpperCase()+String(p.type||'Contenu').slice(1);
     const favoriteAction = window.DPC_USER
       ? `<button class="favorite-detail detail-single-favorite" type="button" data-favorite="${p.id}" aria-pressed="${state.favorites.includes(String(p.id))}">${state.favorites.includes(String(p.id)) ? "♥ Favori" : "♡ Ajouter aux favoris"}</button>`
       : '';
     return `
-      <section class="detail detail-single" aria-label="Fiche du single">
+      <section class="detail detail-single" aria-label="Fiche produit">
         <div class="detail-single-top">
           <div class="detail-single-cover">
             ${cover(p)}
@@ -180,7 +181,7 @@ function pageDetail(id){
           </div>
           <div class="detail-single-info">
             <div class="detail-single-headingline">
-              <span class="kicker">Single · ${p.tracks} ${p.tracks > 1 ? 'titres' : 'titre'}</span>
+              <span class="kicker">${productTypeLabel} · ${p.tracks} ${p.tracks > 1 ? 'titres' : 'titre'}</span>
               <div class="price-big">${owned ? '<span class="chip owned-label">Déjà acheté</span>' : priceHTML(p)}</div>
             </div>
             <h1>${esc(p.title)}</h1>
