@@ -1656,3 +1656,71 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh;min-h
   .library-actions{min-width:88px}
   .library-actions .library-play,.library-offline-btn{min-height:38px;padding:0 9px;font-size:12px}
 }
+
+/* DPC — Grand lecteur réellement plein écran (sans modifier le petit lecteur) */
+/* Ces règles ne s'appliquent qu'à la page du grand lecteur. */
+body:has(.full-player-page){
+  padding-bottom:0!important;
+  overflow:hidden;
+}
+body:has(.full-player-page) .mobile-nav{
+  display:none!important;
+}
+.full-player-page{
+  position:fixed;
+  inset:0;
+  z-index:60;
+  width:100vw;
+  max-width:none;
+  height:100vh;
+  height:100dvh;
+  margin:0;
+  padding:calc(env(safe-area-inset-top,0px) + 12px) 0 calc(env(safe-area-inset-bottom,0px) + 18px);
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(241,90,36,.13),transparent 48%),
+    linear-gradient(160deg,#11100f 0%,#070707 58%,#050505 100%);
+}
+.full-player-top{
+  position:relative;
+  width:100%;
+  max-width:900px;
+  margin:0 auto 12px;
+  padding:0 clamp(18px,5vw,36px);
+}
+.full-player-panel{
+  width:100%;
+  max-width:900px;
+  min-height:calc(100dvh - 92px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+  margin:0 auto;
+  padding:clamp(18px,4vh,38px) clamp(18px,5vw,44px) 24px;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+.full-player-art{
+  width:min(76vw,440px);
+  margin:0 auto clamp(20px,3vh,30px);
+  border-radius:18px;
+}
+.full-player-security{
+  margin:10px 0 0;
+  padding:0 16px;
+}
+@media(max-width:420px){
+  .full-player-page{padding-top:calc(env(safe-area-inset-top,0px) + 8px)}
+  .full-player-top{margin-bottom:8px;padding:0 16px}
+  .full-player-panel{
+    min-height:calc(100dvh - 72px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+    padding:12px 16px 20px;
+  }
+  .full-player-art{width:min(76vw,340px);margin-bottom:18px;border-radius:16px}
+}
+@media(min-width:700px){
+  .full-player-page{padding-top:calc(env(safe-area-inset-top,0px) + 18px)}
+  .full-player-art{width:min(48vw,460px)}
+}
+
