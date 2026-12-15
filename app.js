@@ -19,8 +19,8 @@ let state = {
 };
 const persist = () => { store.set('dpc_cart', state.cart); store.set('dpc_owned', state.owned); store.set('dpc_offline', state.offline); };
 const isOwned = id => state.owned.some(x => String(x) === String(id));
-const cartTotal = () => state.cart.filter(id => !isOwned(id)).map(pid).filter(Boolean).reduce((s, p) => s + p.price, 0);
-const priceHTML = p => p && p.promoPrice && p.promoPrice < p.basePrice ? '<span class="promo-price"><del>'+money(p.basePrice)+'</del><strong>'+money(p.promoPrice)+'</strong></span>' : money(p?.price || 0);
+const cartTotal = () => state.cart.filter(id => !isOwned(id)).map(pid).filter(Boolean).reduce((s, p) => s + (p.isFree ? 0 : p.price), 0);
+const priceHTML = p => p?.isFree ? '<span class="free-price">GRATUIT</span>' : p && p.promoPrice && p.promoPrice < p.basePrice ? '<span class="promo-price"><del>'+money(p.basePrice)+'</del><strong>'+money(p.promoPrice)+'</strong></span>' : money(p?.price || 0);
 
 let filter = 'all', query = '', selectedArtist = '', timer = null, pos = 0, playing = false, trackIdx = 0, deferredInstall = null;
 let dpcQueue = [], dpcQueueIndex = 0, dpcCurrentProductId = null, dpcRefreshing = false, dpcRepeatMode = 'off', dpcPlayerMinimized = false, dpcQueueMenuOpen = false;
@@ -41,6 +41,7 @@ function thumb(p){ const src=artworkUrl(p); return `<div class="thumb" role="img
 
 function actionFor(p){
   if (isOwned(p.id)) return `<a class="btn btn-primary card-main-action" href="#lecteur/${p.id}">Écouter</a>`;
+  if (p.isFree) return `<button class="btn btn-primary card-main-action" data-free-claim="${p.id}">Obtenir gratuitement</button>`;
   if (state.cart.includes(p.id)) return `<a class="btn btn-ghost card-main-action" href="#panier">Voir le panier</a>`;
   return `<button class="btn btn-primary card-main-action" data-add="${p.id}" aria-label="Acheter ${esc(p.title)}">Acheter</button>`;
 }
@@ -163,9 +164,11 @@ function pageDetail(id){
     ? `<a class="btn btn-primary" href="#compte">Se connecter pour accéder</a>`
     : owned
       ? `<a class="btn btn-primary" href="#lecteur/${p.id}">Écouter</a>`
-      : state.cart.includes(p.id)
-        ? `<a class="btn btn-ghost" href="#panier">Voir le panier</a>`
-        : `<button class="btn btn-primary" data-add="${p.id}">Ajouter au panier</button>`;
+      : p.isFree
+        ? `<button class="btn btn-primary" data-free-claim="${p.id}">Obtenir gratuitement</button>`
+        : state.cart.includes(p.id)
+          ? `<a class="btn btn-ghost" href="#panier">Voir le panier</a>`
+          : `<button class="btn btn-primary" data-add="${p.id}">Ajouter au panier</button>`;
   const trackRows=p.trackList?.length?p.trackList:[{title:p.title,number:1}];
   const tracks = trackRows.map((t,i)=>`<div class="track"><span class="n">${Number(t.number)||i+1}</span><span>${esc(t.title||('Piste '+(i+1)))}</span></div>`).join('');
   {
@@ -631,23 +634,14 @@ function pTitle(productId){return pid(productId)?.title||'Audio';}
 function pageCart(){
   const items = state.cart.filter(id => !isOwned(id)).map(pid).filter(Boolean);
   if (!items.length) return `<section class="page-top"><span class="kicker">Votre sélection</span><h1>Panier</h1></section><div class="empty"><div class="ico">＋</div><h2>Votre panier est vide</h2><p>Ajoutez un album ou un single pour le retrouver ici.</p><a class="btn btn-primary" href="#boutique">Voir la boutique</a></div>`;
-  return `
-    <section class="page-top"><span class="kicker">Votre sélection</span><h1>Panier</h1><p class="lead">${items.length} article(s) dans votre panier</p></section>
-    <section class="cart-items" aria-label="Articles du panier">
-      <div class="list">${items.map(p => `
-        <div class="row cart-item-row">${thumb(p)}
-          <div class="info cart-item-info"><b>${esc(p.title)}</b><span>${esc(p.artist)}</span><strong>${priceHTML(p)}</strong></div>
-          <button class="remove" type="button" data-remove="${p.id}" aria-label="Retirer ${esc(p.title)} du panier">Retirer</button>
-        </div>`).join('')}</div>
-    </section>
-    <section class="cart-summary" aria-label="Récapitulatif de la commande">
-      <div class="total"><span>Total à payer</span><strong>${money(cartTotal())}</strong></div>
-      <div class="cart-actions">
-        <button class="btn btn-primary btn-block cart-pay-button" type="button" data-saspay-pay>Payer maintenant · ${money(cartTotal())}</button>
-        <button class="btn btn-ghost btn-block cart-clear-button" type="button" data-clear-cart>Vider le panier</button>
-      </div>
-      <div class="notice">Paiement sécurisé. Vos morceaux seront ajoutés à votre bibliothèque uniquement après confirmation effective du paiement par SASPay.</div>
-    </section>`;
+  const freeItems=items.filter(p=>p.isFree),paidItems=items.filter(p=>!p.isFree),total=paidItems.reduce((sum,p)=>sum+p.price,0);
+  return `<section class="page-top"><span class="kicker">Votre sélection</span><h1>Panier</h1><p class="lead">${items.length} article(s) dans votre panier</p></section>
+  <section class="cart-items" aria-label="Articles dans le panier"><div class="list">${items.map(p=>`<div class="row cart-item-row">${thumb(p)}<div class="info cart-item-info"><b>${esc(p.title)}</b><span>${esc(p.artist)}</span><strong>${priceHTML(p)}</strong></div><button class="remove" type="button" data-remove="${p.id}" aria-label="Retirer ${esc(p.title)} du panier">Retirer</button></div>`).join('')}</div></section>
+  <section class="cart-summary" aria-label="Récapitulatif de la commande"><div class="total"><span>${paidItems.length?'Total à payer':'Total'}</span><strong>${money(total)}</strong></div><div class="cart-actions">
+  ${freeItems.length?`<button class="btn btn-primary btn-block" type="button" data-free-claim-cart>Obtenir gratuitement (${freeItems.length})</button>`:''}
+  ${paidItems.length?`<button class="btn btn-primary btn-block cart-pay-button" type="button" data-saspay-pay>Payer maintenant · ${money(total)}</button>`:''}
+  <button class="btn btn-ghost btn-block cart-clear-button" type="button" data-clear-cart>Vider le panier</button></div>
+  <div class="notice">${freeItems.length?'Les contenus gratuits seront ajoutés directement à votre bibliothèque, sans paiement. ':''}${paidItems.length?'Les articles payants seront ajoutés uniquement après confirmation effective du paiement SASPay.':''}</div></section>`;
 }
 
 
@@ -937,6 +931,19 @@ function toast(msg){
   clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2200);
 }
 
+async function claimFreeProducts(ids,button){
+  if(!DPC||!window.DPC_USER)return toast('Connectez-vous pour ajouter ces contenus gratuits à votre bibliothèque.');
+  const productIds=[...new Set((ids||[]).map(String).filter(id=>pid(id)?.isFree))];
+  if(!productIds.length)return toast('Aucun contenu gratuit à ajouter.');
+  if(button){button.disabled=true;button.textContent='Ajout à la bibliothèque…';}
+  try{
+    const {error}=await DPC.rpc('dpc_claim_free_products',{p_product_ids:productIds});if(error)throw error;
+    const {data:ownedRows,error:ownedError}=await DPC.from('purchases').select('product_id').eq('user_id',window.DPC_USER.id);if(ownedError)throw ownedError;
+    state.owned=[...new Set((ownedRows||[]).map(x=>String(x.product_id)))];state.cart=state.cart.filter(id=>!productIds.includes(String(id)));persist();
+    if(state.owned.length)queueOwnedPlayer();toast('Contenu(s) gratuit(s) ajouté(s) à votre bibliothèque.');render();
+  }catch(error){if(button){button.disabled=false;button.textContent='Réessayer';}toast(error.message||'Impossible d’ajouter le contenu gratuit.');}
+}
+
 function addToCart(id){
   id = String(id);
   if (isOwned(id)) return toast('Vous possédez déjà ce contenu.');
@@ -973,8 +980,10 @@ function tick(){
 /* ---------- Événements ---------- */
 
 document.addEventListener('click', async e => {
-  const t = e.target.closest('[data-add],[data-remove],[data-clear-cart],[data-saspay-pay],[data-invoice-print],[data-favorite],[data-filter],[data-artist],[data-pay],[data-clear],[data-offline],[data-toggle],[data-prev],[data-next],[data-track],[data-player-track],[data-player-prev],[data-player-next],[data-player-repeat],[data-player-shuffle],[data-player-open],[data-player-collapse],[data-player-minimize],[data-player-restore],[data-player-close],[data-player-play],[data-player-queue-toggle]');
+  const t = e.target.closest('[data-add],[data-free-claim],[data-free-claim-cart],[data-remove],[data-clear-cart],[data-saspay-pay],[data-invoice-print],[data-favorite],[data-filter],[data-artist],[data-pay],[data-clear],[data-offline],[data-toggle],[data-prev],[data-next],[data-track],[data-player-track],[data-player-prev],[data-player-next],[data-player-repeat],[data-player-shuffle],[data-player-open],[data-player-collapse],[data-player-minimize],[data-player-restore],[data-player-close],[data-player-play],[data-player-queue-toggle]');
   if (!t) return;
+  if (t.dataset.freeClaim !== undefined) return claimFreeProducts([t.dataset.freeClaim],t);
+  if (t.dataset.freeClaimCart !== undefined) return claimFreeProducts(state.cart.filter(id=>pid(id)?.isFree),t);
   if (t.dataset.add !== undefined) return addToCart(t.dataset.add);
   if (t.dataset.remove !== undefined){ state.cart = state.cart.filter(id => String(id) !== String(t.dataset.remove) && !isOwned(id)); persist(); return render(); }
   if (t.dataset.clearCart !== undefined){ state.cart=[]; persist(); toast('Panier vidé.'); return render(); }
@@ -1261,14 +1270,14 @@ function syncDpcSession(){
 }
 async function loadDpcCatalog(){
   if(!DPC) return;
-  const [catalogResult,promoResult,adsResult]=await Promise.all([DPC.from('products').select('id,product_type,title,artist_name,description,price_xof,cover_path,is_published,sales_count,created_at').eq('is_published',true).order('created_at',{ascending:false}),DPC.from('promotions').select('id,product_id,title,discount_type,discount_value,starts_at,ends_at,popup_enabled,popup_message,popup_frequency').eq('is_active',true).lte('starts_at',new Date().toISOString()).gt('ends_at',new Date().toISOString()),DPC.from('dpc_advertisements').select('id,title,subtitle,image_path,target_url,sort_order').eq('is_active',true).or('starts_at.is.null,starts_at.lte.'+new Date().toISOString()).or('ends_at.is.null,ends_at.gt.'+new Date().toISOString()).order('sort_order',{ascending:true})]);
+  const [catalogResult,promoResult,adsResult]=await Promise.all([DPC.from('products').select('id,product_type,title,artist_name,description,price_xof,is_free,cover_path,is_published,sales_count,created_at').eq('is_published',true).order('created_at',{ascending:false}),DPC.from('promotions').select('id,product_id,title,discount_type,discount_value,starts_at,ends_at,popup_enabled,popup_message,popup_frequency').eq('is_active',true).lte('starts_at',new Date().toISOString()).gt('ends_at',new Date().toISOString()),DPC.from('dpc_advertisements').select('id,title,subtitle,image_path,target_url,sort_order').eq('is_active',true).or('starts_at.is.null,starts_at.lte.'+new Date().toISOString()).or('ends_at.is.null,ends_at.gt.'+new Date().toISOString()).order('sort_order',{ascending:true})]);
   const {data,error}=catalogResult;
   if(error){console.warn('Catalogue Supabase:',error.message);const cached=store.get('dpc_catalog_cache',[]);if(cached.length){CATALOG=cached;if(state.owned.length)queueOwnedPlayer();if(['accueil','boutique','bibliotheque','lecteur'].includes(currentRoute().name))render();}return;}window.DPC_ADVERTISEMENTS=(adsResult.data||[]).map(a=>{const target=String(a.target_url||'').trim();let safe='';if(target){try{const u=new URL(target);if(['https:','http:'].includes(u.protocol))safe=u.href;}catch{}}return {...a,target_url:safe,image_url:DPC.storage.from('dpc-ads').getPublicUrl(a.image_path).data.publicUrl};});
   if(data){
     const promoByProduct=new Map((promoResult.data||[]).map(x=>[String(x.product_id),x]));
     const trackResult=data.length?await DPC.from('tracks').select('product_id,title,track_number').in('product_id',data.map(x=>x.id)).order('track_number',{ascending:true}):{data:[]};
     const tracksByProduct=new Map();(trackResult.data||[]).forEach(t=>{const key=String(t.product_id);if(!tracksByProduct.has(key))tracksByProduct.set(key,[]);tracksByProduct.get(key).push({title:t.title,number:t.track_number});});
-    const next=data.map(p=>{const base=Number(p.price_xof)||0,pr=promoByProduct.get(String(p.id));let discounted=base;if(pr){discounted=pr.discount_type==='percentage'?Math.max(1,Math.round(base*(100-Number(pr.discount_value))/100)):Math.max(1,base-Number(pr.discount_value));}const trackList=tracksByProduct.get(String(p.id))||[];return {id:p.id,type:p.product_type,title:p.title,artist:p.artist_name,price:discounted,basePrice:base,promoPrice:discounted<base?discounted:null,promoTitle:pr?.title||'',tracks:trackList.length||1,trackList,art:p.cover_path||'cover-adoration.jpg',desc:p.description||'',salesCount:p.sales_count||0,remote:true};});
+    const next=data.map(p=>{const base=Number(p.price_xof)||0,isFree=p.is_free===true,pr=promoByProduct.get(String(p.id));let discounted=base;if(pr&&!isFree){discounted=pr.discount_type==='percentage'?Math.max(1,Math.round(base*(100-Number(pr.discount_value))/100)):Math.max(1,base-Number(pr.discount_value));}const trackList=tracksByProduct.get(String(p.id))||[];return {id:p.id,type:p.product_type,title:p.title,artist:p.artist_name,price:isFree?0:discounted,basePrice:base,isFree,promoPrice:!isFree&&discounted<base?discounted:null,promoTitle:pr?.title||'',tracks:trackList.length||1,trackList,art:p.cover_path||'cover-adoration.jpg',desc:p.description||'',salesCount:p.sales_count||0,remote:true};});
     window.DPC_ACTIVE_POPUPS=(promoResult.data||[]).filter(x=>x.popup_enabled);maybeShowDpcPopup();
     const changed=JSON.stringify(next)!==JSON.stringify(CATALOG),adsChanged=JSON.stringify(window.DPC_ADVERTISEMENTS)!==window.DPC_ADVERTISEMENTS_SNAPSHOT;window.DPC_ADVERTISEMENTS_SNAPSHOT=JSON.stringify(window.DPC_ADVERTISEMENTS);
     CATALOG=next;
