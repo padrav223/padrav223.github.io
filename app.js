@@ -23,7 +23,7 @@ const cartTotal = () => state.cart.filter(id => !isOwned(id)).map(pid).filter(Bo
 const priceHTML = p => p && p.promoPrice && p.promoPrice < p.basePrice ? '<span class="promo-price"><del>'+money(p.basePrice)+'</del><strong>'+money(p.promoPrice)+'</strong></span>' : money(p?.price || 0);
 
 let filter = 'all', query = '', selectedArtist = '', timer = null, pos = 0, playing = false, trackIdx = 0, deferredInstall = null;
-let dpcQueue = [], dpcQueueIndex = 0, dpcCurrentProductId = null, dpcRefreshing = false, dpcRepeatMode = 'off', dpcPlayerMinimized = false;
+let dpcQueue = [], dpcQueueIndex = 0, dpcCurrentProductId = null, dpcRefreshing = false, dpcRepeatMode = 'off', dpcPlayerMinimized = false, dpcQueueMenuOpen = false;
 
 const ICON_CART = '<svg viewBox="0 0 24 24"><path d="M3 4h2l2.2 11.1a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 1.9-1.4L22 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>';
 
@@ -477,11 +477,12 @@ function renderPlayerQueue(host){
   dpcCurrentProductId=String(track.productId||dpcCurrentProductId);
   const audio=$('#dpcAudio'),duration=Number.isFinite(audio?.duration)?audio.duration:0,elapsed=audio?.currentTime||0;
   host.innerHTML='<div class="full-player-art">'+cover(p)+'</div>'+
-    '<div class="full-player-info"><span class="full-player-kicker">'+esc(track.productTitle||p.title)+'</span><h1 id="fullPlayerTitle">'+esc(track.title||p.title)+'</h1><p id="fullPlayerArtist">'+esc(track.artist||p.artist)+'</p>'+
+    '<div class="full-player-info"><span class="full-player-kicker">'+esc(track.productTitle||p.title)+'</span><h1 id="fullPlayerTitle">'+esc(track.title||p.title)+'</h1><p id="fullPlayerArtist">'+esc(track.artist||p.artist)+'</p><div class="full-player-spectrum" aria-label="Spectre animé pendant la lecture" role="img">'+Array.from({length:24},(_,i)=>'<span style="--bar:'+((i*7)%11+5)+'"></span>').join('')+'</div>'+
     '<div class="full-player-progress"><input id="fullPlayerSeek" type="range" min="0" max="1000" value="'+Math.round(elapsed*10)+'" step="1" aria-label="Position dans le morceau" '+(!duration?'disabled':'')+'><div class="full-player-times"><span id="fullPlayerElapsed">'+formatPlayerTime(elapsed)+'</span><span id="fullPlayerDuration">'+formatPlayerTime(duration)+'</span></div></div>'+
     '<div class="full-player-controls"><button type="button" data-player-shuffle aria-label="Lecture aléatoire" aria-pressed="'+String(dpcShuffleEnabled)+'" class="'+(dpcShuffleEnabled?'is-active':'')+'">⤨</button><button type="button" data-player-prev aria-label="Titre précédent">|‹</button><button type="button" id="fullPlayerPlay" data-player-play aria-label="'+(audio?.paused?'Lecture':'Pause')+'">'+(audio?.paused?'▶':'Ⅱ')+'</button><button type="button" data-player-next aria-label="Titre suivant">›|</button><button type="button" data-player-repeat aria-label="Mode répétition" aria-pressed="'+String(dpcRepeatMode!=='off')+'">'+(dpcRepeatMode==='one'?'↻¹':'↻')+'</button></div>'+
-    '<div class="full-player-queue-head"><div><strong>À suivre</strong><span>'+dpcQueue.length+' titres dans votre bibliothèque</span></div><span class="full-player-queue-count">'+String(dpcQueueIndex+1)+' / '+dpcQueue.length+'</span></div>'+
-    '<div class="player-track-list">'+dpcQueue.map((t,i)=>'<button type="button" class="player-track '+(i===dpcQueueIndex?'active':'')+'" data-player-track="'+i+'"><span class="player-track-number">'+String(i+1).padStart(2,'0')+'</span><span><b>'+esc(t.title||('Piste '+(i+1)))+'</b><small>'+esc((t.productTitle?t.productTitle+' · ':'')+(t.artist||''))+'</small></span><span>'+(i===dpcQueueIndex&&!audio?.paused?'♫':'▶')+'</span></button>').join('')+'</div></div>';
+    '<div class="full-player-queue-head"><div><strong>File d’attente</strong><span>'+dpcQueue.length+' sons disponibles dans vos achats</span></div><span class="full-player-queue-count">'+String(dpcQueueIndex+1)+' / '+dpcQueue.length+'</span></div>'+
+    '<button type="button" class="full-player-queue-toggle" data-player-queue-toggle aria-expanded="'+String(dpcQueueMenuOpen)+'"><span>♫ Voir les sons à écouter</span><span aria-hidden="true">'+(dpcQueueMenuOpen?'⌃':'⌄')+'</span></button>'+
+    '<div class="player-track-list" '+(dpcQueueMenuOpen?'':'hidden')+'>'+dpcQueue.map((t,i)=>'<button type="button" class="player-track '+(i===dpcQueueIndex?'active':'')+'" data-player-track="'+i+'"><span class="player-track-number">'+String(i+1).padStart(2,'0')+'</span><span><b>'+esc(t.title||('Piste '+(i+1)))+'</b><small>'+esc((t.productTitle?t.productTitle+' · ':'')+(t.artist||''))+'</small></span><span>'+(i===dpcQueueIndex&&!audio?.paused?'♫':'▶')+'</span></button>').join('')+'</div></div>';
   host._tracks=dpcQueue;
 }
 function showPersistentPlayer(){
@@ -522,6 +523,8 @@ function updatePersistentPlayer(){
   if($('#fullPlayerDuration'))$('#fullPlayerDuration').textContent=formatPlayerTime(duration);
   const fullPlay=$('#fullPlayerPlay');
   if(fullPlay){fullPlay.textContent=audio.paused?'▶':'Ⅱ';fullPlay.setAttribute('aria-label',audio.paused?'Lecture':'Pause');}
+  const spectrum=$('.full-player-spectrum');
+  if(spectrum)spectrum.classList.toggle('is-playing',!audio.paused);
   document.querySelectorAll('[data-player-shuffle]').forEach(b=>{b.classList.toggle('is-active',dpcShuffleEnabled);b.setAttribute('aria-pressed',String(dpcShuffleEnabled));});
   const fullRepeat=document.querySelector('.full-player-controls [data-player-repeat]');
   if(fullRepeat){fullRepeat.textContent=dpcRepeatMode==='one'?'↻¹':'↻';fullRepeat.setAttribute('aria-pressed',String(dpcRepeatMode!=='off'));}
@@ -533,6 +536,7 @@ function updatePersistentPlayer(){
   }
 }
 async function playDpcTrack(index,autoplay=true){
+  dpcQueueMenuOpen=false;
   const audio=$('#dpcAudio');
   if(!audio||!dpcQueue.length)return;
   audio.pause();
@@ -1003,6 +1007,7 @@ document.addEventListener('click', async e => {
   }
   if(t.dataset.playerOpen!==undefined){const productId=dpcQueue[dpcQueueIndex]?.productId||dpcCurrentProductId;if(productId)location.hash='#lecteur/'+productId;return;}
   if(t.dataset.playerShuffle!==undefined)return toggleDpcShuffle();
+  if(t.dataset.playerQueueToggle!==undefined){dpcQueueMenuOpen=!dpcQueueMenuOpen;const host=$('#playerContent');if(host)renderPlayerQueue(host);return;}
   if(t.dataset.playerCollapse!==undefined){location.hash='#bibliotheque';return;}
   if(t.dataset.playerMinimize!==undefined){dpcPlayerMinimized=true;updatePersistentPlayer();return;}
   if(t.dataset.playerRestore!==undefined){dpcPlayerMinimized=false;updatePersistentPlayer();return;}
