@@ -37,6 +37,8 @@ const priceHTML = p => p?.isFree ? '<span class="free-price">Gratuit</span>' : p
 
 let filter = 'all', query = '', selectedArtist = '', timer = null, pos = 0, playing = false, trackIdx = 0, deferredInstall = null;
 let dpcSessionSyncVersion = 0;
+// Empêche le rendu provisoire sans session de laisser un utilisateur connecté sur Profil au démarrage.
+let dpcStartupRoutePending = true;
 let dpcQueue = [], dpcQueueIndex = 0, dpcCurrentProductId = null, dpcRefreshing = false, dpcRepeatMode = 'off', dpcPlayerMinimized = false;
 
 const ICON_CART = '<svg viewBox="0 0 24 24"><path d="M3 4h2l2.2 11.1a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 1.9-1.4L22 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>';
@@ -1394,7 +1396,12 @@ async function syncDpcSession(){
     if(dpcLoginInProgress&&!session?.user){dpcAuthReady=true;return;}
     // Ne jamais effacer un utilisateur déjà authentifié à cause d'une lecture de session
     // momentanément vide (stockage mobile/sessionStorage encore en cours de synchronisation).
-    if(session?.user)window.DPC_USER=session.user;
+    if(session?.user){
+      window.DPC_USER=session.user;
+      // Le premier rendu peut afficher Connexion avant la fin de getSession() sur PWA.
+      // Si la session existe, rétablir Accueil une seule fois au démarrage.
+      if(dpcStartupRoutePending){dpcStartupRoutePending=false;if(location.hash==='#compte')location.hash='#accueil';}
+    }
     else if(window.DPC_USER){dpcAuthReady=true;console.warn('Session DPC temporairement indisponible : utilisateur connecté conservé.');return;}
     else window.DPC_USER=null;
     dpcAuthReady=true;
