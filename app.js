@@ -792,6 +792,7 @@ function render(){
 
 function updateCartBadge(){
   const b = $('#cartCount');
+  if(!b) return; // Le compteur n'existe pas sur toutes les pages (connexion/profil).
   b.textContent = state.cart.length;
   b.hidden = state.cart.length === 0;
 }
