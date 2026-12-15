@@ -1006,7 +1006,7 @@ document.addEventListener('change',e=>{
 });
 // Account actions use delegated events so they survive re-rendering.
 document.addEventListener('click',e=>{const b=e.target.closest('#showProfileEditor');if(!b)return;const form=document.getElementById('profileForm');if(!form)return;const opening=form.hidden;form.hidden=!opening;b.setAttribute('aria-expanded',opening?'true':'false');b.textContent=opening?'Fermer la modification':'Modifier mon profil';if(opening)form.querySelector('input[name="full_name"]')?.focus();});
-document.addEventListener('click',async e=>{const b=e.target.closest('#logoutBtn');if(!b)return;e.preventDefault();b.disabled=true;b.textContent='Déconnexion…';try{const {error}=await DPC.auth.signOut({scope:'local'});if(error)throw error;window.DPC_USER=null;clearPersistentPlayer();dpcAutoPlayerKey=null;state.profile=null;state.favorites=[];state.owned=[];authMode='login';render();toast('Vous êtes déconnecté.');}catch(err){b.disabled=false;b.textContent='Se déconnecter';toast(err.message||'Déconnexion impossible.');}});
+document.addEventListener('click',async e=>{const b=e.target.closest('#logoutBtn');if(!b)return;e.preventDefault();b.disabled=true;b.textContent='Déconnexion…';try{const {error}=await DPC.auth.signOut({scope:'local'});if(error)throw error;window.DPC_USER=null;clearPersistentPlayer();dpcAutoPlayerKey=null;state.profile=null;state.favorites=[];state.owned=[];authMode='login';if(location.hash!=='#accueil')location.hash='#accueil';render();toast('Vous êtes déconnecté.');}catch(err){b.disabled=false;b.textContent='Se déconnecter';toast(err.message||'Déconnexion impossible.');}});
 document.addEventListener('submit',async e=>{
   if(e.target.id!=='reviewForm')return;
   e.preventDefault();
