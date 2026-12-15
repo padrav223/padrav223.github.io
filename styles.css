@@ -2940,3 +2940,33 @@ body.home-view #app > .home-carousel{
  #grid .product-artist{font-size:13px}
  #grid .product-controls .card-main-action{height:44px;min-height:44px;max-height:44px}
 }
+
+
+/* DPC — couche commune de stabilité responsive pour toutes les pages */
+:root{
+  --dpc-content-max:1120px;
+  --dpc-card-radius:var(--r,16px);
+}
+html,body{max-width:100%;overflow-x:clip}
+#app,.wrap,main{width:100%;max-width:var(--dpc-content-max);min-width:0;margin-left:auto;margin-right:auto}
+#app *{box-sizing:border-box;min-width:0}
+#app :where(img,video,canvas,svg){max-width:100%}
+#app :where(input,select,textarea){max-width:100%;min-width:0}
+#app :where(button,a.btn){max-width:100%;min-width:0}
+#app :where(.grid,.shelf,.row,.head,.product,.product-meta,.product-foot,.product-controls,.library-row,.library-actions,.detail,.detail-heading-line,.account-panel,.cart-item,.invoice-row){min-width:0}
+#app :where(.grid)>*{min-width:0;max-width:100%}
+#app :where(.product,.library-row,.account-panel,.cart-item,.invoice-row){overflow:hidden}
+#app :where(.product-title,.product-artist,.detail-heading-line h1,.detail-heading-line .detail-artist,.library-row strong,.library-row small,.persistent-player-meta strong,.persistent-player-meta span){min-width:0;max-width:100%;overflow-wrap:break-word}
+#app :where(.btn,.card-main-action){display:inline-flex;align-items:center;justify-content:center;text-align:center;line-height:1.2;white-space:normal;overflow-wrap:break-word}
+#app :where(.search,.home-search,.filters,.artist-strip,.library-tools,.library-section){width:100%;min-width:0;max-width:100%}
+#app :where(.search input,.home-search input){width:100%;min-width:0}
+#app :where(.product-cover-wrap,.product-link,.cover){min-width:0;max-width:100%}
+#app :where(.product-cover-wrap .cover,.product-link .cover){width:100%}
+@media(max-width:360px){
+  :root{--gutter:12px}
+  #app :where(.grid){column-gap:8px;row-gap:12px}
+  #app :where(.btn,.card-main-action){padding-left:8px;padding-right:8px}
+}
+@media(min-width:768px){
+  #app :where(.page-top,.section){min-width:0}
+}
