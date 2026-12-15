@@ -5,20 +5,30 @@ const SUPABASE_KEY='sb_publishable_Wtbukr6npAi7XQb0tDiIlQ_m9GG9dFX';
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=s=>document.querySelector(s), esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money=v=>new Intl.NumberFormat('fr-FR').format(Number(v)||0)+' FCFA';
-let profile=null, products=[], currentPage='overview';
+let profile=null, products=[], currentPage='overview', accessUserId=null, accessCheckPromise=null;
 function toast(s){const el=$('#toast');el.textContent=s;el.classList.remove('hidden');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.add('hidden'),3200)}
 function errorText(e){return e?.message||'Une erreur est survenue. Réessayez.'}
-async function checkAccess(session){
- if(!session){showLogin();return}
- const {data,error}=await sb.from('profiles').select('id,full_name,role').eq('id',session.user.id).maybeSingle();
- if(error||!data||!['superadmin','admin','publisher'].includes(data.role)){
-  await sb.auth.signOut({scope:'local'});showLogin('Ce compte ne possède pas les droits d’administration.');return;
- }
- profile=data;$('#adminEmail').textContent=session.user.email||data.full_name||'Administrateur';const pushNav=document.querySelector('[data-page="notifications"]');if(pushNav)pushNav.classList.toggle('hidden',!['superadmin','admin'].includes(data.role));const adsNav=document.querySelector('[data-page="advertisements"]');if(adsNav)adsNav.classList.toggle('hidden',!['superadmin','admin'].includes(data.role));
- $('#loginView').classList.add('hidden');$('#adminView').classList.remove('hidden');
- const hasMusicDraft=(()=>{try{return !!localStorage.getItem('dpc_product_draft_v3')}catch(_){return false}})();
- if(hasMusicDraft){currentPage='products';await navigate('products');productForm($('#productFormSlot'));}
- else await navigate(currentPage);
+function checkAccess(session){
+ if(!session){accessUserId=null;profile=null;showLogin();return Promise.resolve()}
+ const userId=session.user.id;
+ // Le sélecteur Android peut ramener la page après une restauration. Supabase émet
+ // alors INITIAL_SESSION et getSession() répond aussi : ne jamais reconstruire le
+ // formulaire deux fois, sinon les champs fichier sont effacés.
+ if(accessUserId===userId&&!$('#adminView').classList.contains('hidden'))return Promise.resolve();
+ if(accessCheckPromise)return accessCheckPromise;
+ const task=(async()=>{
+  const {data,error}=await sb.from('profiles').select('id,full_name,role').eq('id',userId).maybeSingle();
+  if(error||!data||!['superadmin','admin','publisher'].includes(data.role)){
+   await sb.auth.signOut({scope:'local'});accessUserId=null;profile=null;showLogin('Ce compte ne possède pas les droits d’administration.');return;
+  }
+  profile=data;accessUserId=userId;$('#adminEmail').textContent=session.user.email||data.full_name||'Administrateur';const pushNav=document.querySelector('[data-page="notifications"]');if(pushNav)pushNav.classList.toggle('hidden',!['superadmin','admin'].includes(data.role));const adsNav=document.querySelector('[data-page="advertisements"]');if(adsNav)adsNav.classList.toggle('hidden',!['superadmin','admin'].includes(data.role));
+  $('#loginView').classList.add('hidden');$('#adminView').classList.remove('hidden');
+  const hasMusicDraft=(()=>{try{return !!localStorage.getItem('dpc_product_draft_v3')}catch(_){return false}})();
+  if(hasMusicDraft){currentPage='products';await navigate('products');if(!$('#productForm'))productForm($('#productFormSlot'));}
+  else await navigate(currentPage);
+ })();
+ accessCheckPromise=task;
+ return task.finally(()=>{if(accessCheckPromise===task)accessCheckPromise=null});
 }
 function showLogin(msg=''){ $('#adminView').classList.add('hidden');$('#loginView').classList.remove('hidden');$('#loginError').textContent=msg; }
 $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();const b=$('#loginBtn');b.disabled=true;b.textContent='Connexion…';$('#loginError').textContent='';try{const {data,error}=await sb.auth.signInWithPassword({email:$('#email').value.trim(),password:$('#password').value});if(error)throw error;await checkAccess(data.session)}catch(err){$('#loginError').textContent=errorText(err)}finally{b.disabled=false;b.textContent='Se connecter'}});
