@@ -15,7 +15,10 @@ async function checkAccess(session){
   await sb.auth.signOut({scope:'local'});showLogin('Ce compte ne possède pas les droits d’administration.');return;
  }
  profile=data;$('#adminEmail').textContent=session.user.email||data.full_name||'Administrateur';const pushNav=document.querySelector('[data-page="notifications"]');if(pushNav)pushNav.classList.toggle('hidden',!['superadmin','admin'].includes(data.role));const adsNav=document.querySelector('[data-page="advertisements"]');if(adsNav)adsNav.classList.toggle('hidden',!['superadmin','admin'].includes(data.role));
- $('#loginView').classList.add('hidden');$('#adminView').classList.remove('hidden');await navigate(currentPage);
+ $('#loginView').classList.add('hidden');$('#adminView').classList.remove('hidden');
+ const hasMusicDraft=(()=>{try{return !!localStorage.getItem('dpc_product_draft_v2')}catch(_){return false}})();
+ if(hasMusicDraft){currentPage='products';await navigate('products');productForm($('#productFormSlot'));}
+ else await navigate(currentPage);
 }
 function showLogin(msg=''){ $('#adminView').classList.add('hidden');$('#loginView').classList.remove('hidden');$('#loginError').textContent=msg; }
 $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();const b=$('#loginBtn');b.disabled=true;b.textContent='Connexion…';$('#loginError').textContent='';try{const {data,error}=await sb.auth.signInWithPassword({email:$('#email').value.trim(),password:$('#password').value});if(error)throw error;await checkAccess(data.session)}catch(err){$('#loginError').textContent=errorText(err)}finally{b.disabled=false;b.textContent='Se connecter'}});
