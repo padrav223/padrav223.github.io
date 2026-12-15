@@ -804,7 +804,7 @@ function updateLibraryView(selected){
     const list=section.querySelector('.library-list');if(list)list.hidden=!!query&&count===0;
   });
 }
-function render(){
+function render(options={}){
   let {name, id} = currentRoute();
   document.body.classList.toggle('auth-view', !window.DPC_USER);
   document.body.classList.toggle('auth-page', !window.DPC_USER && name==='compte');
@@ -846,7 +846,8 @@ function render(){
     if (a.dataset.route === key) a.setAttribute('aria-current', 'page');
   });
   updateCartBadge();
-  window.scrollTo({top:0, behavior:'auto'});
+  if (!options.preserveScroll) window.scrollTo({top:0, behavior:'auto'});
+  else window.scrollTo({top:Math.max(0, Number(options.scrollY)||0), behavior:'instant'});
   $('#app').focus({preventScroll:true});
   if(name==='produit' && DPC) loadProductReviews(id);
   if(name==='lecteur' && DPC && window.DPC_USER) loadPlayerTracks(id);
@@ -940,7 +941,10 @@ function addToCart(id){
   if (state.cart.includes(id)) return toast('Déjà dans votre panier.');
   state.cart.push(id); persist();
   toast('Ajouté au panier.');
-  render();
+  // En Boutique, conserver la position pour permettre l'ajout de plusieurs publications.
+  const keepBoutiquePosition = currentRoute().name === 'boutique';
+  const boutiqueScrollY = keepBoutiquePosition ? window.scrollY : 0;
+  render({preserveScroll:keepBoutiquePosition, scrollY:boutiqueScrollY});
 }
 
 
