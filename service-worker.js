@@ -1,4 +1,4 @@
-const CACHE = 'dpc-v7.13-20261215-live-ads-first2';
+const CACHE = 'dpc-v7.14-20261215-dpc-notification-sound1';
 const SHELL = [
   './', './index.html', './styles.css?v=20261215-player-queue-opaque-mask1', './app.js?v=20261215-live-ads-first2',
   './supabase-config.js', './manifest.webmanifest?v=20261215-ad-overlay-clean1',
@@ -34,7 +34,12 @@ self.addEventListener('push',event=>{
  let data={title:'DPC — DELIVREPARCHRIST',body:'Une nouveauté vous attend.',url:'./#accueil'};
  try{if(event.data)data={...data,...event.data.json()};}catch(_){}
  const options={body:data.body||'Découvrez les nouveautés.',image:(typeof data.image==='string'&&/^https:\/\/(app\.delivreparchrist\.net|gpvwycmgcwhchjynkmyl\.supabase\.co)\//.test(data.image))?data.image:undefined,icon:'./assets/icon-192.png?v=20261215-notification-cache-refresh1',tag:data.tag||'dpc-announcement',renotify:true,lang:'fr',dir:'auto',data:{url:data.url||'./#accueil'}};
- event.waitUntil(self.registration.showNotification(data.title||'DPC — DELIVREPARCHRIST',options));
+ event.waitUntil(Promise.all([
+  self.registration.showNotification(data.title||'DPC — DELIVREPARCHRIST',options),
+  self.clients.matchAll({type:'window',includeUncontrolled:true}).then(clients=>{
+   clients.forEach(client=>client.postMessage({type:'DPC_PLAY_NOTIFICATION_SOUND'}));
+  })
+ ]));
 });
 self.addEventListener('notificationclick',event=>{
  event.notification.close();const target=new URL(event.notification.data?.url||'./#accueil',self.location.origin).href;
