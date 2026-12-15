@@ -1724,3 +1724,13 @@ body:has(.full-player-page) .mobile-nav{
   .full-player-art{width:min(48vw,460px)}
 }
 
+/* Grand lecteur : retirer le libellé redondant et la flèche de réduction en haut */
+.full-player-top>span,
+.full-player-top .full-player-collapse{
+  display:none!important;
+}
+.full-player-top{
+  justify-content:flex-start;
+  margin-bottom:12px;
+}
+
