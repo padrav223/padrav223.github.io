@@ -54,11 +54,7 @@ async function loadProducts(){const {data,error}=await sb.from('products').selec
 async function productsPage(root){await loadProducts();root.innerHTML='<div class="heading"><h1>Musique & publications</h1><button id="newProduct" class="btn">+ Ajouter une publication</button></div><div id="productFormSlot"></div><div class="tablewrap"><table><thead><tr><th>Titre</th><th>Artiste</th><th>Type</th><th>Prix</th><th>Visibilité</th><th>Action</th></tr></thead><tbody>'+products.map(p=>'<tr><td>'+esc(p.title)+'</td><td>'+esc(p.artist_name)+'</td><td>'+esc(p.product_type)+'</td><td>'+money(p.price_xof)+'</td><td><span class="pill '+(p.is_published?'good':'warn')+'">'+(p.is_published?'Publié':'Brouillon')+'</span></td><td><button class="btn secondary" data-toggle="'+p.id+'" data-state="'+p.is_published+'">'+(p.is_published?'Dépublier':'Publier')+'</button></td></tr>').join('')+'</tbody></table></div>';
  $('#newProduct').onclick=()=>productForm($('#productFormSlot'));
  root.querySelectorAll('[data-toggle]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{const publish=b.dataset.state!=='true';const {error}=await sb.from('products').update({is_published:publish}).eq('id',b.dataset.toggle);if(error)throw error;
-   if(publish){
-    const product=products.find(x=>x.id===b.dataset.toggle);
-    try{await sendDpcPush({title:product?.product_type==='album'?'Nouvel album disponible':'Nouveau single disponible',body:(product?.title||'Une nouvelle musique')+' — '+(product?.artist_name||'DELIVREPARCHRIST'),url:'/#boutique',source:'event',type:'new_release',tag:'dpc-release-'+b.dataset.toggle});toast('Publication en ligne et notification envoyée.');}
-    catch(pushError){console.error('DPC release notification failed',pushError);toast('Publication en ligne ; notification non envoyée : '+errorText(pushError));}
-   }else toast('Publication mise à jour.');await productsPage(root)}catch(e){toast(errorText(e));b.disabled=false}});
+   toast(publish?'Publication en ligne. La notification automatique est déclenchée.':'Publication mise à jour.');await productsPage(root)}catch(e){toast(errorText(e));b.disabled=false}});
 }
 function productForm(slot){
  let attempt=null;
@@ -167,17 +163,7 @@ async function promotionsPage(root){
   b.disabled=true;const next=b.dataset.active!=='true';
   try{
    const {error}=await sb.from('promotions').update({is_active:next}).eq('id',b.dataset.promoToggle);if(error)throw error;
-   if(next){
-    const promo=data.find(x=>x.id===b.dataset.promoToggle);
-    const now=Date.now(),starts=new Date(promo.starts_at).getTime(),ends=new Date(promo.ends_at).getTime();
-    if(starts<=now&&ends>now){
-     try{
-      const {data:product}=await sb.from('products').select('title,artist_name').eq('id',promo.product_id).maybeSingle();
-      await sendDpcPush({title:'Nouvelle promotion sur DPC',body:(promo.title||'Offre spéciale')+(product?.title?' — '+product.title:''),url:'/#boutique',source:'event',type:'promotion',tag:'dpc-promo-'+promo.id});
-      toast('Promotion activée et notification envoyée.');
-     }catch(pushError){toast('Promotion activée ; notification non envoyée : '+errorText(pushError));}
-    }else toast('Promotion activée. Elle est programmée pour une date ultérieure.');
-   }else toast('Promotion désactivée.');
+   toast(next?'Promotion activée. La notification automatique est déclenchée si la période est en cours.':'Promotion désactivée.');
    await promotionsPage(root);
   }catch(e){toast(errorText(e));b.disabled=false}
  });
