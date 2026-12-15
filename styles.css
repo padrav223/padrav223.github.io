@@ -1330,3 +1330,29 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh;min-h
   .install{bottom:calc(var(--nav) + var(--dpc-system-bottom) + 12px)!important}
   .toast{bottom:calc(var(--nav) + var(--dpc-system-bottom) + 16px)!important}
 }
+
+
+/* DPC PWA FIX — navigation fixed, footer clearance and consistent mobile icons */
+@media(max-width:799px){
+  :root{--dpc-android-safe:max(env(safe-area-inset-bottom,0px),24px)}
+  .mobile-nav{
+    left:0!important;right:0!important;bottom:0!important;transform:none!important;
+    width:100%!important;
+    height:calc(var(--nav) + var(--dpc-android-safe))!important;
+    padding:0 0 var(--dpc-android-safe)!important;
+    border-radius:0!important;
+    z-index:60!important;
+  }
+  .mobile-nav a{min-height:48px;font-size:12px!important;gap:4px!important}
+  .mobile-nav svg{width:27px!important;height:27px!important;min-width:27px;min-height:27px}
+  .footer{
+    padding-bottom:calc(var(--nav) + var(--dpc-android-safe) + 28px)!important;
+    position:relative;z-index:1;
+  }
+  body{padding-bottom:calc(var(--nav) + var(--dpc-android-safe) + 32px)!important}
+  body:has(.persistent-player:not([hidden])){padding-bottom:calc(var(--nav) + var(--dpc-android-safe) + 96px)!important}
+  body:has(.persistent-player:not([hidden]):not(.is-minimized)){padding-bottom:calc(var(--nav) + var(--dpc-android-safe) + 165px)!important}
+  .persistent-player{bottom:calc(var(--nav) + var(--dpc-android-safe) + 6px)!important}
+  .install{bottom:calc(var(--nav) + var(--dpc-android-safe) + 12px)!important}
+  .toast{bottom:calc(var(--nav) + var(--dpc-android-safe) + 16px)!important}
+}
