@@ -94,7 +94,7 @@ function renderPartnerCarousel(){
  if(!Array.isArray(ads)||!ads.length)return '';
  const slides=ads.map((a,i)=>{const content='<img src="'+esc(a.image_url)+'" alt="'+esc(a.title)+'" width="1280" height="400" decoding="async" '+(i?'loading="lazy" fetchpriority="low"':'fetchpriority="high"')+'><div class="ad-overlay"><span class="ad-kicker">Partenaire · '+String(i+1).padStart(2,'0')+'</span><strong>'+esc(a.title)+'</strong>'+(a.subtitle?'<small>'+esc(a.subtitle)+'</small>':'')+'</div>';return a.target_url?'<a class="hero-slide'+(i===0?' active':'')+'" href="'+esc(a.target_url)+'" target="_blank" rel="noopener noreferrer" aria-label="'+esc(a.title)+'">'+content+'</a>':'<div class="hero-slide'+(i===0?' active':'')+'" aria-label="'+esc(a.title)+'">'+content+'</div>';}).join('');
  const dots=ads.map((a,i)=>'<button class="carousel-dot'+(i===0?' active':'')+'" type="button" data-slide="'+i+'" aria-label="Publicité '+(i+1)+'" aria-pressed="'+(i===0)+'"></button>').join('');
- return '<section class="home-carousel" aria-label="Publicités partenaires">'+slides+'<div class="carousel-dots" role="group" aria-label="Choisir une publicité">'+dots+'</div></section>';
+ return '<section class="home-carousel" aria-label="Publicités partenaires">'+slides+'<button class="dpc-donation-cta" type="button" data-dpc-donation aria-label="Dons et offrandes, faire un don"><span aria-hidden="true">♥</span> Faire un don</button><div class="carousel-dots" role="group" aria-label="Choisir une publicité">'+dots+'</div></section>';
 }
 
 function artistStripMarkup(compact=false){
@@ -1374,6 +1374,8 @@ function setupHomeCarousel(){
   root.dataset.ready='1';
   const slides=[...root.querySelectorAll('.hero-slide')];
   const dots=[...root.querySelectorAll('.carousel-dot')];
+  const donationButton=root.querySelector('[data-dpc-donation]');
+  if(donationButton) donationButton.addEventListener('click',()=>toast('La page Dons & Offrandes sera bientôt disponible.'));
   if(slides.length<2) return;
   let active=0, timer=null;
   const show=(index)=>{
