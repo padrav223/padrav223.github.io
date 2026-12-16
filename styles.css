@@ -2232,3 +2232,10 @@ body.auth-view .auth-tab.active{
   background-color:#141414!important;opacity:1!important;
 }
 .full-player-panel .player-track-list:not([hidden]) .player-track.active{background-color:#211812!important}
+
+
+/* Petit accès Dons & Offrandes sur la bannière d’accueil — sans modifier les campagnes partenaires */
+.dpc-donation-cta{position:absolute;z-index:5;right:14px;bottom:13px;display:inline-flex;align-items:center;gap:7px;min-height:32px;padding:7px 12px;border:1px solid rgba(255,173,45,.9);border-radius:999px;background:var(--orange);color:#17100d;font-size:12px;font-weight:800;line-height:1;box-shadow:0 3px 12px rgba(0,0,0,.28);cursor:pointer}
+.dpc-donation-cta span{font-size:13px}
+.dpc-donation-cta:focus-visible{outline:2px solid #fff;outline-offset:3px}
+@media(max-width:560px){.dpc-donation-cta{right:9px;bottom:9px;min-height:29px;padding:6px 10px;font-size:11px}.carousel-dots{bottom:10px;left:0;right:0;transform:translateX(-28%)}}
