@@ -2373,3 +2373,42 @@ body{background:#fff}
   text-shadow:0 1px 2px rgba(0,0,0,.65);
   z-index:2;
 }
+
+
+/* DPC — discipline visuelle inspirée de la clarté de LégumeKoro.
+   Ajustements de présentation uniquement : aucune logique ni fonctionnalité modifiée. */
+#app .section{margin-top:26px;padding-top:8px}
+#app .section>.head,
+#app .section-head{
+  display:flex;align-items:center;justify-content:space-between;
+  gap:12px;margin-bottom:14px;
+}
+#app .section h2,
+#app .section>.head h2,
+#app .section-head h2{
+  margin:0;font-size:clamp(17px,4.5vw,21px);
+  line-height:1.25;font-weight:800;letter-spacing:-.02em;
+}
+#app .grid{column-gap:13px;row-gap:16px}
+#app .product{
+  border:1px solid #e7e7e7!important;
+  border-radius:17px!important;
+  box-shadow:0 4px 14px rgba(0,0,0,.09)!important;
+}
+#app .product .cover{background-color:#f1f1f1}
+#app .product-meta,#app .shop-card-meta{gap:7px}
+#app .product-title{font-weight:800;line-height:1.3}
+#app .product-artist{line-height:1.4}
+#app .home-search{margin:18px 0 8px}
+#app .home-search input,
+#app .home-search .search-input{min-height:48px;border-radius:13px}
+#app .filters{display:flex;gap:9px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:5px}
+#app .cover-badge{
+  color:#fff!important;background:rgba(0,0,0,.8)!important;
+  border:1px solid rgba(255,255,255,.22);
+  font-weight:800;letter-spacing:.03em;
+}
+@media(max-width:380px){
+  #app .grid{column-gap:9px;row-gap:13px}
+  #app .section{margin-top:22px}
+}
