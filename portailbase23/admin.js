@@ -34,11 +34,38 @@ function showLogin(msg=''){ $('#adminView').classList.add('hidden');$('#loginVie
 $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();const b=$('#loginBtn');b.disabled=true;b.textContent='Connexion…';$('#loginError').textContent='';try{const {data,error}=await sb.auth.signInWithPassword({email:$('#email').value.trim(),password:$('#password').value});if(error)throw error;await checkAccess(data.session)}catch(err){$('#loginError').textContent=errorText(err)}finally{b.disabled=false;b.textContent='Se connecter'}});
 $('#logoutBtn').addEventListener('click',async()=>{const {error}=await sb.auth.signOut({scope:'local'});if(error)toast(errorText(error));else{profile=null;showLogin();toast('Déconnexion effectuée.')}});
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.page)));
-async function navigate(page){currentPage=page;document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));const root=$('#page');root.innerHTML='<div class="card spinner">Chargement…</div>';try{if(page==='overview')await overview(root);if(page==='products')await productsPage(root);if(page==='orders')await ordersPage(root);if(page==='customers')await customersPage(root);if(page==='promotions')await promotionsPage(root);if(page==='advertisements')await advertisementsPage(root);if(page==='notifications')await notificationsPage(root)}catch(e){root.innerHTML='<div class="notice error">'+esc(errorText(e))+'</div>'}}
+async function navigate(page){currentPage=page;document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));const root=$('#page');root.innerHTML='<div class="card spinner">Chargement…</div>';try{if(page==='overview')await overview(root);if(page==='products')await productsPage(root);if(page==='orders')await ordersPage(root);if(page==='customers')await customersPage(root);if(page==='promotions')await promotionsPage(root);if(page==='announcements')await announcementsPage(root);if(page==='advertisements')await advertisementsPage(root);if(page==='notifications')await notificationsPage(root)}catch(e){root.innerHTML='<div class="notice error">'+esc(errorText(e))+'</div>'}}
 async function sendDpcPush(payload){
  const {data,error}=await sb.functions.invoke('dpc-send-push',{body:payload});
  if(error)throw error;if(data?.error)throw new Error(data.error);return data||{};
 }
+
+async function announcementsPage(root){
+ if(!['superadmin','admin'].includes(profile?.role))throw new Error("Accès réservé aux administrateurs.");
+ const {data,error}=await sb.from('dpc_announcements').select('id,title,body,target_url,created_at').order('created_at',{ascending:false}).limit(30);
+ if(error)throw error;
+ const rows=data||[];
+ root.innerHTML='<div class="heading"><div><h1>Messages aux utilisateurs</h1><p class="muted">Publiez une information qui apparaîtra dans la cloche de notification de tous les comptes.</p></div><button class="btn" id="newAnnouncement">+ Nouveau message</button></div>'+
+ '<div class="notice">Chaque publication crée une notification dans l’application et déclenche aussi une notification push si l’utilisateur a activé cette fonction.</div><div id="announcementFormSlot"></div>'+
+ (rows.length?'<div class="tablewrap"><table><thead><tr><th>Message</th><th>Lien</th><th>Date</th></tr></thead><tbody>'+rows.map(x=>'<tr><td><strong>'+esc(x.title)+'</strong><br><span class="muted">'+esc(x.body)+'</span></td><td>'+esc(x.target_url)+'</td><td><small>'+new Date(x.created_at).toLocaleString('fr-FR')+'</small></td></tr>').join('')+'</tbody></table></div>':'<div class="card empty">Aucun message publié pour le moment.</div>');
+ $('#newAnnouncement').onclick=()=>announcementForm($('#announcementFormSlot'),root);
+}
+function announcementForm(slot,root){
+ slot.innerHTML='<div class="card section"><h2>Nouveau message</h2><form id="announcementForm"><div class="field"><label for="announcementTitle">Titre</label><input id="announcementTitle" maxlength="120" required placeholder="Information importante"></div><div class="field"><label for="announcementBody">Message</label><textarea id="announcementBody" maxlength="1000" required placeholder="Rédigez votre message pour les utilisateurs…"></textarea></div><div class="field"><label for="announcementUrl">Destination au clic</label><select id="announcementUrl"><option value="/#accueil">Accueil</option><option value="/#boutique">Boutique</option><option value="/#bibliotheque">Bibliothèque</option><option value="/#compte">Mon compte</option></select></div><div class="toolbar"><button class="btn" id="announcementSave" type="submit">Publier le message</button><button class="btn secondary" id="announcementCancel" type="button">Annuler</button></div><p id="announcementStatus" class="muted" role="status"></p></form></div>';
+ const form=$('#announcementForm');
+ $('#announcementCancel').onclick=()=>slot.innerHTML='';
+ form.onsubmit=async e=>{
+  e.preventDefault();const btn=$('#announcementSave'),status=$('#announcementStatus');if(btn.disabled)return;btn.disabled=true;status.textContent='Publication…';
+  try{
+   const title=form.elements.announcementTitle.value.trim(),body=form.elements.announcementBody.value.trim();
+   if(title.length<2||body.length<2)throw new Error('Le titre et le message sont obligatoires.');
+   const {error}=await sb.from('dpc_announcements').insert({title,body,target_url:form.elements.announcementUrl.value,created_by:profile.id});
+   if(error)throw error;
+   toast('Message publié et notifications envoyées.');await announcementsPage(root);
+  }catch(err){status.textContent=errorText(err);btn.disabled=false;}
+ };
+}
+
 async function advertisementsPage(root){
  if(!['superadmin','admin'].includes(profile?.role))throw new Error("Accès réservé aux administrateurs.");
  const {data,error}=await sb.from('dpc_advertisements').select('*').order('sort_order',{ascending:true}).order('created_at',{ascending:false});
