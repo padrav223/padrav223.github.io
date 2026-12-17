@@ -1533,8 +1533,13 @@ function bindDpcForms(){
       localStorage.setItem('dpc_remember_session',f.get('remember')==='on'?'true':'false');
       const {data,error}=await DPC.auth.signInWithPassword({email:String(f.get('email')).trim(),password:String(f.get('password'))});
       if(error)throw error;
-      window.DPC_USER=data.user;location.hash='#accueil';
-      await syncDpcSession();toast('Connexion réussie.');
+      // L'authentification est déjà confirmée par Supabase : afficher immédiatement
+      // l'espace connecté et laisser la synchronisation secondaire se terminer en arrière-plan.
+      window.DPC_USER=data.user;dpcAuthReady=true;
+      if(location.hash!=='#accueil')location.hash='#accueil';
+      render();
+      toast('Connexion réussie.');
+      syncDpcSession().catch(syncError=>console.warn('Synchronisation du compte après connexion :',syncError));
     }catch(error){console.error('Connexion DPC:',error);toast(error.message||'Connexion impossible. Vérifiez votre connexion Internet et réessayez.');}
     finally{if(submit.isConnected)submit.disabled=false;}
   });
