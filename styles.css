@@ -2798,10 +2798,14 @@ body.auth-view #app .auth-form .btn-primary *{
 
 /* DPC — boutons principaux : fond orange et libellé blanc sur toutes les pages.
    Couvre aussi les actions de la Boutique qui portent card-main-action sans btn-primary. */
-#app :is(.btn-primary,.button-primary,.btn-orange,.button-orange,.card-main-action,[class*="btn-primary"],[class*="button-primary"],[class*="orange-btn"],[class*="btn-orange"]),
-#app :is(.btn-primary,.button-primary,.btn-orange,.button-orange,.card-main-action,[class*="btn-primary"],[class*="button-primary"],[class*="orange-btn"],[class*="btn-orange"]) :is(span,strong,svg,i){
+#app :is(.btn-primary,.button-primary,.btn-orange,.button-orange,.card-main-action,[class*="btn-primary"],[class*="button-primary"],[class*="orange-btn"],[class*="btn-orange"]){
   background-color:#f15a24!important;
   border-color:#f15a24!important;
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+}
+#app :is(.btn-primary,.button-primary,.btn-orange,.button-orange,.card-main-action,[class*="btn-primary"],[class*="button-primary"],[class*="orange-btn"],[class*="btn-orange"]) :is(span,strong,svg,i){
+  background:transparent!important;
   color:#fff!important;
   -webkit-text-fill-color:#fff!important;
 }
