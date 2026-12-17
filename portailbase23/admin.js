@@ -21,7 +21,7 @@ function checkAccess(session){
   if(error||!data||!['superadmin','admin','publisher'].includes(data.role)){
    await sb.auth.signOut({scope:'local'});accessUserId=null;profile=null;showLogin('Ce compte ne possède pas les droits d’administration.');return;
   }
-  profile=data;accessUserId=userId;$('#adminEmail').textContent=session.user.email||data.full_name||'Administrateur';const pushNav=document.querySelector('[data-page="notifications"]');if(pushNav)pushNav.classList.toggle('hidden',!['superadmin','admin'].includes(data.role));const adsNav=document.querySelector('[data-page="advertisements"]');if(adsNav)adsNav.classList.toggle('hidden',!['superadmin','admin'].includes(data.role));
+  profile=data;accessUserId=userId;$('#adminEmail').textContent=session.user.email||data.full_name||'Administrateur';const pushNav=document.querySelector('[data-page="notifications"]');if(pushNav)pushNav.classList.toggle('hidden',!['superadmin','admin'].includes(data.role));const adsNav=document.querySelector('[data-page="advertisements"]');if(adsNav)adsNav.classList.toggle('hidden',!['superadmin','admin'].includes(data.role));const announcementNav=document.querySelector('[data-page="announcements"]');if(announcementNav)announcementNav.classList.toggle('hidden',!['superadmin','admin'].includes(data.role));
   $('#loginView').classList.add('hidden');$('#adminView').classList.remove('hidden');
   const hasMusicDraft=(()=>{try{return !!localStorage.getItem('dpc_product_draft_v3')}catch(_){return false}})();
   if(hasMusicDraft){currentPage='products';await navigate('products');if(!$('#productForm'))productForm($('#productFormSlot'));}
