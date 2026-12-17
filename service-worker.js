@@ -1,6 +1,6 @@
-const CACHE = 'dpc-v7.18-20261217-auth-contrast-fix1';
+const CACHE = 'dpc-v7.19-20261217-all-pages-contrast2';
 const SHELL = [
-  './', './index.html', './styles.css?v=20261217-auth-contrast-fix1', './app.js?v=20261217-auth-contrast-fix1',
+  './', './index.html', './styles.css?v=20261217-all-pages-contrast2', './app.js?v=20261217-auth-contrast-fix1',
   './supabase-config.js', './manifest.webmanifest?v=20261215-ad-overlay-clean1',
   './assets/logo-delivreparchrist.jpg', './assets/family-auth.jpg',
   './assets/cover-adoration.jpg', './assets/cover-louange.jpg', './assets/cover-fidele.jpg', './assets/cover-mafoi.jpg',
