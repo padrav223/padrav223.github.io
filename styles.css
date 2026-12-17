@@ -2660,3 +2660,75 @@ body{background:#fff}
   -webkit-text-fill-color:#fff!important;
 }
 #app :is(.btn-primary,.button-primary,.btn-orange,.button-orange,[class*="btn-primary"],[class*="button-primary"],[class*="orange-btn"],[class*="btn-orange"]) svg{stroke:currentColor!important}
+
+
+/* DPC — lisibilité renforcée des écrans connexion et inscription. */
+/* DPC — lisibilité renforcée des écrans connexion et inscription. */
+body.auth-view #app .auth-shell,
+body.auth-view #app .auth-shell *{
+  text-rendering:optimizeLegibility;
+}
+body.auth-view #app .auth-intro-music h1,
+body.auth-view #app .auth-welcome h1,
+body.auth-view #app .auth-intro-music p,
+body.auth-view #app .auth-welcome p,
+body.auth-view #app .auth-form label,
+body.auth-view #app .auth-divider,
+body.auth-view #app .auth-note{
+  color:#f5f5f5!important;
+  -webkit-text-fill-color:#f5f5f5!important;
+  opacity:1!important;
+}
+body.auth-view #app .auth-form input:not([type=checkbox]){
+  background:#fff!important;
+  color:#202020!important;
+  -webkit-text-fill-color:#202020!important;
+  caret-color:#202020!important;
+  border:1px solid #cbd0d6!important;
+  opacity:1!important;
+}
+body.auth-view #app .auth-form input:not([type=checkbox])::placeholder{
+  color:#68717b!important;
+  -webkit-text-fill-color:#68717b!important;
+  opacity:1!important;
+}
+body.auth-view #app .auth-form input:-webkit-autofill,
+body.auth-view #app .auth-form input:-webkit-autofill:hover,
+body.auth-view #app .auth-form input:-webkit-autofill:focus{
+  -webkit-text-fill-color:#202020!important;
+  box-shadow:0 0 0 1000px #fff inset!important;
+  caret-color:#202020!important;
+}
+body.auth-view #app .auth-tabs .auth-tab{
+  color:#e8e8e8!important;
+  -webkit-text-fill-color:#e8e8e8!important;
+  background:#292929!important;
+  border:1px solid #444!important;
+  opacity:1!important;
+}
+body.auth-view #app .auth-tabs .auth-tab.active{
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+  background:#f15a24!important;
+  border-color:#f15a24!important;
+}
+body.auth-view #app .auth-form .remember-session,
+body.auth-view #app .auth-form .remember-session span{
+  color:#f0f0f0!important;
+  -webkit-text-fill-color:#f0f0f0!important;
+}
+body.auth-view #app .social-btn{
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+  background:#242424!important;
+  border:1px solid #555!important;
+  opacity:1!important;
+}
+body.auth-view #app .auth-divider:before,
+body.auth-view #app .auth-divider:after{
+  background:#777!important;
+}
+body.auth-view #app .auth-note{
+  color:#c9c9c9!important;
+  -webkit-text-fill-color:#c9c9c9!important;
+}
