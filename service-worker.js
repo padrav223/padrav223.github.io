@@ -1,7 +1,7 @@
-const CACHE = 'dpc-v7.21-20261217-login-buttons-fix';
+const CACHE = 'dpc-v7.22-20261217-pwa-405-fallback';
 const SHELL = [
   './', './index.html', './styles.css?v=20261217-global-button-contrast-fix', './app.js?v=20261217-login-flow-fix1',
-  './supabase-config.js', './manifest.webmanifest?v=20261215-ad-overlay-clean1',
+  './supabase-config.js', './manifest.webmanifest?v=20261217-pwa-405-fix',
   './assets/logo-delivreparchrist.jpg', './assets/family-auth.jpg',
   './assets/cover-adoration.jpg', './assets/cover-louange.jpg', './assets/cover-fidele.jpg', './assets/cover-mafoi.jpg',
   './assets/icon-192.png?v=20261215-notification-cache-refresh1', './assets/icon-512.png?v=20261215-notification-cache-refresh1',
