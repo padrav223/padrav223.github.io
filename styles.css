@@ -2446,3 +2446,89 @@ body{background:#fff}
 #app .profile-form label,
 #app .profile-fields label{color:#4b5563}
 #app .cover-badge{color:#fff!important}
+
+/* DPC — audit final de lisibilité sur toutes les pages de l'application.
+   CSS uniquement : aucune fonction, donnée, route ou intégration modifiée. */
+#app{color:#242424!important}
+#app .artist-circle,
+#app .artist-circle .artist-name{color:#292929!important}
+#app .artist-circle[aria-pressed="true"],
+#app .artist-circle[aria-pressed="true"] .artist-name{color:#f15a24!important}
+#app .product-title,
+#app .detail-single-info h1,
+#app .detail h1,
+#app .detail h2,
+#app .detail h3,
+#app .account-panel h1,
+#app .account-panel h2,
+#app .account-panel h3,
+#app .account-section-title h2,
+#app .invoice-card h2,
+#app .cart-summary h2{color:#242424!important}
+#app .product-artist,
+#app .detail-single-meta,
+#app .detail-single-sales,
+#app .detail-single-rating,
+#app .account-panel p,
+#app .account-panel small,
+#app .invoice-card small,
+#app .cart-summary p,
+#app .library-row .info span,
+#app .library-row .info small,
+#app .library-empty-inline,
+#app .empty p,
+#app .notice,
+#app .sim-note,
+#app .account-count{color:#555e68!important}
+#app .reviews-section,
+#app .review-item,
+#app .review-form{background:#fff!important;color:#242424!important;border-color:#e3e5e8!important}
+#app .review-item p,
+#app .review-item b,
+#app .review-item strong,
+#app .review-item small,
+#app .review-form h3,
+#app .review-form label{color:#343a40!important}
+#app .review-form textarea,
+#app .review-form input:not([type=radio]),
+#app .profile-form input:not([type=file]),
+#app .profile-form textarea,
+#app .profile-fields input,
+#app .profile-fields textarea,
+#app input:not([type=checkbox]):not([type=radio]):not([type=file]),
+#app select,
+#app textarea{
+  background:#fff!important;color:#242424!important;border-color:#cbd0d6!important;
+}
+#app input::placeholder,
+#app textarea::placeholder{color:#737b84!important;opacity:1}
+#app .profile-form label,
+#app .profile-fields label{color:#343a40!important}
+#app .filter{background:#f4f5f6!important;border-color:#dfe2e6!important;color:#343a40!important}
+#app .filter[aria-pressed="true"]{background:#f15a24!important;border-color:#f15a24!important;color:#fff!important}
+#app .btn-primary,
+#app .card-main-action,
+#app .product-controls .card-main-action,
+#app .detail-single-primary .btn,
+#app .account-tab[aria-selected="true"]{color:#fff!important}
+#app .library-play,
+#app .library-offline-btn,
+#app .favorite-detail{color:#343a40!important}
+#app .mini-player,
+#app .full-player-panel,
+#app .player-overlay,
+#app .full-player-queue-menu,
+#app .player-track-list,
+#app .player-track-list .player-track,
+#app .player-track-list .player-track.active{
+  background-color:#141414!important;color:#fff!important;color-scheme:dark!important;
+}
+#app .mini-player *,
+#app .full-player-panel *,
+#app .player-overlay *,
+#app .full-player-queue-menu *,
+#app .player-track-list *{color:inherit}
+#app .mini-player button,
+#app .full-player-panel button,
+#app .player-overlay button,
+#app .full-player-queue-menu button{color:#fff!important}
