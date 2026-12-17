@@ -2616,3 +2616,27 @@ body{background:#fff}
     height:42px;
   }
 }
+
+
+/* DPC — contraste de l’espace publicitaire de l’accueil.
+   Le bouton orange « Faire un don » conserve un texte et une icône blancs,
+   indépendamment des règles globales des boutons. Aucun comportement modifié. */
+#app .home-carousel .dpc-donation-cta,
+#app .home-carousel .dpc-donation-cta *,
+#app .home-carousel .dpc-donation-cta:visited,
+#app .home-carousel .dpc-donation-cta:hover,
+#app .home-carousel .dpc-donation-cta:active {
+  background-color: #f15a24 !important;
+  border-color: #f15a24 !important;
+  color: #ffffff !important;
+  -webkit-text-fill-color: #ffffff !important;
+}
+#app .home-carousel .ad-overlay,
+#app .home-carousel .ad-overlay strong,
+#app .home-carousel .ad-overlay small {
+  color: #ffffff !important;
+}
+#app .home-carousel .ad-kicker {
+  background-color: #f15a24 !important;
+  color: #ffffff !important;
+}
