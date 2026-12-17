@@ -97,8 +97,6 @@ function searchMarkup(){
 }
 
 function renderPartnerCarousel(){
- // Les visiteurs non connectés ne voient pas l'espace publicitaire de l'accueil.
- if(!window.DPC_USER)return '';
  const ads=window.DPC_ADVERTISEMENTS;
  // Ne jamais afficher les anciennes images locales comme fausses publicités
  // pendant que les campagnes actives de Supabase sont encore en chargement.
