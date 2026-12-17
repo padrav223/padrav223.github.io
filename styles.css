@@ -2732,3 +2732,39 @@ body.auth-view #app .auth-note{
   color:#c9c9c9!important;
   -webkit-text-fill-color:#c9c9c9!important;
 }
+
+
+/* DPC — derniers ajustements de contraste transversaux (boutique, bibliothèque et filtres). */
+/* DPC — derniers ajustements de contraste transversaux (boutique, bibliothèque et filtres). */
+/* Noms d'artistes sélectionnés : orange plus profond pour rester lisible sur fond blanc. */
+#app .artist-circle[aria-pressed="true"],
+#app .artist-circle[aria-pressed="true"] .artist-name{
+  color:#a93612!important;
+  -webkit-text-fill-color:#a93612!important;
+}
+/* Recherche de bibliothèque : variable --text absente dans le thème clair. */
+#app .library-search input{
+  color:#242424!important;
+  -webkit-text-fill-color:#242424!important;
+  caret-color:#242424!important;
+}
+#app .library-search input::placeholder{
+  color:#6b7280!important;
+  -webkit-text-fill-color:#6b7280!important;
+  opacity:1!important;
+}
+/* Libellés et aides des formulaires sur les pages à fond clair. */
+#app .profile-form label,
+#app .profile-fields label,
+#app .review-form label,
+#app .invoice-card label,
+#app .cart-summary label{
+  color:#343a40!important;
+}
+#app .profile-form small,
+#app .profile-fields small,
+#app .review-form small,
+#app .invoice-card small,
+#app .cart-summary small{
+  color:#59616b!important;
+}
