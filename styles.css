@@ -2412,3 +2412,37 @@ body{background:#fff}
   #app .grid{column-gap:9px;row-gap:13px}
   #app .section{margin-top:22px}
 }
+
+
+/* DPC — correction de contraste après passage au fond intérieur blanc.
+   Les surfaces sombres gardent leurs textes clairs ; les surfaces blanches
+   utilisent des textes foncés. Présentation uniquement, aucune logique modifiée. */
+#app{color:#202124}
+#app .filter{color:#4b5563!important}
+#app .filter[aria-pressed="true"]{color:#fff!important}
+#app .lead,
+#app .meta-line,
+#app .count-line,
+#app .product-artist,
+#app .shop-card-sales,
+#app .artist-strip-head span,
+#app .detail-single-description,
+#app .detail-single-description p,
+#app .reviews-section p,
+#app .desc{color:#59616b!important}
+#app .product-title,
+#app .section h2,
+#app .head h2,
+#app .section-head h2,
+#app .detail h1,
+#app .detail h2{color:#202124}
+#app .library-offline-btn{color:#30343b!important}
+#app .profile-form input:not([type=file]),
+#app .profile-fields input,
+#app .player-track,
+#app .player-track.active{
+  color:#fff!important;
+}
+#app .profile-form label,
+#app .profile-fields label{color:#4b5563}
+#app .cover-badge{color:#fff!important}
