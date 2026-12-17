@@ -2308,3 +2308,35 @@ body.auth-view .auth-tab.active{
   #app .product-title{font-size:13px}
   #app .product-controls .card-main-action{font-size:12px;padding-inline:7px}
 }
+
+
+/* DPC — en-tête et pied de page noirs, typographie blanche.
+   Couleurs des contenus, accents et fonctionnalités existants préservés. */
+:root{--white:#ffffff}
+.site-header{
+  background:rgba(0,0,0,.97)!important;
+  border-bottom:1px solid #242424!important;
+}
+.site-header .icon-btn{
+  background:#111!important;
+  border-color:#333!important;
+  color:#fff!important;
+}
+.dpc-info-menu{
+  background:#080808!important;
+  color:#fff!important;
+  border-color:#333!important;
+}
+.footer{
+  background:#000!important;
+  color:#fff!important;
+  border-top:1px solid #242424!important;
+}
+.footer-links a{color:#fff!important}
+.footer-links a:hover,.footer-links a:focus-visible{color:var(--orange)!important}
+.mobile-nav{
+  background:rgba(0,0,0,.98)!important;
+  border-top:1px solid #242424!important;
+}
+.mobile-nav a{color:#fff!important}
+.mobile-nav a[aria-current="page"]{color:var(--orange)!important}
