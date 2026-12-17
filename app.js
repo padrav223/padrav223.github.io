@@ -810,6 +810,8 @@ function render(options={}){
     if (dpcAuthReady) location.hash = '#accueil';
     name = 'accueil'; id = undefined;
   }
+  const notificationBell=document.getElementById('dpcNotificationBell');if(notificationBell)notificationBell.hidden=!window.DPC_USER;
+  updateDpcNotificationBell();
   const mobileNav = document.querySelector('.mobile-nav');
   if (mobileNav) {
     mobileNav.classList.toggle('is-authenticated', !!window.DPC_USER);
@@ -1281,6 +1283,67 @@ const dpcAuthStorage={
 };
 const DPC = window.supabase && window.DPC_SUPABASE_URL && window.DPC_SUPABASE_KEY
   ? window.supabase.createClient(window.DPC_SUPABASE_URL, window.DPC_SUPABASE_KEY,{auth:{storage:dpcAuthStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}}) : null;
+
+/* ---------- Centre de notifications DPC ---------- */
+let dpcNotificationRows=[];
+let dpcNotificationPanelOpen=false;
+function dpcNotificationUrl(row){
+  const raw=String(row?.data?.url||'').trim();
+  if(raw.startsWith('/#'))return raw;
+  if(raw.startsWith('#'))return raw;
+  if(/^https:\/\//i.test(raw))return raw;
+  return '#accueil';
+}
+function updateDpcNotificationBell(){
+  const bell=document.getElementById('dpcNotificationBell');
+  const count=document.getElementById('dpcNotificationCount');
+  if(!bell||!count)return;
+  bell.hidden=!window.DPC_USER;
+  const unread=dpcNotificationRows.filter(n=>!n.read_at).length;
+  count.textContent=unread>99?'99+':String(unread);
+  count.hidden=unread===0;
+  bell.setAttribute('aria-label',unread?('Notifications, '+unread+' non lue(s)'):'Notifications');
+}
+function renderDpcNotificationPanel(){
+  let panel=document.getElementById('dpcNotificationPanel');
+  if(!dpcNotificationPanelOpen){if(panel)panel.remove();return;}
+  if(!panel){panel=document.createElement('section');panel.id='dpcNotificationPanel';panel.className='dpc-notification-panel';panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.setAttribute('aria-labelledby','dpcNotificationTitle');document.body.appendChild(panel);}
+  const unread=dpcNotificationRows.filter(n=>!n.read_at).length;
+  const items=dpcNotificationRows.length?dpcNotificationRows.map(n=>{
+    const date=new Date(n.created_at);
+    const when=Number.isNaN(date.getTime())?'':date.toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short'});
+    const href=dpcNotificationUrl(n);
+    return '<button type="button" class="dpc-notification-item'+(n.read_at?'':' is-unread')+'" data-dpc-notification-open="'+esc(n.id)+'" data-notification-url="'+esc(href)+'"><span class="dpc-notification-dot" aria-hidden="true"></span><span class="dpc-notification-copy"><strong>'+esc(n.title)+'</strong><span>'+esc(n.body)+'</span><small>'+esc(when)+'</small></span><span class="dpc-notification-arrow" aria-hidden="true">›</span></button>';
+  }).join(''):'<div class="dpc-notification-empty"><span aria-hidden="true">♬</span><strong>Aucune notification</strong><p>Vos achats, nouveautés, promotions et messages apparaîtront ici.</p></div>';
+  panel.innerHTML='<div class="dpc-notification-backdrop" data-dpc-notification-close></div><div class="dpc-notification-sheet"><header><div><span class="kicker">VOTRE ESPACE DPC</span><h2 id="dpcNotificationTitle">Notifications</h2><small>'+(unread?unread+' non lue(s)':'Tout est à jour')+'</small></div><button type="button" class="dpc-notification-close" data-dpc-notification-close aria-label="Fermer">×</button></header><div class="dpc-notification-list">'+items+'</div><footer>'+(unread?'<button type="button" class="dpc-notification-readall" data-dpc-notification-readall>Tout marquer comme lu</button>':'<span>Historique des notifications</span>')+'</footer></div>';
+}
+async function loadDpcNotifications(){
+  if(!DPC||!window.DPC_USER){dpcNotificationRows=[];updateDpcNotificationBell();return;}
+  const {data,error}=await DPC.from('dpc_notifications').select('id,notification_type,title,body,data,created_at,read_at,order_id').eq('user_id',window.DPC_USER.id).order('created_at',{ascending:false}).limit(50);
+  if(error){console.warn('Centre de notifications DPC:',error.message);return;}
+  dpcNotificationRows=data||[];
+  updateDpcNotificationBell();
+  if(dpcNotificationPanelOpen)renderDpcNotificationPanel();
+}
+async function markDpcNotificationRead(id){
+  if(!DPC||!window.DPC_USER)return;
+  const row=dpcNotificationRows.find(n=>String(n.id)===String(id));
+  if(!row||row.read_at)return;
+  const readAt=new Date().toISOString();
+  const {error}=await DPC.from('dpc_notifications').update({read_at:readAt}).eq('id',id).eq('user_id',window.DPC_USER.id);
+  if(error){toast('Impossible de mettre à jour cette notification.');return;}
+  row.read_at=readAt;updateDpcNotificationBell();
+}
+document.addEventListener('click',async e=>{
+  const bell=e.target.closest('#dpcNotificationBell');
+  if(bell){if(!window.DPC_USER)return;dpcNotificationPanelOpen=!dpcNotificationPanelOpen;await loadDpcNotifications();renderDpcNotificationPanel();return;}
+  if(e.target.closest('[data-dpc-notification-close]')){dpcNotificationPanelOpen=false;renderDpcNotificationPanel();return;}
+  const item=e.target.closest('[data-dpc-notification-open]');
+  if(item){const id=item.dataset.dpcNotificationOpen,url=item.dataset.notificationUrl||'#accueil';await markDpcNotificationRead(id);dpcNotificationPanelOpen=false;renderDpcNotificationPanel();if(url.startsWith('https://'))window.open(url,'_blank','noopener');else location.hash=url.startsWith('/#')?url.slice(1):url.slice(1);return;}
+  if(e.target.closest('[data-dpc-notification-readall]')){if(!DPC||!window.DPC_USER)return;const {error}=await DPC.from('dpc_notifications').update({read_at:new Date().toISOString()}).is('read_at',null).eq('user_id',window.DPC_USER.id);if(error){toast('Impossible de mettre à jour les notifications.');return;}await loadDpcNotifications();return;}
+  if(dpcNotificationPanelOpen&&!e.target.closest('#dpcNotificationPanel')){dpcNotificationPanelOpen=false;renderDpcNotificationPanel();}
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&dpcNotificationPanelOpen){dpcNotificationPanelOpen=false;renderDpcNotificationPanel();}});
 window.DPC_USER = null;
 let dpcAuthReady = !DPC;
 let dpcBootstrapping = !!DPC;
@@ -1299,7 +1362,7 @@ async function syncDpcSessionInternal(){
   window.DPC_USER = session?.user || null;
   dpcAuthReady = true;
 
-  if(window.DPC_USER){const uid=window.DPC_USER.id;const [pr,pu,fa,ll]=await Promise.all([DPC.from('profiles').select('full_name,phone,avatar_url').eq('id',uid).maybeSingle(),DPC.from('purchases').select('product_id').eq('user_id',uid),DPC.from('favorite_products').select('product_id').eq('user_id',uid),DPC.from('dpc_loyalty_ledger').select('points').eq('user_id',uid)]);state.profile=pr.data||null;state.loyaltyPoints=ll.error?state.loyaltyPoints:(ll.data||[]).reduce((sum,row)=>sum+Number(row.points||0),0);state.owned=pu.error?store.get('dpc_owned',state.owned):(pu.data||[]).map(x=>x.product_id);state.cart=state.cart.filter(id=>!isOwned(id));persist();state.favorites=fa.error?store.get('dpc_favorites',state.favorites):[...new Set([...(fa.data||[]).map(x=>String(x.product_id)),...store.get('dpc_favorites',[]).map(String)])];await refreshDpcOfflineProducts();if(!state.owned.length){clearPersistentPlayer();dpcAutoPlayerKey=null;}else queueOwnedPlayer();}else{clearPersistentPlayer();dpcAutoPlayerKey=null;state.profile=null;state.owned=[];state.favorites=[];state.loyaltyPoints=0;}const profileForm=document.getElementById('profileForm');if(!profileForm||profileForm.hidden)render();if(!dpcBootstrapping && (!profileForm||profileForm.hidden))render();if(window.DPC_USER)setTimeout(maybePromptPushOnboarding,900);
+  if(window.DPC_USER){const uid=window.DPC_USER.id;const [pr,pu,fa,ll]=await Promise.all([DPC.from('profiles').select('full_name,phone,avatar_url').eq('id',uid).maybeSingle(),DPC.from('purchases').select('product_id').eq('user_id',uid),DPC.from('favorite_products').select('product_id').eq('user_id',uid),DPC.from('dpc_loyalty_ledger').select('points').eq('user_id',uid)]);state.profile=pr.data||null;state.loyaltyPoints=ll.error?state.loyaltyPoints:(ll.data||[]).reduce((sum,row)=>sum+Number(row.points||0),0);state.owned=pu.error?store.get('dpc_owned',state.owned):(pu.data||[]).map(x=>x.product_id);state.cart=state.cart.filter(id=>!isOwned(id));persist();state.favorites=fa.error?store.get('dpc_favorites',state.favorites):[...new Set([...(fa.data||[]).map(x=>String(x.product_id)),...store.get('dpc_favorites',[]).map(String)])];await refreshDpcOfflineProducts();if(!state.owned.length){clearPersistentPlayer();dpcAutoPlayerKey=null;}else queueOwnedPlayer();}else{clearPersistentPlayer();dpcAutoPlayerKey=null;state.profile=null;state.owned=[];state.favorites=[];state.loyaltyPoints=0;}const profileForm=document.getElementById('profileForm');if(!profileForm||profileForm.hidden)render();if(!dpcBootstrapping && (!profileForm||profileForm.hidden))render();if(window.DPC_USER){loadDpcNotifications();setTimeout(maybePromptPushOnboarding,900);}else{dpcNotificationRows=[];updateDpcNotificationBell();dpcNotificationPanelOpen=false;renderDpcNotificationPanel();}
 }
 function syncDpcSession(){
   if(dpcSessionSyncPromise)return dpcSessionSyncPromise;
