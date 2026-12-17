@@ -2735,36 +2735,63 @@ body.auth-view #app .auth-note{
 
 
 /* DPC — derniers ajustements de contraste transversaux (boutique, bibliothèque et filtres). */
-/* DPC — derniers ajustements de contraste transversaux (boutique, bibliothèque et filtres). */
-/* Noms d'artistes sélectionnés : orange plus profond pour rester lisible sur fond blanc. */
-#app .artist-circle[aria-pressed="true"],
-#app .artist-circle[aria-pressed="true"] .artist-name{
-  color:#a93612!important;
-  -webkit-text-fill-color:#a93612!important;
+
+
+/* DPC — correction ciblée des libellés de connexion et création de compte. */
+/* L'intérieur de l'application est blanc : les libellés du formulaire doivent être foncés. */
+body.auth-view #app .auth-card{
+  color:#242424!important;
 }
-/* Recherche de bibliothèque : variable --text absente dans le thème clair. */
-#app .library-search input{
+body.auth-view #app .auth-form label:not(.remember-session){
+  color:#343a40!important;
+  -webkit-text-fill-color:#343a40!important;
+  opacity:1!important;
+}
+body.auth-view #app .auth-form input:not([type=checkbox]){
+  background:#fff!important;
   color:#242424!important;
   -webkit-text-fill-color:#242424!important;
   caret-color:#242424!important;
+  border:1px solid #cbd0d6!important;
 }
-#app .library-search input::placeholder{
-  color:#6b7280!important;
-  -webkit-text-fill-color:#6b7280!important;
+body.auth-view #app .auth-form input::placeholder{
+  color:#68717b!important;
+  -webkit-text-fill-color:#68717b!important;
   opacity:1!important;
 }
-/* Libellés et aides des formulaires sur les pages à fond clair. */
-#app .profile-form label,
-#app .profile-fields label,
-#app .review-form label,
-#app .invoice-card label,
-#app .cart-summary label{
+body.auth-view #app .auth-tabs .auth-tab{
+  background:#f3f4f6!important;
+  border:1px solid #d7dbe0!important;
   color:#343a40!important;
+  -webkit-text-fill-color:#343a40!important;
 }
-#app .profile-form small,
-#app .profile-fields small,
-#app .review-form small,
-#app .invoice-card small,
-#app .cart-summary small{
+body.auth-view #app .auth-tabs .auth-tab.active{
+  background:#f15a24!important;
+  border-color:#f15a24!important;
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+}
+body.auth-view #app .auth-form .remember-session,
+body.auth-view #app .auth-form .remember-session span,
+body.auth-view #app .auth-divider,
+body.auth-view #app .auth-note{
   color:#59616b!important;
+  -webkit-text-fill-color:#59616b!important;
+  opacity:1!important;
+}
+body.auth-view #app .social-btn{
+  background:#fff!important;
+  border:1px solid #d7dbe0!important;
+  color:#343a40!important;
+  -webkit-text-fill-color:#343a40!important;
+}
+body.auth-view #app .social-btn span{
+  -webkit-text-fill-color:currentColor!important;
+}
+body.auth-view #app .auth-form .btn-primary,
+body.auth-view #app .auth-form .btn-primary *{
+  background-color:#f15a24!important;
+  border-color:#f15a24!important;
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
 }
