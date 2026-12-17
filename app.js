@@ -1539,7 +1539,11 @@ function bindDpcForms(){
       if(location.hash!=='#accueil')location.hash='#accueil';
       render();
       toast('Connexion réussie.');
-      syncDpcSession().catch(syncError=>console.warn('Synchronisation du compte après connexion :',syncError));
+      Promise.resolve().then(async()=>{
+        const pendingSync=dpcSessionSyncPromise;
+        if(pendingSync)await pendingSync.catch(()=>{});
+        await syncDpcSession();
+      }).catch(syncError=>console.warn('Synchronisation du compte après connexion :',syncError));
     }catch(error){console.error('Connexion DPC:',error);toast(error.message||'Connexion impossible. Vérifiez votre connexion Internet et réessayez.');}
     finally{if(submit.isConnected)submit.disabled=false;}
   });
