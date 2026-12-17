@@ -2239,3 +2239,72 @@ body.auth-view .auth-tab.active{
 .dpc-donation-cta span{font-size:13px}
 .dpc-donation-cta:focus-visible{outline:2px solid #fff;outline-offset:3px}
 @media(max-width:560px){.dpc-donation-cta{right:9px;bottom:9px;min-height:29px;padding:6px 10px;font-size:11px}.carousel-dots{bottom:10px;left:0;right:0;transform:translateX(-28%)}}
+
+
+/* DPC — discipline visuelle inspirée de LégumeKoro, identité DPC conservée.
+   Harmonisation limitée à la présentation : aucun changement de logique ou de fonctionnalités. */
+#app > *{min-width:0}
+#app .page-top,
+#app .section,
+#app .artist-strip,
+#app .home-carousel,
+#app .home-search,
+#app .shop-filters,
+#app #grid{min-width:0;max-width:100%}
+#app .section{padding-top:clamp(24px,4vw,34px)}
+#app .head{align-items:center;gap:12px;margin-bottom:14px}
+#app .head h2{font-size:clamp(18px,3vw,22px);line-height:1.25}
+#app .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:12px}
+#app .grid>.product{height:100%;min-width:0}
+#app .product{
+  background:var(--panel,#202020)!important;
+  border:1px solid var(--line,#353535)!important;
+  border-radius:15px!important;
+  overflow:hidden;
+  box-shadow:0 3px 12px rgba(0,0,0,.16)!important;
+}
+#app .product-cover-wrap{width:100%;min-width:0;overflow:hidden}
+#app .product-cover-wrap .product-link{display:block;width:100%;min-width:0}
+#app .product .cover{width:100%;aspect-ratio:1/1;border-radius:0;overflow:hidden}
+#app .product-meta,
+#app .shop-card-meta{
+  min-width:0;display:flex;flex:1 1 auto;flex-direction:column;
+  gap:5px;padding:11px 11px 12px!important;
+  background:transparent!important;border:0!important;border-radius:0!important;
+}
+#app .product-title{min-height:2.5em;font-size:14px;line-height:1.25}
+#app .product-artist{font-size:12px;line-height:1.35}
+#app .product-foot,
+#app .shop-card-foot{align-items:center;gap:7px;flex-wrap:wrap}
+#app .product-foot{padding-top:8px}
+#app .shop-card-bottom{gap:8px}
+#app .shop-card-sales{font-size:12px}
+#app .shop-card-price{font-size:14px}
+#app .product-controls .card-main-action{min-height:44px}
+#app .artist-strip{margin-top:20px}
+#app .artist-strip-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:12px}
+#app .artist-strip-head h2{font-size:clamp(18px,3vw,22px)}
+#app .artist-strip-head span{font-size:12px;color:var(--muted);text-align:right}
+#app .home-search{margin-top:14px;margin-bottom:4px}
+#app .filters{margin-top:8px;margin-bottom:14px}
+#app .detail-single-top{gap:14px}
+#app .detail-single-description,
+#app .detail-single-audio,
+#app .reviews-section{margin-top:18px}
+#app .detail-single-description h2,
+#app .reviews-section .head h2{font-size:18px}
+@media(min-width:560px){
+  #app .grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  #app .product-meta,#app .shop-card-meta{padding:12px!important}
+  #app .product-title{font-size:15px}
+}
+@media(min-width:900px){
+  #app .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+  #app .section{padding-top:34px}
+}
+@media(max-width:380px){
+  #app .grid{gap:9px}
+  #app .product-meta,#app .shop-card-meta{padding:9px!important}
+  #app .product-title{font-size:13px}
+  #app .product-controls .card-main-action{font-size:12px;padding-inline:7px}
+}
