@@ -2640,3 +2640,23 @@ body{background:#fff}
   background-color: #f15a24 !important;
   color: #ffffff !important;
 }
+
+
+/* DPC — uniformisation du contraste des actions principales sur toutes les pages.
+   Les boutons à fond orange gardent un libellé et des icônes blancs.
+   Les boutons neutres/contenus blancs ne sont pas recolorés. */
+#app :is(.btn-primary,.button-primary,.btn-orange,.button-orange,[class~="card-main-action"],[class*="btn-primary"],[class*="button-primary"],[class*="orange-btn"],[class*="btn-orange"]),
+#app :is(.btn-primary,.button-primary,.btn-orange,.button-orange,[class~="card-main-action"],[class*="btn-primary"],[class*="button-primary"],[class*="orange-btn"],[class*="btn-orange"]) :is(span,strong,svg,i){
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+}
+#app :is(.btn-primary,.button-primary,.btn-orange,.button-orange,[class*="btn-primary"],[class*="button-primary"],[class*="orange-btn"],[class*="btn-orange"]){
+  background-color:#f15a24!important;
+  border-color:#f15a24!important;
+}
+#app :is(.btn-primary,.button-primary,.btn-orange,.button-orange,[class*="btn-primary"],[class*="button-primary"],[class*="orange-btn"],[class*="btn-orange"]):is(:hover,:focus-visible,:active),
+#app :is(.btn-primary,.button-primary,.btn-orange,.button-orange,[class*="btn-primary"],[class*="button-primary"],[class*="orange-btn"],[class*="btn-orange"]):is(:hover,:focus-visible,:active) :is(span,strong,svg,i){
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+}
+#app :is(.btn-primary,.button-primary,.btn-orange,.button-orange,[class*="btn-primary"],[class*="button-primary"],[class*="orange-btn"],[class*="btn-orange"]) svg{stroke:currentColor!important}
