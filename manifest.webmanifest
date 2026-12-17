@@ -4,7 +4,7 @@
   "short_name": "DPC",
   "description": "DPC — DELIVREPARCHRIST, l’Évangélisation par la Musique. Albums et singles chrétiens.",
   "lang": "fr",
-  "start_url": "./?source=pwa#accueil",
+  "start_url": "./#accueil",
   "scope": "./",
   "display": "standalone",
   "background_color": "#070707",
