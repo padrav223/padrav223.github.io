@@ -12,6 +12,16 @@ let CATALOG = [];
 const DEMO_DURATION = 212; // conservé pour compatibilité du lecteur historique
 
 const $ = s => document.querySelector(s);
+function normalizeDpcPhone(value){
+ let raw=String(value||'').trim().replace(/[\\s().-]/g,'');
+ if(!raw)throw new Error('Saisissez votre numéro de téléphone.');
+ if(raw.startsWith('00'))raw='+'+raw.slice(2);
+ if(/^\\d{8}$/.test(raw))raw='+223'+raw;
+ if(!/^\\+[1-9]\\d{7,14}$/.test(raw))throw new Error('Numéro invalide. Au Mali, saisissez 8 chiffres ; ailleurs, utilisez le format international +…');
+ return raw;
+}
+function dpcAuthIdentifier(value){const raw=String(value||'').trim();return raw.includes('@')?{email:raw}:{phone:normalizeDpcPhone(raw)};}
+
 
 // DPC AUTH SAFETY: never let native browser submission send credentials to the static Pages host.
 // The normal Supabase submit handlers still run because propagation is not stopped.
@@ -33,10 +43,8 @@ if (!window.__DPC_AUTH_SUBMIT_GUARD__) {
         const values = new FormData(form);
         if (form.id === 'loginForm') {
           localStorage.setItem('dpc_remember_session', values.get('remember') === 'on' ? 'true' : 'false');
-          const {data,error} = await DPC.auth.signInWithPassword({
-            email:String(values.get('email') || '').trim(),
-            password:String(values.get('password') || '')
-          });
+          const identifier=dpcAuthIdentifier(values.get('identifier'));
+          const {data,error} = await DPC.auth.signInWithPassword({...identifier,password:String(values.get('password') || '')});
           if (error) throw error;
           window.DPC_USER=data.user;
           dpcAuthReady=true;
@@ -45,20 +53,12 @@ if (!window.__DPC_AUTH_SUBMIT_GUARD__) {
           if (typeof toast === 'function') toast('Connexion réussie.');
           Promise.resolve().then(()=>syncDpcSession()).catch(err=>console.warn('DPC session sync:',err));
         } else {
-          const full_name=String(values.get('full_name') || '').trim();
-          const phone=String(values.get('phone') || '').trim();
-          const email=String(values.get('email') || '').trim();
-          const password=String(values.get('password') || '');
-          const {data,error}=await DPC.auth.signUp({
-            email,password,options:{data:{full_name,phone},emailRedirectTo:location.origin+'/#accueil'}
-          });
-          if(error) throw error;
-          if(data.session){
-            window.DPC_USER=data.user;
-            if(location.hash!=='#accueil')location.hash='#accueil';
-            render();
-            if(typeof toast==='function')toast('Compte créé avec succès.');
-          } else if(typeof toast==='function') toast('Compte créé. Vérifiez votre e-mail pour confirmer votre adresse.');
+          const full_name=String(values.get('full_name') || '').trim(), phone=normalizeDpcPhone(values.get('phone')), password=String(values.get('password') || '');
+          if(password!==String(values.get('password_confirm')||''))throw new Error('Les deux mots de passe ne correspondent pas.');
+          const {data,error}=await DPC.auth.signUp({phone,password,options:{data:{full_name,phone}}});
+          if(error)throw error;
+          if(data.session){window.DPC_USER=data.user;if(location.hash!=='#accueil')location.hash='#accueil';render();if(typeof toast==='function')toast('Compte créé avec succès.');}
+          else if(typeof toast==='function')toast('La confirmation SMS est encore activée dans Supabase. Désactivez-la pour les inscriptions sans OTP.');
         }
       } catch(error) {
         console.error('DPC auth fallback:',error);
@@ -781,11 +781,11 @@ function printDpcInvoice(id){
 let authMode = 'login';
 // Les fournisseurs OAuth renvoient HTTP 400 dans Supabase tant que leurs identifiants ne sont pas configurés.
 const DPC_OAUTH_READY = {google:false,facebook:false};
-function authFormMarkup(){ const remember=localStorage.getItem('dpc_remember_session')!=='false'; return '<div class="auth-card"><div class="auth-tabs"><button class="auth-tab '+(authMode==='login'?'active':'')+'" data-auth-mode="login" type="button">Se connecter</button><button class="auth-tab '+(authMode==='signup'?'active':'')+'" data-auth-mode="signup" type="button">Créer un compte</button></div>'+(authMode==='login'?'<form id="loginForm" class="auth-form" method="post" autocomplete="on"><label>E-mail<input name="email" type="email" autocomplete="username" required></label><label>Mot de passe<input name="password" type="password" autocomplete="current-password" required></label><label class="remember-session"><input name="remember" type="checkbox" '+(remember?'checked':'')+'><span>Rester connecté sur cet appareil</span></label><button class="btn btn-primary btn-block" type="submit">Se connecter</button></form>':'<form id="signupForm" class="auth-form" method="post" autocomplete="on"><label>Nom<input name="full_name" autocomplete="name" required></label><label>Téléphone<input name="phone" type="tel" autocomplete="tel" required></label><label>E-mail<input name="email" type="email" autocomplete="email" required></label><label>Mot de passe<input name="password" type="password" autocomplete="new-password" minlength="8" required></label><button class="btn btn-primary btn-block" type="submit">Créer mon compte</button></form>')+'<div class="auth-divider"><span>ou continuer avec</span></div><div class="social-auth"><button class="social-btn google-btn" type="button" data-oauth="google"><span class="google-mark" aria-hidden="true">G</span>Continuer avec Google</button><button class="social-btn facebook-btn" type="button" data-oauth="facebook"><span class="facebook-mark" aria-hidden="true">f</span>Continuer avec Facebook</button></div><p class="auth-note">Vos identifiants ne sont pas enregistrés en clair. La session est conservée de façon sécurisée par le navigateur.</p></div>'; }
+function authFormMarkup(){ const remember=localStorage.getItem('dpc_remember_session')!=='false'; return '<div class="auth-card"><div class="auth-tabs"><button class="auth-tab '+(authMode==='login'?'active':'')+'" data-auth-mode="login" type="button">Se connecter</button><button class="auth-tab '+(authMode==='signup'?'active':'')+'" data-auth-mode="signup" type="button">Créer un compte</button></div>'+(authMode==='login'?'<form id="loginForm" class="auth-form" method="post" autocomplete="on"><label>Téléphone ou e-mail<input name="identifier" type="text" autocomplete="username" placeholder="+223 70 00 00 00 ou votre e-mail" required></label><label>Mot de passe<input name="password" type="password" autocomplete="current-password" required></label><label class="remember-session"><input name="remember" type="checkbox" '+(remember?'checked':'')+'><span>Rester connecté sur cet appareil</span></label><button class="btn btn-primary btn-block" type="submit">Se connecter</button></form>':'<form id="signupForm" class="auth-form" method="post" autocomplete="on"><label>Nom complet<input name="full_name" autocomplete="name" required minlength="2" maxlength="100"></label><label>Numéro de téléphone<input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="70 00 00 00 (+223)" required></label><small>Au Mali, saisissez les 8 chiffres. Pour un autre pays, utilisez le format international (+…).</small><label>Mot de passe<input name="password" type="password" autocomplete="new-password" minlength="8" required></label><label>Confirmer le mot de passe<input name="password_confirm" type="password" autocomplete="new-password" minlength="8" required></label><button class="btn btn-primary btn-block" type="submit">Créer mon compte</button></form>')+'<div class="auth-divider"><span>ou continuer avec</span></div><div class="social-auth"><button class="social-btn google-btn" type="button" data-oauth="google"><span class="google-mark" aria-hidden="true">G</span>Continuer avec Google</button><button class="social-btn facebook-btn" type="button" data-oauth="facebook"><span class="facebook-mark" aria-hidden="true">f</span>Continuer avec Facebook</button></div><p class="auth-note">Votre numéro est votre identifiant unique. Votre mot de passe est protégé par Supabase et n’est jamais stocké en clair.</p></div>'; }
 function pageAccount(){
  const user=window.DPC_USER;
  if(!user)return '<section class="auth-shell auth-shell-music">'+authFormMarkup()+'</section>';
- const p=state.profile||{},name=p.full_name||user.user_metadata?.full_name||user.email||'Mon compte',phone=p.phone||user.user_metadata?.phone||'',avatar=p.avatar_url||user.user_metadata?.avatar_url||user.user_metadata?.picture||'';
+ const p=state.profile||{},name=p.full_name||user.user_metadata?.full_name||user.email||user.phone||'Mon compte',phone=p.phone||user.user_metadata?.phone||user.phone||'',avatar=p.avatar_url||user.user_metadata?.avatar_url||user.user_metadata?.picture||'';
  const initials=name.trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();
  return '<section class="account-page account-page-tabs">'+
  '<header class="account-hero account-hero-new"><div class="account-avatar">'+(avatar?'<img src="'+esc(avatar)+'" alt="Photo de profil">':'<span>'+esc(initials||'♪')+'</span>')+'</div><div class="account-identity"><span class="kicker">MON ESPACE</span><h1>'+esc(name)+'</h1><p>'+esc(user.email||'')+'</p><p>'+esc(phone||'Téléphone non renseigné')+'</p></div></header>'+
@@ -1592,22 +1592,26 @@ function bindDpcForms(){
     if(error){btn.disabled=false;toast(error.message);}
   }));
   const sf=$('#signupForm'); if(sf){sf.dataset.dpcSubmitBound='true'; sf.addEventListener('submit',async e=>{
-    e.preventDefault(); if(!DPC) return toast('Connexion serveur indisponible.');
-    const submit=sf.querySelector('[type=submit]'); submit.disabled=true;
-    const f=new FormData(sf), full_name=String(f.get('full_name')).trim(), phone=String(f.get('phone')).trim(), email=String(f.get('email')).trim(), password=String(f.get('password'));
-    const {data,error}=await DPC.auth.signUp({email,password,options:{data:{full_name,phone},emailRedirectTo:`${location.origin}/#accueil`}});
-    submit.disabled=false;
-    if(error) return toast(error.message);
-    if(data.session){window.DPC_USER=data.user;location.hash='#accueil';toast('Compte créé avec succès.');render();}
-    else toast('Compte créé. Vérifiez votre e-mail pour confirmer votre adresse.');
-  });}
-  const lf=$('#loginForm'); if(lf){lf.dataset.dpcSubmitBound='true'; lf.addEventListener('submit',async e=>{
+     e.preventDefault(); if(!DPC) return toast('Connexion serveur indisponible.');
+     const submit=sf.querySelector('[type=submit]'); if(submit.disabled)return; submit.disabled=true;
+     try{
+       const f=new FormData(sf), full_name=String(f.get('full_name')).trim(), phone=normalizeDpcPhone(f.get('phone')), password=String(f.get('password'));
+       if(password!==String(f.get('password_confirm')))throw new Error('Les deux mots de passe ne correspondent pas.');
+       const {data,error}=await DPC.auth.signUp({phone,password,options:{data:{full_name,phone}}});
+       if(error)throw error;
+       if(data.session){window.DPC_USER=data.user;location.hash='#accueil';toast('Compte créé avec succès.');render();}
+       else toast('La confirmation SMS est encore activée dans Supabase. Désactivez-la pour les inscriptions sans OTP.');
+     }catch(error){console.error('Inscription DPC:',error);toast(error.message||'Inscription impossible. Réessayez.');}
+     finally{if(submit.isConnected)submit.disabled=false;}
+   });}
+   const lf=$('#loginForm'); if(lf){lf.dataset.dpcSubmitBound='true'; lf.addEventListener('submit',async e=>{
     e.preventDefault(); if(!DPC) return toast('Connexion serveur indisponible.');
     const submit=lf.querySelector('[type=submit]'); if(submit.disabled)return; submit.disabled=true;
     try{
       const f=new FormData(lf);
       localStorage.setItem('dpc_remember_session',f.get('remember')==='on'?'true':'false');
-      const {data,error}=await DPC.auth.signInWithPassword({email:String(f.get('email')).trim(),password:String(f.get('password'))});
+      const identifier=dpcAuthIdentifier(f.get('identifier'));
+       const {data,error}=await DPC.auth.signInWithPassword({...identifier,password:String(f.get('password'))});
       if(error)throw error;
       // L'authentification est déjà confirmée par Supabase : afficher immédiatement
       // l'espace connecté et laisser la synchronisation secondaire se terminer en arrière-plan.
