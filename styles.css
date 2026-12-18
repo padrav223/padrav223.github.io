@@ -2933,3 +2933,7 @@ body.auth-view #app .auth-form .btn-primary *{
 .support-alternatives{margin:18px 0;color:var(--muted);font-size:13px}
 .support-alternatives a{color:var(--text);font-weight:600}
 @media(max-width:560px){.support-new-ticket,.support-ticket-history{padding:15px}.support-ticket-card{padding:13px}.support-ticket-card>header{flex-direction:column}.support-reply-form{grid-template-columns:1fr}.support-reply-form button{width:100%}}
+
+
+/* DPC — agrandir uniquement les icônes de la navigation mobile */
+@media(max-width:799px){.mobile-nav svg{width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important}}
