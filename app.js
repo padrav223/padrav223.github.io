@@ -164,7 +164,7 @@ function searchMarkup(){
 }
 
 function renderPartnerCarousel(){
- const ads=window.DPC_ADVERTISEMENTS;
+ const ads=(Array.isArray(window.DPC_ADVERTISEMENTS)&&window.DPC_ADVERTISEMENTS.length)?window.DPC_ADVERTISEMENTS:store.get('dpc_advertisements_cache',[]);
  // Ne jamais afficher les anciennes images locales comme fausses publicités
  // pendant que les campagnes actives de Supabase sont encore en chargement.
  if(!Array.isArray(ads)||!ads.length)return '';
@@ -1516,27 +1516,25 @@ function syncDpcSession(){
   }).finally(()=>{dpcSessionSyncPromise=null;});
   return dpcSessionSyncPromise;
 }
+async function loadDpcAdvertisements(){
+  if(!DPC)return;
+  const now=new Date().toISOString();
+  const {data,error}=await DPC.from('dpc_advertisements').select('id,title,subtitle,image_path,target_url,sort_order').eq('is_active',true).or('starts_at.is.null,starts_at.lte.'+now).or('ends_at.is.null,ends_at.gt.'+now).order('sort_order',{ascending:true});
+  if(error){console.warn('Publicités Supabase:',error.message);return;}
+  const nextAds=(data||[]).filter(a=>a.image_path).map(a=>{const target=String(a.target_url||'').trim();let safe='';if(target){try{const u=new URL(target);if(['https:','http:'].includes(u.protocol))safe=u.href;}catch{}}return {...a,target_url:safe,image_url:DPC.storage.from('dpc-ads').getPublicUrl(a.image_path).data.publicUrl};});
+  const snapshot=JSON.stringify(nextAds),changed=snapshot!==window.DPC_ADVERTISEMENTS_SNAPSHOT;
+  window.DPC_ADVERTISEMENTS=nextAds;
+  window.DPC_ADVERTISEMENTS_SNAPSHOT=snapshot;
+  store.set('dpc_advertisements_cache',nextAds);
+  if(changed&&currentRoute().name==='accueil')render({preserveScroll:true,scrollY:window.scrollY});
+}
 async function loadDpcCatalog(){
   if(!DPC) return;
   const now=new Date().toISOString();
-  const [catalogResult,promoResult,adsResult]=await Promise.all([DPC.from('products').select('id,product_type,title,artist_name,description,price_xof,is_free,cover_path,is_published,sales_count,created_at').eq('is_published',true).order('created_at',{ascending:false}),DPC.from('promotions').select('id,product_id,title,discount_type,discount_value,starts_at,ends_at,popup_enabled,popup_message,popup_frequency').eq('is_active',true).lte('starts_at',now).gt('ends_at',now),DPC.from('dpc_advertisements').select('id,title,subtitle,image_path,target_url,sort_order').eq('is_active',true).or('starts_at.is.null,starts_at.lte.'+now).or('ends_at.is.null,ends_at.gt.'+now).order('sort_order',{ascending:true})]);
-  // Les publicités sont indépendantes du catalogue : les afficher dès leur réponse,
-  // même si la requête des produits rencontre une erreur.
-  if(adsResult.error)console.warn('Publicités Supabase:',adsResult.error.message);
-  const nextAds=adsResult.error?[]:(adsResult.data||[]).filter(a=>a.image_path).map(a=>{const target=String(a.target_url||'').trim();let safe='';if(target){try{const u=new URL(target);if(['https:','http:'].includes(u.protocol))safe=u.href;}catch{}}return {...a,target_url:safe,image_url:DPC.storage.from('dpc-ads').getPublicUrl(a.image_path).data.publicUrl};});
-  const adsChanged=JSON.stringify(nextAds)!==window.DPC_ADVERTISEMENTS_SNAPSHOT;
-  window.DPC_ADVERTISEMENTS=nextAds;
-  window.DPC_ADVERTISEMENTS_SNAPSHOT=JSON.stringify(nextAds);
+  const [catalogResult,promoResult]=await Promise.all([DPC.from('products').select('id,product_type,title,artist_name,description,price_xof,is_free,cover_path,is_published,sales_count,created_at').eq('is_published',true).order('created_at',{ascending:false}),DPC.from('promotions').select('id,product_id,title,discount_type,discount_value,starts_at,ends_at,popup_enabled,popup_message,popup_frequency').eq('is_active',true).lte('starts_at',now).gt('ends_at',now)]);
   const {data,error}=catalogResult;
-  if(error){console.warn('Catalogue Supabase:',error.message);const cached=store.get('dpc_catalog_cache',[]);if(cached.length){CATALOG=cached;if(state.owned.length)queueOwnedPlayer();}if(adsChanged&&['accueil','boutique'].includes(currentRoute().name))render();else if(cached.length&&['accueil','boutique','bibliotheque','lecteur'].includes(currentRoute().name))render();return;}
+  if(error){console.warn('Catalogue Supabase:',error.message);const cached=store.get('dpc_catalog_cache',[]);if(cached.length){CATALOG=cached;if(state.owned.length)queueOwnedPlayer();if(['accueil','boutique','bibliotheque','lecteur'].includes(currentRoute().name))render();}return;}
   if(data){
-    // Ne pas attendre la requête secondaire des pistes pour afficher les bannières.
-    if(adsChanged&&['accueil','boutique'].includes(currentRoute().name)){
-      const y=window.scrollY,activeId=document.activeElement?.id;
-      const selectionStart=document.activeElement?.selectionStart,selectionEnd=document.activeElement?.selectionEnd;
-      render();window.scrollTo({top:y,behavior:'instant'});
-      if(activeId){const active=document.getElementById(activeId);if(active){active.focus({preventScroll:true});if(typeof selectionStart==='number'&&typeof active.setSelectionRange==='function')active.setSelectionRange(selectionStart,selectionEnd);}}
-    }
     const promoByProduct=new Map((promoResult.data||[]).map(x=>[String(x.product_id),x]));
     const trackResult=data.length?await DPC.from('tracks').select('product_id,title,track_number').in('product_id',data.map(x=>x.id)).order('track_number',{ascending:true}):{data:[]};
     const tracksByProduct=new Map();(trackResult.data||[]).forEach(t=>{const key=String(t.product_id);if(!tracksByProduct.has(key))tracksByProduct.set(key,[]);tracksByProduct.get(key).push({title:t.title,number:t.track_number});});
@@ -1673,7 +1671,7 @@ async function refreshDpcCatalogSafely(){
   finally{dpcCatalogRefreshBusy=false;}
 }
 if(DPC){
-  DPC.auth.onAuthStateChange(()=>{setTimeout(async()=>{try{await syncDpcSession();await loadDpcCatalog();}catch(error){console.warn('Actualisation des publicités après connexion :',error);}if(currentRoute().name==='accueil')render();},0)});
+  DPC.auth.onAuthStateChange(()=>{setTimeout(async()=>{try{await syncDpcSession();await Promise.all([loadDpcAdvertisements(),loadDpcCatalog()]);}catch(error){console.warn('Actualisation après connexion :',error);}if(currentRoute().name==='accueil')render({preserveScroll:true,scrollY:window.scrollY);},0)});
   let dpcFocusRefreshAt=0;
   const refreshAfterReturn=()=>{
     if(document.visibilityState==='hidden')return;
@@ -1703,6 +1701,7 @@ setupInstall();
 setupPersistentPlayer();
 if(DPC){
   syncDpcSession().catch(()=>{}).finally(()=>{
+    loadDpcAdvertisements().catch(error=>console.warn('Chargement des publicités DPC :',error));
     dpcBootstrapping=false;
     // Une ancienne route Compte restaurée par Android ne doit pas devenir la page d'accueil d'un visiteur.
     if(new URLSearchParams(location.search).get('source')==='pwa' && currentRoute().name==='compte')location.hash='#accueil';
