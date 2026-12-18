@@ -1,4 +1,4 @@
-const CACHE = 'dpc-v7.40-20261218-ads-auth-and-global-top-sales1';
+const CACHE = 'dpc-v7.41-20261218-carousel-slower1';
 const SHELL = [
   './', './index.html', './styles.css?v=20261218-ads-auth-and-global-top-sales1', './app.js?v=20261218-ads-auth-and-global-top-sales1',
   './supabase-config.js', './manifest.webmanifest?v=20261217-pwa-405-fix',
