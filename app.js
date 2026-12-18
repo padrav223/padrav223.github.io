@@ -1303,7 +1303,7 @@ document.addEventListener('submit',async e=>{
   btn.disabled=false;btn.textContent='Enregistrer les modifications';
  }
 });
-/* ---------- Installation PWA : invitation à chaque visite ---------- */
+/* ---------- Installation PWA : détection et invitation non répétitive ---------- */
 const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const isStandalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 let installPromptAvailable = false;
@@ -1315,12 +1315,25 @@ function setupInstall(){
   const action = $('#installBtn');
   const later = $('#installClose');
   const laterText = $('#installCloseText');
+  const already = $('#installAlready');
   const help = $('#installHelp');
+  const installed = () => localStorage.getItem('dpc_pwa_installed') === '1';
+  const snoozed = () => Number(localStorage.getItem('dpc_install_prompt_snooze_until') || 0) > Date.now();
+
   if (isStandalone) localStorage.setItem('dpc_pwa_installed','1');
-  if (!modal || isStandalone || localStorage.getItem('dpc_pwa_installed') === '1') return;
+  if (!modal || isStandalone || installed() || snoozed()) return;
 
   const show = () => { modal.hidden = false; document.body.classList.add('install-modal-open'); };
   const hide = () => { modal.hidden = true; document.body.classList.remove('install-modal-open'); };
+  const markInstalled = () => {
+    localStorage.setItem('dpc_pwa_installed','1');
+    localStorage.removeItem('dpc_install_prompt_snooze_until');
+    hide();
+  };
+  const dismissForLater = () => {
+    localStorage.setItem('dpc_install_prompt_snooze_until', String(Date.now() + 30*24*60*60*1000));
+    hide();
+  };
 
   if (isIOS) {
     title.textContent = 'Installez l’application';
@@ -1339,16 +1352,17 @@ function setupInstall(){
         deferredInstall = null;
         await promptEvent.prompt();
         const choice = await promptEvent.userChoice;
-        if (choice && choice.outcome === 'accepted') { hide(); localStorage.setItem('dpc_pwa_installed','1'); }
+        if (choice && choice.outcome === 'accepted') markInstalled();
       } else {
         help.hidden = false;
       }
     });
   }
 
-  later.addEventListener('click', hide);
-  laterText.addEventListener('click', hide);
-  modal.addEventListener('click', e => { if (e.target === modal) hide(); });
+  later?.addEventListener('click', dismissForLater);
+  laterText?.addEventListener('click', dismissForLater);
+  already?.addEventListener('click', markInstalled);
+  modal.addEventListener('click', e => { if (e.target === modal) dismissForLater(); });
   window.addEventListener('beforeinstallprompt', e => {
     e.preventDefault();
     deferredInstall = e;
@@ -1357,7 +1371,10 @@ function setupInstall(){
     action.hidden = false;
     help.hidden = true;
   });
-  window.addEventListener('appinstalled', () => { hide(); localStorage.setItem('dpc_pwa_installed','1'); if(window.DPC_USER)setTimeout(maybePromptPushOnboarding,800); });
+  window.addEventListener('appinstalled', () => {
+    markInstalled();
+    if(window.DPC_USER)setTimeout(maybePromptPushOnboarding,800);
+  });
   show();
 }
 
