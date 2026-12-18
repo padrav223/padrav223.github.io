@@ -2893,7 +2893,7 @@ body.auth-view #app .auth-form .btn-primary *{
   align-items:flex-start;
   gap:11px;
   padding-right:11px;
-  animation:dpcPurchasedMarquee 68s linear infinite;
+  animation:dpcPurchasedMarquee 120s linear infinite;
 }
 #app .home-purchased-track:hover .home-purchased-group,
 #app .home-purchased-track:focus-within .home-purchased-group{animation-play-state:paused}
