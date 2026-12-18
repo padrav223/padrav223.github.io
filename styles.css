@@ -2842,3 +2842,35 @@ body.auth-view #app .auth-form .btn-primary *{
 #app .home-carousel{width:calc(100% + 2 * var(--gutter));max-width:none;margin:16px calc(var(--gutter) * -1) 10px;border-radius:0;aspect-ratio:16/7;min-height:180px;max-height:300px}
 @media(max-width:560px){#app .home-carousel{aspect-ratio:16/7;min-height:190px;max-height:300px;border-radius:0}}
 @media(min-width:800px){#app .home-carousel{aspect-ratio:16/5;max-height:320px}}
+
+
+/* DPC — carrousel publicitaire automatique : visuel seul, sans titre ni chevauchement. */
+#app .home-carousel{
+  margin-top:0!important;
+  margin-bottom:10px!important;
+  background:#120b08!important;
+  overflow:hidden!important;
+  isolation:isolate;
+}
+#app .home-carousel .hero-slide{
+  opacity:0!important;
+  visibility:hidden!important;
+  transition:none!important;
+  pointer-events:none;
+}
+#app .home-carousel .hero-slide.active{
+  opacity:1!important;
+  visibility:visible!important;
+  pointer-events:auto;
+  z-index:1;
+}
+#app .home-carousel .hero-slide img{
+  position:absolute;
+  inset:0;
+  display:block;
+  width:100%!important;
+  height:100%!important;
+  object-fit:cover!important;
+  object-position:center!important;
+}
+#app .home-carousel .ad-overlay{display:none!important}
