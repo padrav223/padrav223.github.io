@@ -2874,3 +2874,30 @@ body.auth-view #app .auth-form .btn-primary *{
   object-position:center!important;
 }
 #app .home-carousel .ad-overlay{display:none!important}
+
+
+/* DPC — sélection albums/singles sans titre, défilement horizontal automatique en boucle. */
+#app .home-purchased{margin:10px 0 18px!important;overflow:hidden!important}
+#app .home-purchased-track{
+  display:flex!important;
+  width:100%!important;
+  overflow:hidden!important;
+  padding:1px 0 8px!important;
+  scroll-snap-type:none!important;
+  -webkit-mask-image:linear-gradient(to right,transparent 0,#000 2%,#000 98%,transparent 100%);
+  mask-image:linear-gradient(to right,transparent 0,#000 2%,#000 98%,transparent 100%);
+}
+#app .home-purchased-group{
+  display:flex;
+  flex:0 0 auto;
+  align-items:flex-start;
+  gap:11px;
+  padding-right:11px;
+  animation:dpcPurchasedMarquee 34s linear infinite;
+}
+#app .home-purchased-track:hover .home-purchased-group,
+#app .home-purchased-track:focus-within .home-purchased-group{animation-play-state:paused}
+#app .home-purchased-item{flex:0 0 78px!important;width:78px!important}
+@keyframes dpcPurchasedMarquee{from{transform:translateX(0)}to{transform:translateX(-100%)}}
+@media(min-width:700px){#app .home-purchased-item{flex-basis:88px!important;width:88px!important}}
+@media(prefers-reduced-motion:reduce){#app .home-purchased-group{animation:none!important}}
