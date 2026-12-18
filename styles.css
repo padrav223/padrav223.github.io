@@ -3021,3 +3021,8 @@ body{background:#fff!important;color:#171717!important}
   color:#f15a24!important;
   background:#fff3ed!important;
 }
+
+
+/* DPC — prix des pochettes plus lisibles, sans modifier les autres éléments. */
+#app .product-foot .price{font-size:17px!important;font-weight:800!important;line-height:1.25;letter-spacing:.01em}
+@media(max-width:380px){#app .product-foot .price{font-size:16px!important}}
