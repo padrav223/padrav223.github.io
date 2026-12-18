@@ -2992,3 +2992,10 @@ body{background:#fff!important;color:#171717!important}
 .support-message{background:#f1f1f1!important;color:#222!important}
 .support-message.from-user{background:#fff0e9!important;color:#222!important}
 .support-ticket-status{background:#f1f1f1!important;color:#333!important}
+
+
+/* DPC — favoris déplacés sur les pochettes ; logique existante conservée. */
+#app #grid .shop-card-bottom .product-controls{display:flex!important;grid-template-columns:minmax(0,1fr)!important}
+#app .product-cover-wrap .product-favorite{position:absolute;z-index:4;top:9px;right:9px;width:36px;height:36px;min-width:36px;min-height:36px;padding:0;border:1px solid rgba(255,255,255,.72);border-radius:50%;background:rgba(8,8,8,.78);color:#fff;font-size:21px;line-height:1;display:grid;place-items:center;box-shadow:0 2px 9px rgba(0,0,0,.22);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+#app .product-cover-wrap .product-favorite[aria-pressed="true"]{background:#fff;color:var(--orange,#f15a24);border-color:var(--orange,#f15a24)}
+@media(max-width:380px){#app .product-cover-wrap .product-favorite{top:7px;right:7px;width:32px;height:32px;min-width:32px;min-height:32px;font-size:19px}}
