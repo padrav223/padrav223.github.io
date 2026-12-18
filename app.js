@@ -108,10 +108,10 @@ function artworkUrl(p){
   if (p.remote && p.art && DPC) return DPC.storage.from('dpc-covers').getPublicUrl(p.art).data.publicUrl;
   return './assets/' + encodeURIComponent(p.art || 'cover-adoration.jpg');
 }
-function cover(p, extra = ''){
+function cover(p, extra = '', showTypeBadge = true){
   const src=artworkUrl(p);
   const coverType = p.type === 'album' ? 'Album' : p.type === 'single' ? 'Single' : p.type === 'instrumental' ? 'Instrumentale' : 'Contenu';
-  return `<div class="cover ${extra}" role="img" aria-label="Pochette : ${esc(p.title)}" style="background-image:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.55)),url('${esc(src)}')"><span class="cover-badge">${coverType}</span></div>`;
+  return `<div class="cover ${extra}" role="img" aria-label="Pochette : ${esc(p.title)}" style="background-image:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.55)),url('${esc(src)}')">${showTypeBadge?`<span class="cover-badge">${coverType}</span>`:''}</div>`;
 }
 function thumb(p){ const src=artworkUrl(p); return `<div class="thumb" role="img" aria-label="${esc(p.title)}" style="background-image:url('${esc(src)}')"></div>`; }
 
@@ -126,7 +126,7 @@ function card(p, home=false){
   const sales = Number(p.salesCount||0);
   return `<article class="product">
     <div class="product-cover-wrap">
-      <a class="product-link" href="#produit/${p.id}" aria-label="Voir la fiche de ${esc(p.title)}">${cover(p)}</a>
+      <a class="product-link" href="#produit/${p.id}" aria-label="Voir la fiche de ${esc(p.title)}">${cover(p, '', !home)}</a>
     </div>
     <div class="product-meta ${home?'':'shop-card-meta'}">
       <a class="product-title" href="#produit/${p.id}">${esc(p.title)}</a>
