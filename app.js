@@ -108,7 +108,7 @@ function artworkUrl(p){
   if (p.remote && p.art && DPC) return DPC.storage.from('dpc-covers').getPublicUrl(p.art).data.publicUrl;
   return './assets/' + encodeURIComponent(p.art || 'cover-adoration.jpg');
 }
-function cover(p, extra = '', showTypeBadge = true){
+function cover(p, extra = '', showTypeBadge = false){
   const src=artworkUrl(p);
   const coverType = p.type === 'album' ? 'Album' : p.type === 'single' ? 'Single' : p.type === 'instrumental' ? 'Instrumentale' : 'Contenu';
   return `<div class="cover ${extra}" role="img" aria-label="Pochette : ${esc(p.title)}" style="background-image:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.55)),url('${esc(src)}')">${showTypeBadge?`<span class="cover-badge">${coverType}</span>`:''}</div>`;
