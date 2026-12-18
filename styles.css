@@ -2937,3 +2937,7 @@ body.auth-view #app .auth-form .btn-primary *{
 
 /* DPC — agrandir uniquement les icônes de la navigation mobile */
 @media(max-width:799px){.mobile-nav svg{width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important}}
+
+
+/* DPC — réduire uniquement le vide sous les libellés de navigation mobile */
+@media(max-width:799px){.mobile-nav a{transform:translateY(9px)}}
