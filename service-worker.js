@@ -1,4 +1,4 @@
-const CACHE = 'dpc-v7.49-20261218-nav-bottom-gap1';
+const CACHE = 'dpc-v7.50-20261218-dpc-brand-charter1';
 const SHELL = [
   './', './index.html', './styles.css?v=20261218-ads-auth-and-global-top-sales1', './app.js?v=20261218-ads-auth-and-global-top-sales1',
   './supabase-config.js', './manifest.webmanifest?v=20261218-full-brand-notifications1',
