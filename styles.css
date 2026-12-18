@@ -2836,3 +2836,9 @@ body.auth-view #app .auth-form .btn-primary *{
 #app .home-purchased-artist{display:block;width:100%;overflow:hidden;color:var(--muted,#777);font-size:9px;line-height:1.2;text-overflow:ellipsis;white-space:nowrap}
 #app .home-purchased-owned{display:block;color:#218653;font-size:9px;font-weight:700;line-height:1.2}
 @media(min-width:700px){#app .home-purchased-item{flex-basis:88px;width:88px}#app .home-purchased-cover{width:88px;height:88px;flex-basis:88px}}
+
+
+/* DPC — bannière publicitaire d'accueil en pleine largeur, identique invité/membre. */
+#app .home-carousel{width:calc(100% + 2 * var(--gutter));max-width:none;margin:16px calc(var(--gutter) * -1) 10px;border-radius:0;aspect-ratio:16/7;min-height:180px;max-height:300px}
+@media(max-width:560px){#app .home-carousel{aspect-ratio:16/7;min-height:190px;max-height:300px;border-radius:0}}
+@media(min-width:800px){#app .home-carousel{aspect-ratio:16/5;max-height:320px}}
