@@ -1,4 +1,4 @@
-const CACHE = 'dpc-v7.34-20261218-home-purchased-carousel1';
+const CACHE = 'dpc-v7.35-20261218-cache-refresh2';
 const SHELL = [
   './', './index.html', './styles.css?v=20261218-home-purchased-carousel1', './app.js?v=20261218-home-purchased-carousel1',
   './supabase-config.js', './manifest.webmanifest?v=20261217-pwa-405-fix',
