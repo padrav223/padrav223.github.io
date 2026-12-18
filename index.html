@@ -69,6 +69,7 @@
     <p id="installText">Retrouvez votre application directement sur votre téléphone.</p>
     <div class="install-help" id="installHelp" hidden></div>
     <button class="btn btn-primary install-action" id="installBtn" type="button">Installer maintenant</button>
+    <button class="install-later" id="installAlready" type="button">Déjà installé</button>
     <button class="install-later" id="installCloseText" type="button">Continuer sans installer</button>
   </section>
 </div>
@@ -140,7 +141,7 @@ window.addEventListener('unhandledrejection', function(e) {
 </script>
 <script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./supabase-config.js"></script>
-<script src="./app.js?v=20261218-auth-fallback3" defer></script>
+<script src="./app.js?v=20261218-pwa-install-memory1" defer></script>
 <script>window.addEventListener('load',function(){var s=document.getElementById('dpc-launch-screen');if(s)setTimeout(function(){s.classList.add('is-hidden');setTimeout(function(){s.remove();},500);},900);});</script>
 </body>
 </html>
