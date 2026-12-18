@@ -2999,3 +2999,25 @@ body{background:#fff!important;color:#171717!important}
 #app .product-cover-wrap .product-favorite{position:absolute;z-index:4;top:9px;right:9px;width:36px;height:36px;min-width:36px;min-height:36px;padding:0;border:1px solid rgba(255,255,255,.72);border-radius:50%;background:rgba(8,8,8,.78);color:#fff;font-size:21px;line-height:1;display:grid;place-items:center;box-shadow:0 2px 9px rgba(0,0,0,.22);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
 #app .product-cover-wrap .product-favorite[aria-pressed="true"]{background:#fff;color:var(--orange,#f15a24);border-color:var(--orange,#f15a24)}
 @media(max-width:380px){#app .product-cover-wrap .product-favorite{top:7px;right:7px;width:32px;height:32px;min-width:32px;min-height:32px;font-size:19px}}
+
+
+/* DPC — contraste du menu hamburger : fond blanc, textes foncés. */
+#app .dpc-info-menu{
+  background:#fff!important;
+  color:#171717!important;
+  border:1px solid #e8e8e8!important;
+  box-shadow:0 14px 36px rgba(0,0,0,.22)!important;
+}
+#app .dpc-info-menu a{
+  color:#171717!important;
+  background:transparent!important;
+}
+#app .dpc-info-menu a+a{
+  border-top:1px solid #ededed!important;
+}
+#app .dpc-info-menu a:hover,
+#app .dpc-info-menu a:focus-visible,
+#app .dpc-info-menu a:active{
+  color:#f15a24!important;
+  background:#fff3ed!important;
+}
