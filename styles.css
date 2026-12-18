@@ -2941,3 +2941,54 @@ body.auth-view #app .auth-form .btn-primary *{
 
 /* DPC — réduire uniquement le vide sous les libellés de navigation mobile */
 @media(max-width:799px){.mobile-nav a{transform:translateY(9px)}}
+
+
+/* CHARTE VISUELLE DPC — couleurs et surfaces uniquement, sans changement de structure */
+:root{
+  --orange:#f15a24;
+  --orange-soft:#fff0e9;
+  --bg:#ffffff;
+  --panel:#ffffff;
+  --panel2:#f4f4f4;
+  --line:#e3e3e3;
+  --white:#171717;
+  --muted:#666666;
+  color-scheme:light;
+}
+body{background:#fff!important;color:#171717!important}
+.site-header{background:rgba(8,8,8,.97)!important;color:#fff!important;border-bottom-color:#202020!important}
+.mobile-nav{background:#080808!important;color:#fff!important;border-color:#252525!important}
+.mobile-nav a{color:#fff!important}
+.mobile-nav a[aria-current="page"]{color:#f15a24!important}
+.footer{background:#080808!important;color:#fff!important;border-top-color:#202020!important}
+.footer-links a{color:#ff8a5b!important}
+.product,.account-panel,.detail-single-description,.detail-single-audio,.support-new-ticket,.support-ticket-history,.support-ticket-card{
+  background:#fff!important;color:#171717!important;border-color:#e3e3e3!important;
+}
+.product-title,.detail-single-info h1,.detail-single-description h2,.detail-single-audio h2,
+.account-panel h2,.account-panel h3,.support-ticket-card h3{color:#171717!important}
+.product-artist,.lead,.meta-line,.desc,.count-line,.track,.support-ticket-card p{color:#555!important}
+.search input,.profile-form input:not([type=file]),.profile-fields input,
+.auth-form input,.auth-form .phone-entry select,.review-form textarea,
+.support-ticket-form input,.support-ticket-form select,.support-ticket-form textarea,
+.support-reply-form textarea,.support-admin-controls select{
+  background:#fff!important;color:#171717!important;border-color:#d8d8d8!important;
+}
+.search input::placeholder,.auth-form input::placeholder{color:#777!important}
+.chip,.filter,.btn-ghost,.favorite-detail,.social-btn{
+  background:#f4f4f4!important;color:#222!important;border-color:#dedede!important;
+}
+.filter[aria-pressed="true"],.btn-primary,.add-button{background:#f15a24!important;color:#fff!important;border-color:#f15a24!important}
+.price,.price-big,.kicker,.link,.account-shortcut>strong{color:#f15a24!important}
+.auth-card{background:#fff!important;color:#171717!important;border-color:#e3e3e3!important;box-shadow:0 12px 36px #00000012!important}
+.auth-form label,.auth-tabs,.auth-note,.auth-foot{color:#444!important}
+.auth-tabs{background:#f4f4f4!important;border-color:#e3e3e3!important}
+.auth-tab{color:#555!important}
+.auth-tab.active{background:#f15a24!important;color:#fff!important;box-shadow:none!important}
+.review-item,.player-track,.profile-photo-row{background:#fff!important;color:#171717!important;border-color:#e3e3e3!important}
+.review-item p{color:#333!important}
+.persistent-player{background:linear-gradient(115deg,#21130e,#080808)!important;border-color:#5b3324!important;color:#fff!important}
+.toast{background:#080808!important;color:#fff!important;border:1px solid #f15a24!important}
+.support-message{background:#f1f1f1!important;color:#222!important}
+.support-message.from-user{background:#fff0e9!important;color:#222!important}
+.support-ticket-status{background:#f1f1f1!important;color:#333!important}
