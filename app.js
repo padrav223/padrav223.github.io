@@ -21,9 +21,53 @@ if (!window.__DPC_AUTH_SUBMIT_GUARD__) {
     const form = event.target;
     if (!form || (form.id !== 'loginForm' && form.id !== 'signupForm')) return;
     event.preventDefault();
-    if (form.dataset.dpcSubmitBound !== 'true' && typeof toast === 'function') {
-      toast("Le formulaire n'est pas prêt. Rechargez la page puis réessayez.");
-    }
+    if (form.dataset.dpcSubmitBound === 'true' || form.dataset.dpcFallbackBusy === 'true') return;
+    // Fallback autonome : les identifiants restent envoyés uniquement à Supabase,
+    // même si bindDpcForms n'a pas encore attaché le gestionnaire habituel.
+    form.dataset.dpcFallbackBusy = 'true';
+    const submit = form.querySelector('[type="submit"]');
+    if (submit) submit.disabled = true;
+    (async () => {
+      try {
+        if (!window.DPC) throw new Error('Connexion serveur indisponible. Réessayez dans un instant.');
+        const values = new FormData(form);
+        if (form.id === 'loginForm') {
+          localStorage.setItem('dpc_remember_session', values.get('remember') === 'on' ? 'true' : 'false');
+          const {data,error} = await window.DPC.auth.signInWithPassword({
+            email:String(values.get('email') || '').trim(),
+            password:String(values.get('password') || '')
+          });
+          if (error) throw error;
+          window.DPC_USER=data.user;
+          dpcAuthReady=true;
+          if (location.hash !== '#accueil') location.hash='#accueil';
+          render();
+          if (typeof toast === 'function') toast('Connexion réussie.');
+          Promise.resolve().then(()=>syncDpcSession()).catch(err=>console.warn('DPC session sync:',err));
+        } else {
+          const full_name=String(values.get('full_name') || '').trim();
+          const phone=String(values.get('phone') || '').trim();
+          const email=String(values.get('email') || '').trim();
+          const password=String(values.get('password') || '');
+          const {data,error}=await window.DPC.auth.signUp({
+            email,password,options:{data:{full_name,phone},emailRedirectTo:location.origin+'/#accueil'}
+          });
+          if(error) throw error;
+          if(data.session){
+            window.DPC_USER=data.user;
+            if(location.hash!=='#accueil')location.hash='#accueil';
+            render();
+            if(typeof toast==='function')toast('Compte créé avec succès.');
+          } else if(typeof toast==='function') toast('Compte créé. Vérifiez votre e-mail pour confirmer votre adresse.');
+        }
+      } catch(error) {
+        console.error('DPC auth fallback:',error);
+        if(typeof toast==='function')toast(error.message || 'Connexion impossible. Réessayez.');
+      } finally {
+        delete form.dataset.dpcFallbackBusy;
+        if(submit && submit.isConnected) submit.disabled=false;
+      }
+    })();
   }, true);
 }
 
