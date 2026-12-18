@@ -127,7 +127,7 @@ function card(p, home=false){
   return `<article class="product">
     <div class="product-cover-wrap">
       <a class="product-link" href="#produit/${p.id}" aria-label="Voir la fiche de ${esc(p.title)}">${cover(p, '', false)}</a>
-      ${window.DPC_USER?'<button class="product-favorite" type="button" data-favorite="'+p.id+'" aria-pressed="'+state.favorites.includes(String(p.id))+'" aria-label="'+(state.favorites.includes(String(p.id))?'Retirer des favoris':'Ajouter aux favoris')+'">'+(state.favorites.includes(String(p.id))?'♥':'♡')+'</button>':''}
+      ${window.DPC_USER&&!home?'<button class="product-favorite" type="button" data-favorite="'+p.id+'" aria-pressed="'+state.favorites.includes(String(p.id))+'" aria-label="'+(state.favorites.includes(String(p.id))?'Retirer des favoris':'Ajouter aux favoris')+'">'+(state.favorites.includes(String(p.id))?'♥':'♡')+'</button>':''}
     </div>
     <div class="product-meta ${home?'':'shop-card-meta'}">
       <a class="product-title" href="#produit/${p.id}">${esc(p.title)}</a>
