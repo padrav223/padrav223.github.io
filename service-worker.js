@@ -1,4 +1,4 @@
-const CACHE = 'dpc-v7.46-20261218-welcome-support-center2';
+const CACHE = 'dpc-v7.47-20261218-support-syntax-fix1';
 const SHELL = [
   './', './index.html', './styles.css?v=20261218-ads-auth-and-global-top-sales1', './app.js?v=20261218-ads-auth-and-global-top-sales1',
   './supabase-config.js', './manifest.webmanifest?v=20261218-full-brand-notifications1',
