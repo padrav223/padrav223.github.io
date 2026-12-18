@@ -127,11 +127,12 @@ function card(p, home=false){
   return `<article class="product">
     <div class="product-cover-wrap">
       <a class="product-link" href="#produit/${p.id}" aria-label="Voir la fiche de ${esc(p.title)}">${cover(p, '', false)}</a>
+      ${window.DPC_USER?'<button class="product-favorite" type="button" data-favorite="'+p.id+'" aria-pressed="'+state.favorites.includes(String(p.id))+'" aria-label="'+(state.favorites.includes(String(p.id))?'Retirer des favoris':'Ajouter aux favoris')+'">'+(state.favorites.includes(String(p.id))?'♥':'♡')+'</button>':''}
     </div>
     <div class="product-meta ${home?'':'shop-card-meta'}">
       <a class="product-title" href="#produit/${p.id}">${esc(p.title)}</a>
       <div class="product-artist">${esc(p.artist)}</div>
-      ${home ? '<div class="product-foot"><span class="price">'+(isOwned(p.id)?'<span class="chip owned-label">Déjà acheté</span>':priceHTML(p))+'</span><span class="product-sales">♫ '+sales+' vente(s)</span></div>' : '<div class="shop-card-bottom"><div class="shop-card-foot"><span class="shop-card-sales">♫ '+sales+' vente(s)</span><div class="shop-card-price">'+(isOwned(p.id)?'<span class="chip owned-label">Déjà acheté</span>':priceHTML(p))+'</div></div><div class="product-controls">'+(window.DPC_USER?'<button class="favorite-btn shop-favorite-btn" type="button" data-favorite="'+p.id+'" aria-pressed="'+state.favorites.includes(String(p.id))+'" aria-label="'+(state.favorites.includes(String(p.id))?'Retirer des favoris':'Ajouter aux favoris')+'">'+(state.favorites.includes(String(p.id))?'♥':'♡')+'</button>'+actionFor(p):'<a class="btn btn-ghost card-main-action" href="#produit/'+p.id+'">Découvrir</a>')+'</div></div>'}
+      ${home ? '<div class="product-foot"><span class="price">'+(isOwned(p.id)?'<span class="chip owned-label">Déjà acheté</span>':priceHTML(p))+'</span><span class="product-sales">♫ '+sales+' vente(s)</span></div>' : '<div class="shop-card-bottom"><div class="shop-card-foot"><span class="shop-card-sales">♫ '+sales+' vente(s)</span><div class="shop-card-price">'+(isOwned(p.id)?'<span class="chip owned-label">Déjà acheté</span>':priceHTML(p))+'</div></div><div class="product-controls">'+(window.DPC_USER?actionFor(p):'<a class="btn btn-ghost card-main-action" href="#produit/'+p.id+'">Découvrir</a>')+'</div></div>'}
     </div>
   </article>`;
 }
@@ -1122,10 +1123,7 @@ function addToCart(id){
     const card = document.querySelector('[data-add="'+CSS.escape(id)+'"]')?.closest('.product');
     const controls = card?.querySelector('.product-controls');
     if (product && controls) {
-      const favorite = window.DPC_USER
-        ? '<button class="favorite-btn shop-favorite-btn" type="button" data-favorite="'+product.id+'" aria-pressed="'+state.favorites.includes(String(product.id))+'" aria-label="'+(state.favorites.includes(String(product.id))?'Retirer des favoris':'Ajouter aux favoris')+'">'+(state.favorites.includes(String(product.id))?'♥':'♡')+'</button>'
-        : '';
-      controls.innerHTML = favorite + actionFor(product);
+      controls.innerHTML = actionFor(product);
     }
     return;
   }
