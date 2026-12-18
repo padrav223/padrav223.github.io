@@ -1671,7 +1671,7 @@ async function refreshDpcCatalogSafely(){
   finally{dpcCatalogRefreshBusy=false;}
 }
 if(DPC){
-  DPC.auth.onAuthStateChange(()=>{setTimeout(async()=>{try{await syncDpcSession();await Promise.all([loadDpcAdvertisements(),loadDpcCatalog()]);}catch(error){console.warn('Actualisation après connexion :',error);}if(currentRoute().name==='accueil')render({preserveScroll:true,scrollY:window.scrollY);},0)});
+  DPC.auth.onAuthStateChange(()=>{setTimeout(async()=>{try{await syncDpcSession();await Promise.all([loadDpcAdvertisements(),loadDpcCatalog()]);}catch(error){console.warn('Actualisation après connexion :',error);}if(currentRoute().name==='accueil')render({preserveScroll:true,scrollY:window.scrollY});},0)});
   let dpcFocusRefreshAt=0;
   const refreshAfterReturn=()=>{
     if(document.visibilityState==='hidden')return;
