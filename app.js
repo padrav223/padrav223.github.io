@@ -788,7 +788,7 @@ function pageAccount(){
  const p=state.profile||{},name=p.full_name||user.user_metadata?.full_name||user.email||user.phone||'Mon compte',phone=p.phone||user.user_metadata?.phone||user.phone||'',avatar=p.avatar_url||user.user_metadata?.avatar_url||user.user_metadata?.picture||'';
  const initials=name.trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();
  return '<section class="account-page account-page-tabs">'+
- '<header class="account-hero account-hero-new"><div class="account-avatar">'+(avatar?'<img src="'+esc(avatar)+'" alt="Photo de profil">':'<span>'+esc(initials||'♪')+'</span>')+'</div><div class="account-identity"><span class="kicker">MON ESPACE</span><h1>'+esc(name)+'</h1><p>'+esc(user.email||'')+'</p><p>'+esc(phone||'Téléphone non renseigné')+'</p></div></header>'+
+ '<header class="account-hero account-hero-new"><div class="account-avatar">'+(avatar?'<img src="'+esc(avatar)+'" alt="Photo de profil">':'<span>'+esc(initials||'♪')+'</span>')+'</div><div class="account-identity"><span class="kicker">MON ESPACE</span><h1>'+esc(name)+'</h1><p>'+esc(user.email||'Compte par téléphone')+'</p><p>'+esc(phone||'Téléphone non renseigné')+'</p></div></header>'+
  '<nav class="account-tabs" role="tablist" aria-label="Rubriques de mon compte">'+
  '<button class="account-tab is-active" type="button" role="tab" aria-selected="true" data-account-tab="overview">Aperçu</button>'+
  '<button class="account-tab" type="button" role="tab" aria-selected="false" data-account-tab="profile">Mon profil</button>'+
