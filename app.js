@@ -967,22 +967,23 @@ const DPC_VAPID_PUBLIC_KEY='BBu73o35F1qfbn0nJXTtbNYJ92KpRHsFlt8_f-UNy7eAIK5GEhYY
 
 // Signature sonore originale DPC : trois notes douces, jouées lorsqu'une page
 // DELIVREPARCHRIST ouverte reçoit une notification push.
-let dpcNotificationAudioContext=null;
+let dpcNotificationAudioContext=null,dpcNotificationMasterGain=null,dpcNotificationCompressor=null;
 function playDpcNotificationSound(){
  const AudioCtx=window.AudioContext||window.webkitAudioContext;
  if(!AudioCtx)return;
  try{
   if(!dpcNotificationAudioContext)dpcNotificationAudioContext=new AudioCtx();
   const ctx=dpcNotificationAudioContext;
+  if(!dpcNotificationMasterGain){dpcNotificationMasterGain=ctx.createGain();dpcNotificationMasterGain.gain.setValueAtTime(1,ctx.currentTime);dpcNotificationCompressor=ctx.createDynamicsCompressor();dpcNotificationCompressor.threshold.setValueAtTime(-6,ctx.currentTime);dpcNotificationCompressor.knee.setValueAtTime(0,ctx.currentTime);dpcNotificationCompressor.ratio.setValueAtTime(12,ctx.currentTime);dpcNotificationCompressor.attack.setValueAtTime(0.003,ctx.currentTime);dpcNotificationCompressor.release.setValueAtTime(0.18,ctx.currentTime);dpcNotificationMasterGain.connect(dpcNotificationCompressor);dpcNotificationCompressor.connect(ctx.destination);}
   const play=()=>{
    const start=ctx.currentTime+0.025;
    [[659.25,0.00,0.19],[783.99,0.16,0.21],[987.77,0.34,0.29]].forEach(([frequency,offset,duration])=>{
     const osc=ctx.createOscillator(),gain=ctx.createGain();
     osc.type='sine';osc.frequency.setValueAtTime(frequency,start+offset);
     gain.gain.setValueAtTime(0.0001,start+offset);
-    gain.gain.exponentialRampToValueAtTime(0.075,start+offset+0.014);
+    gain.gain.exponentialRampToValueAtTime(0.30,start+offset+0.014);
     gain.gain.exponentialRampToValueAtTime(0.0001,start+offset+duration);
-    osc.connect(gain);gain.connect(ctx.destination);
+    osc.connect(gain);gain.connect(dpcNotificationMasterGain);
     osc.start(start+offset);osc.stop(start+offset+duration+0.025);
    });
   };
