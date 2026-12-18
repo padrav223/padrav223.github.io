@@ -1,4 +1,4 @@
-const CACHE = 'dpc-v7.53-20261218-home-favorite-hidden1';
+const CACHE = 'dpc-v7.54-20261218-prices-more-visible1';
 const SHELL = [
   './', './index.html', './styles.css?v=20261218-favorite-cover-position1', './app.js?v=20261218-favorite-cover-position1',
   './supabase-config.js', './manifest.webmanifest?v=20261218-favorite-cover-position1',
