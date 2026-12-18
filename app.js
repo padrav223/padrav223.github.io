@@ -29,11 +29,11 @@ if (!window.__DPC_AUTH_SUBMIT_GUARD__) {
     if (submit) submit.disabled = true;
     (async () => {
       try {
-        if (!window.DPC) throw new Error('Connexion serveur indisponible. Réessayez dans un instant.');
+        if (typeof DPC === 'undefined' || !DPC) throw new Error('Connexion serveur indisponible. Réessayez dans un instant.');
         const values = new FormData(form);
         if (form.id === 'loginForm') {
           localStorage.setItem('dpc_remember_session', values.get('remember') === 'on' ? 'true' : 'false');
-          const {data,error} = await window.DPC.auth.signInWithPassword({
+          const {data,error} = await DPC.auth.signInWithPassword({
             email:String(values.get('email') || '').trim(),
             password:String(values.get('password') || '')
           });
@@ -49,7 +49,7 @@ if (!window.__DPC_AUTH_SUBMIT_GUARD__) {
           const phone=String(values.get('phone') || '').trim();
           const email=String(values.get('email') || '').trim();
           const password=String(values.get('password') || '');
-          const {data,error}=await window.DPC.auth.signUp({
+          const {data,error}=await DPC.auth.signUp({
             email,password,options:{data:{full_name,phone},emailRedirectTo:location.origin+'/#accueil'}
           });
           if(error) throw error;
