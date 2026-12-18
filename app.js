@@ -1673,7 +1673,7 @@ async function refreshDpcCatalogSafely(){
   finally{dpcCatalogRefreshBusy=false;}
 }
 if(DPC){
-  DPC.auth.onAuthStateChange(()=>{setTimeout(syncDpcSession,0)});
+  DPC.auth.onAuthStateChange(()=>{setTimeout(async()=>{try{await syncDpcSession();await loadDpcCatalog();}catch(error){console.warn('Actualisation des publicités après connexion :',error);}if(currentRoute().name==='accueil')render();},0)});
   let dpcFocusRefreshAt=0;
   const refreshAfterReturn=()=>{
     if(document.visibilityState==='hidden')return;
