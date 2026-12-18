@@ -12,6 +12,21 @@ let CATALOG = [];
 const DEMO_DURATION = 212; // conservé pour compatibilité du lecteur historique
 
 const $ = s => document.querySelector(s);
+
+// DPC AUTH SAFETY: never let native browser submission send credentials to the static Pages host.
+// The normal Supabase submit handlers still run because propagation is not stopped.
+if (!window.__DPC_AUTH_SUBMIT_GUARD__) {
+  window.__DPC_AUTH_SUBMIT_GUARD__ = true;
+  document.addEventListener('submit', function(event) {
+    const form = event.target;
+    if (!form || (form.id !== 'loginForm' && form.id !== 'signupForm')) return;
+    event.preventDefault();
+    if (form.dataset.dpcSubmitBound !== 'true' && typeof toast === 'function') {
+      toast("Le formulaire n'est pas prêt. Rechargez la page puis réessayez.");
+    }
+  }, true);
+}
+
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money = n => new Intl.NumberFormat('fr-FR').format(n).replace(/\u202f/g,' ') + ' FCFA';
 const mmss = s => `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
@@ -722,7 +737,7 @@ function printDpcInvoice(id){
 let authMode = 'login';
 // Les fournisseurs OAuth renvoient HTTP 400 dans Supabase tant que leurs identifiants ne sont pas configurés.
 const DPC_OAUTH_READY = {google:false,facebook:false};
-function authFormMarkup(){ const remember=localStorage.getItem('dpc_remember_session')!=='false'; return '<div class="auth-card"><div class="auth-tabs"><button class="auth-tab '+(authMode==='login'?'active':'')+'" data-auth-mode="login" type="button">Se connecter</button><button class="auth-tab '+(authMode==='signup'?'active':'')+'" data-auth-mode="signup" type="button">Créer un compte</button></div>'+(authMode==='login'?'<form id="loginForm" class="auth-form" method="post" action="/" autocomplete="on"><label>E-mail<input name="email" type="email" autocomplete="username" required></label><label>Mot de passe<input name="password" type="password" autocomplete="current-password" required></label><label class="remember-session"><input name="remember" type="checkbox" '+(remember?'checked':'')+'><span>Rester connecté sur cet appareil</span></label><button class="btn btn-primary btn-block" type="submit">Se connecter</button></form>':'<form id="signupForm" class="auth-form" method="post" action="/" autocomplete="on"><label>Nom<input name="full_name" autocomplete="name" required></label><label>Téléphone<input name="phone" type="tel" autocomplete="tel" required></label><label>E-mail<input name="email" type="email" autocomplete="email" required></label><label>Mot de passe<input name="password" type="password" autocomplete="new-password" minlength="8" required></label><button class="btn btn-primary btn-block" type="submit">Créer mon compte</button></form>')+'<div class="auth-divider"><span>ou continuer avec</span></div><div class="social-auth"><button class="social-btn google-btn" type="button" data-oauth="google"><span class="google-mark" aria-hidden="true">G</span>Continuer avec Google</button><button class="social-btn facebook-btn" type="button" data-oauth="facebook"><span class="facebook-mark" aria-hidden="true">f</span>Continuer avec Facebook</button></div><p class="auth-note">Vos identifiants ne sont pas enregistrés en clair. La session est conservée de façon sécurisée par le navigateur.</p></div>'; }
+function authFormMarkup(){ const remember=localStorage.getItem('dpc_remember_session')!=='false'; return '<div class="auth-card"><div class="auth-tabs"><button class="auth-tab '+(authMode==='login'?'active':'')+'" data-auth-mode="login" type="button">Se connecter</button><button class="auth-tab '+(authMode==='signup'?'active':'')+'" data-auth-mode="signup" type="button">Créer un compte</button></div>'+(authMode==='login'?'<form id="loginForm" class="auth-form" method="post" autocomplete="on"><label>E-mail<input name="email" type="email" autocomplete="username" required></label><label>Mot de passe<input name="password" type="password" autocomplete="current-password" required></label><label class="remember-session"><input name="remember" type="checkbox" '+(remember?'checked':'')+'><span>Rester connecté sur cet appareil</span></label><button class="btn btn-primary btn-block" type="submit">Se connecter</button></form>':'<form id="signupForm" class="auth-form" method="post" autocomplete="on"><label>Nom<input name="full_name" autocomplete="name" required></label><label>Téléphone<input name="phone" type="tel" autocomplete="tel" required></label><label>E-mail<input name="email" type="email" autocomplete="email" required></label><label>Mot de passe<input name="password" type="password" autocomplete="new-password" minlength="8" required></label><button class="btn btn-primary btn-block" type="submit">Créer mon compte</button></form>')+'<div class="auth-divider"><span>ou continuer avec</span></div><div class="social-auth"><button class="social-btn google-btn" type="button" data-oauth="google"><span class="google-mark" aria-hidden="true">G</span>Continuer avec Google</button><button class="social-btn facebook-btn" type="button" data-oauth="facebook"><span class="facebook-mark" aria-hidden="true">f</span>Continuer avec Facebook</button></div><p class="auth-note">Vos identifiants ne sont pas enregistrés en clair. La session est conservée de façon sécurisée par le navigateur.</p></div>'; }
 function pageAccount(){
  const user=window.DPC_USER;
  if(!user)return '<section class="auth-shell auth-shell-music">'+authFormMarkup()+'</section>';
@@ -1515,7 +1530,7 @@ function bindDpcForms(){
     const {error}=await DPC.auth.signInWithOAuth({provider,options:{redirectTo:`${location.origin}/#accueil`}});
     if(error){btn.disabled=false;toast(error.message);}
   }));
-  const sf=$('#signupForm'); if(sf) sf.addEventListener('submit',async e=>{
+  const sf=$('#signupForm'); if(sf){sf.dataset.dpcSubmitBound='true'; sf.addEventListener('submit',async e=>{
     e.preventDefault(); if(!DPC) return toast('Connexion serveur indisponible.');
     const submit=sf.querySelector('[type=submit]'); submit.disabled=true;
     const f=new FormData(sf), full_name=String(f.get('full_name')).trim(), phone=String(f.get('phone')).trim(), email=String(f.get('email')).trim(), password=String(f.get('password'));
@@ -1524,8 +1539,8 @@ function bindDpcForms(){
     if(error) return toast(error.message);
     if(data.session){window.DPC_USER=data.user;location.hash='#accueil';toast('Compte créé avec succès.');render();}
     else toast('Compte créé. Vérifiez votre e-mail pour confirmer votre adresse.');
-  });
-  const lf=$('#loginForm'); if(lf) lf.addEventListener('submit',async e=>{
+  });}
+  const lf=$('#loginForm'); if(lf){lf.dataset.dpcSubmitBound='true'; lf.addEventListener('submit',async e=>{
     e.preventDefault(); if(!DPC) return toast('Connexion serveur indisponible.');
     const submit=lf.querySelector('[type=submit]'); if(submit.disabled)return; submit.disabled=true;
     try{
@@ -1546,7 +1561,7 @@ function bindDpcForms(){
       }).catch(syncError=>console.warn('Synchronisation du compte après connexion :',syncError));
     }catch(error){console.error('Connexion DPC:',error);toast(error.message||'Connexion impossible. Vérifiez votre connexion Internet et réessayez.');}
     finally{if(submit.isConnected)submit.disabled=false;}
-  });
+  });}
 }
 const originalRender=render;
 render=function(){originalRender();bindDpcForms();setupHomeCarousel();};
