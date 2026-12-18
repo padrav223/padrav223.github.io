@@ -193,22 +193,22 @@ function artistStripMarkup(compact=false){
   </section>`;
 }
 function homePurchasedCarousel(){
-  // Affiche toujours la sélection albums/singles, même si les compteurs de ventes
-  // ne sont pas encore renseignés ; les ventes réelles restent prioritaires.
+  // Défilement automatique continu des albums et singles les plus populaires.
   const items=CATALOG
     .filter(p=>p.type==='album'||p.type==='single')
     .sort((a,b)=>(Number(b.salesCount)||0)-(Number(a.salesCount)||0))
     .slice(0,16);
   if(!items.length)return '';
-  return `<section class="home-purchased" aria-label="Albums et singles les plus achetés">
-    <div class="home-purchased-head"><h2>Albums et sons achetés</h2><span>Les plus populaires</span></div>
-    <div class="home-purchased-track">
-      ${items.map(p=>`<a class="home-purchased-item" href="#produit/${encodeURIComponent(p.id)}" aria-label="${esc(p.title)} — ${esc(p.artist)}">
+  const cards=items.map(p=>`<a class="home-purchased-item" href="#produit/${encodeURIComponent(p.id)}" aria-label="${esc(p.title)} — ${esc(p.artist)}">
         <span class="home-purchased-cover" style="background-image:url('${esc(artworkUrl(p))}')"></span>
         <span class="home-purchased-title">${esc(p.title)}</span>
         <span class="home-purchased-artist">${esc(p.artist)}</span>
         ${isOwned(p.id)?'<span class="home-purchased-owned">Déjà acheté</span>':''}
-      </a>`).join('')}
+      </a>`).join('');
+  return `<section class="home-purchased" aria-label="Sélection musicale populaire">
+    <div class="home-purchased-track">
+      <div class="home-purchased-group">${cards}</div>
+      <div class="home-purchased-group" aria-hidden="true">${cards}</div>
     </div>
   </section>`;
 }
