@@ -126,7 +126,7 @@ function card(p, home=false){
   const sales = Number(p.salesCount||0);
   return `<article class="product">
     <div class="product-cover-wrap">
-      <a class="product-link" href="#produit/${p.id}" aria-label="Voir la fiche de ${esc(p.title)}">${cover(p, '', !home)}</a>
+      <a class="product-link" href="#produit/${p.id}" aria-label="Voir la fiche de ${esc(p.title)}">${cover(p, '', false)}</a>
     </div>
     <div class="product-meta ${home?'':'shop-card-meta'}">
       <a class="product-title" href="#produit/${p.id}">${esc(p.title)}</a>
