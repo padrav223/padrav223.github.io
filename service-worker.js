@@ -1,6 +1,6 @@
-const CACHE = 'dpc-v7.31-20261218-remember-checkbox-position1';
+const CACHE = 'dpc-v7.32-20261218-west-africa-phone-codes1';
 const SHELL = [
-  './', './index.html', './styles.css?v=20261217-global-button-contrast-fix', './app.js?v=20261218-remember-checkbox-position1',
+  './', './index.html', './styles.css?v=20261218-west-africa-phone-codes1', './app.js?v=20261218-west-africa-phone-codes1',
   './supabase-config.js', './manifest.webmanifest?v=20261217-pwa-405-fix',
   './assets/logo-delivreparchrist.jpg', './assets/family-auth.jpg',
   './assets/cover-adoration.jpg', './assets/cover-louange.jpg', './assets/cover-fidele.jpg', './assets/cover-mafoi.jpg',
