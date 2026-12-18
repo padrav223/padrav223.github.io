@@ -1,4 +1,4 @@
-const CACHE = 'dpc-v7.52-20261218-hamburger-contrast1';
+const CACHE = 'dpc-v7.53-20261218-home-favorite-hidden1';
 const SHELL = [
   './', './index.html', './styles.css?v=20261218-favorite-cover-position1', './app.js?v=20261218-favorite-cover-position1',
   './supabase-config.js', './manifest.webmanifest?v=20261218-favorite-cover-position1',
