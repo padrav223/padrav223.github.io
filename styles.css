@@ -186,6 +186,12 @@ h2{font-size:clamp(19px,4.5vw,24px);letter-spacing:-.01em;line-height:1.2;margin
 .auth-form label{display:grid;gap:7px;color:#d8d8d8;font-size:13px;font-weight:600}
 .auth-form input{width:100%;height:50px;padding:0 14px;border:1px solid #333;border-radius:11px;background:#090909;color:#fff;font-size:16px;outline:none}
 .auth-form input::placeholder{color:#707070}
+
+.phone-entry{display:grid;grid-template-columns:minmax(118px,38%) minmax(0,1fr);gap:8px;width:100%}
+.auth-form .phone-entry select{width:100%;min-width:0;height:50px;padding:0 10px;border:1px solid #333;border-radius:11px;background:#090909;color:#fff;font-size:14px;outline:none}
+.auth-form .phone-entry input{min-width:0}
+.auth-form .phone-entry select:focus{border-color:var(--orange);box-shadow:0 0 0 3px #f15a241c}
+
 .auth-form input:focus{border-color:var(--orange);box-shadow:0 0 0 3px #f15a241c}
 .auth-form .btn{margin-top:4px;min-height:52px}
 .auth-divider{display:flex;align-items:center;gap:12px;color:#858585;font-size:12px;margin:22px 0 16px}
