@@ -1,4 +1,4 @@
-const CACHE = 'dpc-v7.42-20261218-no-cover-category-badges1';
+const CACHE = 'dpc-v7.43-20261218-paid-catalog-slower-carousel1';
 const SHELL = [
   './', './index.html', './styles.css?v=20261218-ads-auth-and-global-top-sales1', './app.js?v=20261218-ads-auth-and-global-top-sales1',
   './supabase-config.js', './manifest.webmanifest?v=20261217-pwa-405-fix',
