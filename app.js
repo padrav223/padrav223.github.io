@@ -193,9 +193,10 @@ function artistStripMarkup(compact=false){
   </section>`;
 }
 function homePurchasedCarousel(){
-  // Sélectionne les albums et singles ayant déjà enregistré des achats réels.
+  // Affiche toujours la sélection albums/singles, même si les compteurs de ventes
+  // ne sont pas encore renseignés ; les ventes réelles restent prioritaires.
   const items=CATALOG
-    .filter(p=>(p.type==='album'||p.type==='single')&&Number(p.salesCount||0)>0)
+    .filter(p=>p.type==='album'||p.type==='single')
     .sort((a,b)=>(Number(b.salesCount)||0)-(Number(a.salesCount)||0))
     .slice(0,16);
   if(!items.length)return '';
