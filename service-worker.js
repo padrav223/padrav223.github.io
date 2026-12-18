@@ -1,4 +1,4 @@
-const CACHE = 'dpc-v7.32-20261218-west-africa-phone-codes1';
+const CACHE = 'dpc-v7.33-20261218-notification-volume-max1';
 const SHELL = [
   './', './index.html', './styles.css?v=20261218-west-africa-phone-codes1', './app.js?v=20261218-west-africa-phone-codes1',
   './supabase-config.js', './manifest.webmanifest?v=20261217-pwa-405-fix',
