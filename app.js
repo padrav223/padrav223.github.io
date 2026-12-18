@@ -65,8 +65,8 @@ if (!window.__DPC_AUTH_SUBMIT_GUARD__) {
           if(password!==String(values.get('password_confirm')||''))throw new Error('Les deux mots de passe ne correspondent pas.');
           const {data,error}=await DPC.auth.signUp({phone,password,options:{data:{full_name,phone}}});
           if(error)throw error;
-          if(data.session){window.DPC_USER=data.user;if(location.hash!=='#accueil')location.hash='#accueil';render();if(typeof toast==='function')toast('Compte créé avec succès.');}
-          else if(typeof toast==='function')toast('La confirmation SMS est encore activée dans Supabase. Désactivez-la pour les inscriptions sans OTP.');
+          if(data.session){window.DPC_USER=data.user;if(location.hash!=='#accueil')location.hash='#accueil';render();if(typeof toast==='function')toast('Bienvenue sur DELIVREPARCHRIST ! Votre inscription est confirmée.');}
+          else if(typeof toast==='function')toast('Inscription enregistrée. Une notification de bienvenue vous attendra après votre première connexion, dès confirmation du numéro.');
         }
       } catch(error) {
         console.error('DPC auth fallback:',error);
@@ -868,13 +868,11 @@ function pageAbout(){
  return infoPageShell('QUI SOMMES-NOUS ?','Délivré par Christ','La musique chrétienne qui rassemble, inspire et édifie.',body);
 }
 function pageSupport(){
- const body='<section class="info-block"><h2>Nous sommes à votre écoute</h2><p>Une difficulté avec votre compte, un achat, un paiement ou la lecture d’un titre ? Une question sur la publication d’une œuvre ou un partenariat ? Contactez notre équipe : nous vous répondrons dès que possible.</p><ul><li>Connexion et gestion de votre compte.</li><li>Achats, paiements et factures.</li><li>Lecture des titres et accès à votre bibliothèque.</li><li>Demandes des artistes, partenariats et suggestions.</li><li>Signalement d’un contenu ou d’un problème technique.</li></ul></section>'+
- '<section class="info-contact"><div class="contact-line"><span class="contact-symbol">✉</span><div><small>Adresse e-mail</small><a href="mailto:info@delivreparchrist.net">info@delivreparchrist.net</a></div></div>'+
- '<div class="contact-line"><span class="contact-symbol">☎</span><div><small>Téléphone / WhatsApp</small><a href="https://wa.me/22390908767" target="_blank" rel="noopener noreferrer">+223 90 90 87 67</a></div></div>'+
- '<div class="contact-line"><span class="contact-symbol">⌂</span><div><small>Site officiel</small><a href="https://www.delivreparchrist.net" target="_blank" rel="noopener noreferrer">www.delivreparchrist.net</a></div></div>'+
- '<a class="btn btn-primary btn-block" href="https://wa.me/22390908767?text=Bonjour%2C%20je%20contacte%20le%20support%20de%20D%C3%A9livr%C3%A9%20par%20Christ." target="_blank" rel="noopener noreferrer">Contacter le support sur WhatsApp</a>'+
- '<a class="btn btn-ghost btn-block" href="mailto:info@delivreparchrist.net?subject=Assistance%20D%C3%A9livr%C3%A9%20par%20Christ">Envoyer un e-mail</a></section>';
- return infoPageShell('ASSISTANCE','Comment pouvons-nous vous aider ?','L’équipe Délivré par Christ est disponible pour vous accompagner.',body);
+ if(!window.DPC_USER)return infoPageShell('ASSISTANCE','Comment pouvons-nous vous aider ?','Connectez-vous pour envoyer une demande et suivre les réponses de notre équipe.','<section class="info-block"><p>Le support intégré est disponible après connexion.</p><a class="btn btn-primary btn-block" href="#compte">Se connecter ou créer un compte</a><p>Vous pouvez également nous joindre par WhatsApp au <a href="https://wa.me/22390908767" target="_blank" rel="noopener noreferrer">+223 90 90 87 67</a>.</p></section>');
+ return '<section class="support-page"><header class="page-top"><span class="kicker">ASSISTANCE DELIVREPARCHRIST</span><h1>Centre de support</h1><p class="lead">Posez votre question et suivez ici les réponses de notre équipe.</p></header><section class="account-panel support-new-ticket"><h2>Envoyer une demande</h2><form id="dpcSupportTicketForm" class="support-ticket-form"><label>Sujet<input name="subject" maxlength="120" minlength="3" placeholder="Ex. Problème avec mon achat" required></label><label>Catégorie<select name="category" required><option value="compte">Compte</option><option value="achat">Achat</option><option value="paiement">Paiement</option><option value="musique">Musique / écoute</option><option value="technique">Problème technique</option><option value="autre">Autre question</option></select></label><label>Votre message<textarea name="message" rows="4" maxlength="4000" minlength="2" placeholder="Expliquez-nous comment nous pouvons vous aider…" required></textarea></label><button class="btn btn-primary" type="submit">Envoyer au support</button><p class="support-form-status" id="dpcSupportFormStatus" role="status" aria-live="polite"></p></form></section><section class="support-ticket-history"><div class="account-section-title"><div><span class="kicker">SUIVI</span><h2>Mes demandes</h2></div></div><div id="dpcSupportTicketList"><div class="empty"><p>Chargement de vos demandes…</p></div></div></section><section class="support-alternatives"><p>Besoin d'une réponse rapide ?</p><a href="https://wa.me/22390908767" target="_blank" rel="noopener noreferrer">WhatsApp · +223 90 90 87 67</a> · <a href="mailto:info@delivreparchrist.net">E-mail</a></section></section>';
+}
+function pageSupportAdmin(){
+ return '<section class="support-page"><header class="page-top"><span class="kicker">PORTAIL ADMINISTRATEUR</span><h1>Demandes de support</h1><p class="lead">Consultez les demandes des utilisateurs et répondez-leur.</p></header><div id="dpcSupportAdminList"><div class="empty"><p>Vérification des autorisations et chargement…</p></div></div></section>';
 }
 function pageLegal(){
  const body='<p class="info-updated">Informations générales – dernière mise à jour : 12 décembre 2026.</p>'+
@@ -900,7 +898,7 @@ function pagePrivacy(){
  return infoPageShell('VOS DONNÉES','Confidentialité','Comment les informations nécessaires au service sont utilisées et protégées.',body);
 }
 
-const ROUTES = {accueil: pageHome, boutique: pageShop, bibliotheque: pageLibrary, panier: pageCart, compte: pageAccount, factures: pageInvoices, apropos: pageAbout, support: pageSupport, mentions: pageLegal, confidentialite: pagePrivacy};
+const ROUTES = {accueil: pageHome, boutique: pageShop, bibliotheque: pageLibrary, panier: pageCart, compte: pageAccount, factures: pageInvoices, apropos: pageAbout, support: pageSupport, portailbase23: pageSupportAdmin, mentions: pageLegal, confidentialite: pagePrivacy};
 const NAV_FOR = {accueil:'accueil', boutique:'boutique', produit:'boutique', bibliotheque:'bibliotheque', lecteur:'bibliotheque', panier:'panier', compte:'compte', factures:'compte'};
 
 function currentRoute(){
@@ -948,6 +946,8 @@ function render(options={}){
   else html = (ROUTES[name] || pageHome)();
   $('#app').innerHTML = html;
   if(name==='bibliotheque')updateLibraryView();
+  if(name==='support' && window.DPC_USER)loadDpcSupportTickets(false);
+  if(name==='portailbase23' && window.DPC_USER)loadDpcSupportTickets(true);
   if(name==='accueil'){
     const support=document.createElement('a');
     support.className='dpc-support-fab';
@@ -1481,12 +1481,66 @@ document.addEventListener('click',async e=>{
   const bell=e.target.closest('#dpcNotificationBell');
   if(bell){if(!window.DPC_USER)return;dpcNotificationPanelOpen=!dpcNotificationPanelOpen;await loadDpcNotifications();renderDpcNotificationPanel();return;}
   if(e.target.closest('[data-dpc-notification-close]')){dpcNotificationPanelOpen=false;renderDpcNotificationPanel();return;}
+  if(e.target.closest('[data-dpc-support-open]')){dpcNotificationPanelOpen=false;renderDpcNotificationPanel();return;}
   const item=e.target.closest('[data-dpc-notification-open]');
   if(item){const id=item.dataset.dpcNotificationOpen,url=item.dataset.notificationUrl||'#accueil';await markDpcNotificationRead(id);dpcNotificationPanelOpen=false;renderDpcNotificationPanel();if(url.startsWith('https://'))window.open(url,'_blank','noopener');else location.hash=url.startsWith('/#')?url.slice(1):url.slice(1);return;}
   if(e.target.closest('[data-dpc-notification-readall]')){if(!DPC||!window.DPC_USER)return;const {error}=await DPC.from('dpc_notifications').update({read_at:new Date().toISOString()}).is('read_at',null).eq('user_id',window.DPC_USER.id);if(error){toast('Impossible de mettre à jour les notifications.');return;}await loadDpcNotifications();return;}
   if(dpcNotificationPanelOpen&&!e.target.closest('#dpcNotificationPanel')){dpcNotificationPanelOpen=false;renderDpcNotificationPanel();}
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&dpcNotificationPanelOpen){dpcNotificationPanelOpen=false;renderDpcNotificationPanel();}});
+
+async function loadDpcSupportTickets(admin=false){
+ const host=document.getElementById(admin?'dpcSupportAdminList':'dpcSupportTicketList');
+ if(!host||!DPC||!window.DPC_USER)return;
+ host.innerHTML='<div class="empty"><p>Chargement des demandes…</p></div>';
+ let query=DPC.from('dpc_support_tickets').select('id,user_id,subject,category,status,created_at,updated_at,dpc_support_messages(id,sender_id,message,is_admin,created_at)').order('updated_at',{ascending:false}).limit(60);
+ if(!admin)query=query.eq('user_id',window.DPC_USER.id);
+ const {data,error}=await query;
+ if(error){host.innerHTML='<div class="notice">Accès indisponible. Vérifiez votre connexion ou vos autorisations.</div>';console.warn('DPC support tickets:',error.message);return;}
+ if(admin&&!data.length){host.innerHTML='<div class="empty"><h2>Aucune demande</h2><p>Les demandes des utilisateurs apparaîtront ici.</p></div>';return;}
+ if(!admin&&!data.length){host.innerHTML='<div class="empty"><h2>Aucune demande pour le moment</h2><p>Lorsque vous contactez le support, votre conversation apparaîtra ici.</p></div>';return;}
+ const labels={open:'En attente',in_progress:'En cours',waiting_user:'Votre réponse attendue',resolved:'Résolue',closed:'Fermée'};
+ host.innerHTML=data.map(t=>{
+  const msgs=(t.dpc_support_messages||[]).sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
+  const thread=msgs.map(m=>'<div class="support-message '+(m.is_admin?'from-support':'from-user')+'"><small>'+(m.is_admin?'Support DELIVREPARCHRIST':'Vous')+' · '+esc(new Date(m.created_at).toLocaleString('fr-FR'))+'</small><p>'+esc(m.message)+'</p></div>').join('');
+  const status=labels[t.status]||t.status;
+  return '<article class="support-ticket-card" data-support-ticket="'+esc(t.id)+'"><header><div><span class="support-ticket-category">'+esc(t.category)+'</span><h3>'+esc(t.subject)+'</h3><small>'+esc(new Date(t.created_at).toLocaleString('fr-FR'))+'</small></div><span class="support-ticket-status status-'+esc(t.status)+'">'+esc(status)+'</span></header><div class="support-thread">'+thread+'</div>'+(admin?'<div class="support-admin-controls"><select data-support-status="'+esc(t.id)+'"><option value="open" '+(t.status==='open'?'selected':'')+'>En attente</option><option value="in_progress" '+(t.status==='in_progress'?'selected':'')+'>En cours</option><option value="waiting_user" '+(t.status==='waiting_user'?'selected':'')+'>Attente utilisateur</option><option value="resolved" '+(t.status==='resolved'?'selected':'')+'>Résolue</option><option value="closed" '+(t.status==='closed'?'selected':'')+'>Fermée</option></select></div>':'')+'<form class="support-reply-form" data-support-reply="'+esc(t.id)+'"><textarea name="message" rows="2" maxlength="4000" placeholder="'+(admin?'Écrire une réponse à l’utilisateur…':'Écrire un complément à votre demande…')+'" required></textarea><button class="btn btn-primary" type="submit">Envoyer</button></form></article>';
+ }).join('');
+}
+document.addEventListener('submit',async e=>{
+ const ticketForm=e.target.closest('#dpcSupportTicketForm');
+ if(ticketForm){
+  e.preventDefault();if(!DPC||!window.DPC_USER)return toast('Connectez-vous pour contacter le support.');
+  const btn=ticketForm.querySelector('[type=submit]'),status=document.getElementById('dpcSupportFormStatus');if(btn.disabled)return;btn.disabled=true;
+  try{
+   const f=new FormData(ticketForm),subject=String(f.get('subject')||'').trim(),category=String(f.get('category')||'autre'),message=String(f.get('message')||'').trim();
+   const {data:ticket,error}=await DPC.from('dpc_support_tickets').insert({user_id:window.DPC_USER.id,subject,category}).select('id').single();if(error)throw error;
+   const {error:msgError}=await DPC.from('dpc_support_messages').insert({ticket_id:ticket.id,sender_id:window.DPC_USER.id,message,is_admin:false});if(msgError)throw msgError;
+   ticketForm.reset();if(status)status.textContent='Votre demande a bien été envoyée. Vous pouvez suivre la réponse dans cette page.';toast('Demande envoyée au support.');await loadDpcSupportTickets(false);
+  }catch(err){console.error('DPC support ticket:',err);if(status)status.textContent=err.message||'Envoi impossible. Réessayez.';toast('Impossible d’envoyer votre demande.');}
+  finally{btn.disabled=false;}
+  return;
+ }
+ const replyForm=e.target.closest('[data-support-reply]');
+ if(replyForm){
+  e.preventDefault();if(!DPC||!window.DPC_USER)return;
+  const btn=replyForm.querySelector('[type=submit]');if(btn.disabled)return;btn.disabled=true;
+  try{
+   const f=new FormData(replyForm),message=String(f.get('message')||'').trim(),ticketId=replyForm.dataset.supportReply,admin=currentRoute().name==='portailbase23';
+   const {error}=await DPC.from('dpc_support_messages').insert({ticket_id:ticketId,sender_id:window.DPC_USER.id,message,is_admin:admin});if(error)throw error;
+   if(admin)await DPC.from('dpc_support_tickets').update({status:'waiting_user'}).eq('id',ticketId);
+   replyForm.reset();toast('Message envoyé.');await loadDpcSupportTickets(admin);
+  }catch(err){console.error('DPC support reply:',err);toast('Impossible d’envoyer le message.');}
+  finally{btn.disabled=false;}
+ }
+});
+document.addEventListener('change',async e=>{
+ const select=e.target.closest('[data-support-status]');if(!select||!DPC||!window.DPC_USER)return;
+ const {error}=await DPC.from('dpc_support_tickets').update({status:select.value}).eq('id',select.dataset.supportStatus);
+ if(error){toast('Impossible de modifier le statut.');return;}
+ toast('Statut de la demande mis à jour.');
+});
+
 window.DPC_USER = null;
 let dpcAuthReady = !DPC;
 let dpcBootstrapping = !!DPC;
@@ -1627,8 +1681,8 @@ function bindDpcForms(){
        if(password!==String(f.get('password_confirm')))throw new Error('Les deux mots de passe ne correspondent pas.');
        const {data,error}=await DPC.auth.signUp({phone,password,options:{data:{full_name,phone}}});
        if(error)throw error;
-       if(data.session){window.DPC_USER=data.user;location.hash='#accueil';toast('Compte créé avec succès.');render();}
-       else toast('La confirmation SMS est encore activée dans Supabase. Désactivez-la pour les inscriptions sans OTP.');
+       if(data.session){window.DPC_USER=data.user;location.hash='#accueil';toast('Bienvenue sur DELIVREPARCHRIST ! Votre inscription est confirmée.');render();}
+       else toast('Inscription enregistrée. Une notification de bienvenue vous attendra après votre première connexion, dès confirmation du numéro.');
      }catch(error){console.error('Inscription DPC:',error);toast(error.message||'Inscription impossible. Réessayez.');}
      finally{if(submit.isConnected)submit.disabled=false;}
    });}
