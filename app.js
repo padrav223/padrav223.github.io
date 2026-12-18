@@ -12,14 +12,22 @@ let CATALOG = [];
 const DEMO_DURATION = 212; // conservé pour compatibilité du lecteur historique
 
 const $ = s => document.querySelector(s);
-function normalizeDpcPhone(value){
- let raw=String(value||'').trim().replace(/[\\s().-]/g,'');
+const DPC_WA_COUNTRY_CODES = [
+ ['ML','Mali','+223'],['BJ','Bénin','+229'],['BF','Burkina Faso','+226'],['CV','Cap-Vert','+238'],
+ ['CI',"Côte d’Ivoire",'+225'],['GM','Gambie','+220'],['GH','Ghana','+233'],['GN','Guinée','+224'],
+ ['GW','Guinée-Bissau','+245'],['LR','Liberia','+231'],['MR','Mauritanie','+222'],['NE','Niger','+227'],
+ ['NG','Nigeria','+234'],['SN','Sénégal','+221'],['SL','Sierra Leone','+232'],['TG','Togo','+228']
+];
+function normalizeDpcPhone(value,countryCode){
+ let raw=String(value||'').trim().replace(/[\s().-]/g,'');
  if(!raw)throw new Error('Saisissez votre numéro de téléphone.');
  if(raw.startsWith('00'))raw='+'+raw.slice(2);
- if(/^\\d{8}$/.test(raw))raw='+223'+raw;
- if(!/^\\+[1-9]\\d{7,14}$/.test(raw))throw new Error('Numéro invalide. Au Mali, saisissez 8 chiffres ; ailleurs, utilisez le format international +…');
- return raw;
+ if(raw.startsWith('+')){if(!/^\+[1-9]\d{7,14}$/.test(raw))throw new Error('Numéro de téléphone invalide.');return raw;}
+ const code=String(countryCode||'+223');
+ if(!/^\+\d{1,3}$/.test(code)||!/^\d{6,12}$/.test(raw))throw new Error('Numéro invalide. Sélectionnez votre indicatif et saisissez le numéro sans indicatif.');
+ return code+raw;
 }
+function dpcCountryOptions(){return DPC_WA_COUNTRY_CODES.map(([iso,name,code])=>'<option value="'+code+'" '+(iso==='ML'?'selected':'')+'>'+name+' ('+code+')</option>').join('');}
 function dpcAuthIdentifier(value){const raw=String(value||'').trim();return raw.includes('@')?{email:raw}:{phone:normalizeDpcPhone(raw)};}
 
 
@@ -53,7 +61,7 @@ if (!window.__DPC_AUTH_SUBMIT_GUARD__) {
           if (typeof toast === 'function') toast('Connexion réussie.');
           Promise.resolve().then(()=>syncDpcSession()).catch(err=>console.warn('DPC session sync:',err));
         } else {
-          const full_name=String(values.get('full_name') || '').trim(), phone=normalizeDpcPhone(values.get('phone')), password=String(values.get('password') || '');
+          const full_name=String(values.get('full_name') || '').trim(), phone=normalizeDpcPhone(values.get('phone'),values.get('country_code')), password=String(values.get('password') || '');
           if(password!==String(values.get('password_confirm')||''))throw new Error('Les deux mots de passe ne correspondent pas.');
           const {data,error}=await DPC.auth.signUp({phone,password,options:{data:{full_name,phone}}});
           if(error)throw error;
@@ -781,7 +789,7 @@ function printDpcInvoice(id){
 let authMode = 'login';
 // Les fournisseurs OAuth renvoient HTTP 400 dans Supabase tant que leurs identifiants ne sont pas configurés.
 const DPC_OAUTH_READY = {google:false,facebook:false};
-function authFormMarkup(){ const remember=localStorage.getItem('dpc_remember_session')!=='false'; return '<div class="auth-card"><div class="auth-tabs"><button class="auth-tab '+(authMode==='login'?'active':'')+'" data-auth-mode="login" type="button">Se connecter</button><button class="auth-tab '+(authMode==='signup'?'active':'')+'" data-auth-mode="signup" type="button">Créer un compte</button></div>'+(authMode==='login'?'<form id="loginForm" class="auth-form" method="post" autocomplete="on"><label>Téléphone ou e-mail<input name="identifier" type="text" autocomplete="username" placeholder="+223 70 00 00 00 ou votre e-mail" required></label><label>Mot de passe<input name="password" type="password" autocomplete="current-password" required></label><button class="btn btn-primary btn-block" type="submit">Se connecter</button><label class="remember-session"><input name="remember" type="checkbox" '+(remember?'checked':'')+'><span>Rester connecté sur cet appareil</span></label></form>':'<form id="signupForm" class="auth-form" method="post" autocomplete="on"><label>Nom complet<input name="full_name" autocomplete="name" required minlength="2" maxlength="100"></label><label>Numéro de téléphone<input name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="70 00 00 00 (+223)" required></label><small>Au Mali, saisissez les 8 chiffres. Pour un autre pays, utilisez le format international (+…).</small><label>Mot de passe<input name="password" type="password" autocomplete="new-password" minlength="8" required></label><label>Confirmer le mot de passe<input name="password_confirm" type="password" autocomplete="new-password" minlength="8" required></label><button class="btn btn-primary btn-block" type="submit">Créer mon compte</button></form>')+'<div class="auth-divider"><span>ou continuer avec</span></div><div class="social-auth"><button class="social-btn google-btn" type="button" data-oauth="google"><span class="google-mark" aria-hidden="true">G</span>Continuer avec Google</button><button class="social-btn facebook-btn" type="button" data-oauth="facebook"><span class="facebook-mark" aria-hidden="true">f</span>Continuer avec Facebook</button></div><p class="auth-note">Votre numéro est votre identifiant unique. Votre mot de passe est protégé par Supabase et n’est jamais stocké en clair.</p></div>'; }
+function authFormMarkup(){ const remember=localStorage.getItem('dpc_remember_session')!=='false'; return '<div class="auth-card"><div class="auth-tabs"><button class="auth-tab '+(authMode==='login'?'active':'')+'" data-auth-mode="login" type="button">Se connecter</button><button class="auth-tab '+(authMode==='signup'?'active':'')+'" data-auth-mode="signup" type="button">Créer un compte</button></div>'+(authMode==='login'?'<form id="loginForm" class="auth-form" method="post" autocomplete="on"><label>Téléphone ou e-mail<input name="identifier" type="text" autocomplete="username" placeholder="+223 70 00 00 00 ou votre e-mail" required></label><label>Mot de passe<input name="password" type="password" autocomplete="current-password" required></label><button class="btn btn-primary btn-block" type="submit">Se connecter</button><label class="remember-session"><input name="remember" type="checkbox" '+(remember?'checked':'')+'><span>Rester connecté sur cet appareil</span></label></form>':'<form id="signupForm" class="auth-form" method="post" autocomplete="on"><label>Nom complet<input name="full_name" autocomplete="name" required minlength="2" maxlength="100"></label><label>Numéro de téléphone</label><div class="phone-entry"><select name="country_code" aria-label="Indicatif du pays">'+dpcCountryOptions()+'</select><input name="phone" type="tel" autocomplete="tel-national" inputmode="numeric" placeholder="70 00 00 00" aria-label="Numéro sans indicatif" required></div><small>Indicatifs disponibles : Afrique de l’Ouest. Saisissez votre numéro sans l’indicatif.</small><label>Mot de passe<input name="password" type="password" autocomplete="new-password" minlength="8" required></label><label>Confirmer le mot de passe<input name="password_confirm" type="password" autocomplete="new-password" minlength="8" required></label><button class="btn btn-primary btn-block" type="submit">Créer mon compte</button></form>')+'<div class="auth-divider"><span>ou continuer avec</span></div><div class="social-auth"><button class="social-btn google-btn" type="button" data-oauth="google"><span class="google-mark" aria-hidden="true">G</span>Continuer avec Google</button><button class="social-btn facebook-btn" type="button" data-oauth="facebook"><span class="facebook-mark" aria-hidden="true">f</span>Continuer avec Facebook</button></div><p class="auth-note">Votre numéro est votre identifiant unique. Votre mot de passe est protégé par Supabase et n’est jamais stocké en clair.</p></div>'; }
 function pageAccount(){
  const user=window.DPC_USER;
  if(!user)return '<section class="auth-shell auth-shell-music">'+authFormMarkup()+'</section>';
@@ -1595,7 +1603,7 @@ function bindDpcForms(){
      e.preventDefault(); if(!DPC) return toast('Connexion serveur indisponible.');
      const submit=sf.querySelector('[type=submit]'); if(submit.disabled)return; submit.disabled=true;
      try{
-       const f=new FormData(sf), full_name=String(f.get('full_name')).trim(), phone=normalizeDpcPhone(f.get('phone')), password=String(f.get('password'));
+       const f=new FormData(sf), full_name=String(f.get('full_name')).trim(), phone=normalizeDpcPhone(f.get('phone'),f.get('country_code')), password=String(f.get('password'));
        if(password!==String(f.get('password_confirm')))throw new Error('Les deux mots de passe ne correspondent pas.');
        const {data,error}=await DPC.auth.signUp({phone,password,options:{data:{full_name,phone}}});
        if(error)throw error;
