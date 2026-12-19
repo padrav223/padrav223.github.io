@@ -1,10 +1,10 @@
-const CACHE = 'dpc-v7.93-audit-fixes';
+const CACHE = 'dpc-v7.94-black-background-cleanup';
 const SHELL = [
-  './', './index.html', './styles.css?v=20261219-v7.93-audit-fixes', './app.js?v=20261219-v7.93-audit-fixes',
-  './supabase-config.js', './manifest.webmanifest?v=20261219-v7.93-audit-fixes',
+  './', './index.html', './styles.css?v=20261219-v7.94-black-background-cleanup', './app.js?v=20261219-v7.94-black-background-cleanup',
+  './supabase-config.js', './manifest.webmanifest?v=20261219-v7.94-black-background-cleanup',
   './assets/logo-delivreparchrist.jpg', './assets/family-auth.jpg',
   './assets/cover-adoration.jpg', './assets/cover-louange.jpg', './assets/cover-fidele.jpg', './assets/cover-mafoi.jpg',
-  './assets/dpc-notification-logo.svg?v=20261219-v7.93-audit-fixes'
+  './assets/dpc-notification-logo.svg?v=20261219-v7.94-black-background-cleanup'
 ];
 const CORE_PATHS = new Set(['/','/index.html','/app.js','/styles.css','/manifest.webmanifest','/supabase-config.js']);
 
