@@ -3113,3 +3113,97 @@ body{background:#fff!important;color:#171717!important}
  .site-header .bar>.dpc-menu-toggle{flex-basis:42px!important;width:42px!important;height:42px!important}
  .site-header .bar>.brand img{max-height:48px!important}
 }
+
+
+/* DPC — catalogue compact premium, inspiré de la densité d'Empire Afrique.
+   Présentation uniquement : les données et actions des cartes restent inchangées. */
+#app .home-music-section .grid,
+#app #grid>.grid{
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+}
+#app .home-music-section .product,
+#app #grid>.grid>.product{
+  border-radius:12px;
+  border:1px solid #e7e7e7;
+  box-shadow:0 2px 9px rgba(0,0,0,.045);
+}
+#app .home-music-section .product-meta{
+  gap:3px;
+  padding:8px 9px 9px;
+}
+#app .home-music-section .product-title{
+  font-size:13px;
+  line-height:1.25;
+  -webkit-line-clamp:2;
+}
+#app .home-music-section .product-artist{
+  font-size:11px;
+  line-height:1.2;
+}
+#app .home-music-section .product-foot{
+  margin-top:5px;
+  padding-top:4px;
+  gap:5px;
+  align-items:center;
+}
+#app .home-music-section .product-foot .price{
+  font-size:13px!important;
+  line-height:1.2;
+}
+#app .home-music-section .product-sales{
+  font-size:10px;
+  line-height:1.2;
+  white-space:nowrap;
+}
+#app .home-music-section .owned-label,
+#app #grid>.grid .owned-label{
+  min-height:27px;
+  padding:0 8px;
+  font-size:10px;
+  border-radius:7px;
+}
+#app #grid>.grid .shop-card-meta{
+  gap:3px;
+  padding:8px 9px 9px;
+}
+#app #grid>.grid .shop-card-meta .product-title{
+  font-size:13px;
+  line-height:1.25;
+}
+#app #grid>.grid .shop-card-meta .product-artist{
+  font-size:11px;
+  line-height:1.2;
+}
+#app #grid>.grid .shop-card-bottom{
+  gap:6px;
+  margin-top:4px;
+}
+#app #grid>.grid .shop-card-foot{
+  gap:5px;
+}
+#app #grid>.grid .shop-card-sales{
+  font-size:10px;
+}
+#app #grid>.grid .shop-card-price .price{
+  font-size:12px;
+}
+#app #grid>.grid .shop-card-bottom .product-controls .btn{
+  min-height:38px;
+  padding:0 9px;
+  border-radius:9px;
+  font-size:12px;
+}
+#app #grid>.grid .shop-card-bottom .product-controls .card-main-action{
+  min-height:38px;
+  font-size:12px;
+}
+@media(min-width:800px){
+  #app .home-music-section .grid,
+  #app #grid>.grid{
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:16px;
+  }
+  #app .home-music-section .product-meta,
+  #app #grid>.grid .shop-card-meta{padding:10px 11px 11px}
+}
