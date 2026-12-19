@@ -81,6 +81,7 @@ if (!window.__DPC_AUTH_SUBMIT_GUARD__) {
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money = n => new Intl.NumberFormat('fr-FR').format(n).replace(/\u202f/g,' ') + ' FCFA';
+const dpcIsMaliPaymentContext = () => { try { return String(window.DPC_USER?.phone||'').startsWith('+223') || Intl.DateTimeFormat().resolvedOptions().timeZone === 'Africa/Bamako'; } catch { return String(window.DPC_USER?.phone||'').startsWith('+223'); } };
 const mmss = s => `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
 const pid = id => CATALOG.find(p => String(p.id) === String(id));
 
@@ -273,7 +274,7 @@ function pageDetail(id){
       ? `<a class="btn btn-primary" href="#lecteur/${p.id}">Écouter</a>`
       : p.isFree
         ? `<button class="btn btn-primary" data-free-claim="${p.id}">Obtenir gratuitement</button>`
-        : `<div class="dpc-purchase-actions detail-purchase-actions"><button class="btn btn-primary" data-buy-now="${p.id}">Acheter au prix normal</button><button class="btn btn-vip" data-buy-vip="${p.id}">👑 Acheter VIP · 10 000 FCFA</button><p class="purchase-payment-note">Le montant exact et le bouton de paiement seront affichés sur la page sécurisée SASPay avant toute validation.</p></div>`;
+        : `<div class="dpc-purchase-actions detail-purchase-actions"><button class="btn btn-primary" data-buy-now="${p.id}">Acheter au prix normal</button><button class="btn btn-vip" data-buy-vip="${p.id}">👑 Acheter VIP · 10 000 FCFA</button>${dpcIsMaliPaymentContext()?`<button class="btn btn-ghost" data-buy-manual="${p.id}" data-purchase-type="normal">Payer par Mobile Money · Prix normal</button><button class="btn btn-ghost" data-buy-manual="${p.id}" data-purchase-type="vip">Payer VIP par Mobile Money · 10 000 FCFA</button>`:""}<p class="purchase-payment-note">Le montant exact et le bouton de paiement seront affichés sur la page sécurisée SASPay avant toute validation.</p></div>`;
   const trackRows=p.trackList?.length?p.trackList:[{title:p.title,number:1}];
   const tracks = trackRows.map((t,i)=>`<div class="track"><span class="n">${Number(t.number)||i+1}</span><span>${esc(t.title||('Piste '+(i+1)))}</span></div>`).join('');
   {
@@ -772,7 +773,7 @@ function pageCart(){
   <section class="cart-items" aria-label="Récapitulatif de l’achat"><div class="list">${items.map(p=>`<div class="row cart-item-row">${thumb(p)}<div class="info cart-item-info"><b>${esc(p.title)}</b><span>${esc(p.artist)}</span><strong>${priceHTML(p)}</strong></div><button class="remove" type="button" data-remove="${p.id}" aria-label="Retirer ${esc(p.title)} de la commande">Retirer</button></div>`).join('')}</div></section>
   <section class="cart-summary" aria-label="Récapitulatif de la commande"><div class="total"><span>${paidItems.length?'Total à payer':'Total'}</span><strong>${money(total)}</strong></div><div class="cart-actions">
   ${freeItems.length?`<button class="btn btn-primary btn-block" type="button" data-free-claim-cart>Obtenir gratuitement (${freeItems.length})</button>`:''}
-  ${paidItems.length?`<button class="btn btn-primary btn-block cart-pay-button" type="button" data-saspay-pay>Payer maintenant · ${money(total)}</button>`:''}
+  ${paidItems.length?`<button class="btn btn-primary btn-block cart-pay-button" type="button" data-saspay-pay>Payer maintenant · ${money(total)}</button>${dpcIsMaliPaymentContext()?`<button class="btn btn-ghost btn-block" type="button" data-manual-pay-cart>Payer par Mobile Money (Mali)</button>`:""}`:''}
   <button class="btn btn-ghost btn-block cart-clear-button" type="button" data-clear-cart>Annuler</button></div>
   <div class="notice">${freeItems.length?'Les contenus gratuits seront ajoutés directement à votre bibliothèque, sans paiement. ':''}${paidItems.length?'Les articles payants seront ajoutés uniquement après confirmation effective du paiement SASPay.':''}</div></section>`;
 }
@@ -1218,11 +1219,96 @@ async function beginProductCheckout(productId,purchaseType,button){
   }
 }
 
+
+async function beginManualPayment(productIds,purchaseType,button,clearCart=false){
+  if(!DPC||!window.DPC_USER)return toast('Connectez-vous pour effectuer un achat.');
+  const ids=[...new Set((productIds||[]).map(String))];
+  const products=ids.map(pid).filter(Boolean);
+  if(!products.length||products.length!==ids.length)return toast('Sélection de produits invalide.');
+  if(purchaseType==='vip'&&products.length!==1)return toast('L’achat VIP concerne un seul contenu.');
+  if(products.some(p=>p.isFree||isOwned(p.id)))return toast('Retirez les titres gratuits ou déjà achetés de votre sélection.');
+  const original=button?.textContent||'Mobile Money';
+  if(button){button.disabled=true;button.textContent='Chargement des moyens de paiement…';}
+  window.DPC_PAYMENT_IN_PROGRESS=true;
+  try{
+    const {data,error}=await DPC.functions.invoke('dpc-manual-payment',{body:{action:'get-config'}});
+    if(error||!Array.isArray(data?.methods)||!data.methods.length)throw new Error(data?.error||'Aucun moyen Mobile Money n’est actuellement disponible.');
+    const methods=data.methods;
+    const total=purchaseType==='vip'?10000:products.reduce((sum,p)=>sum+Number(p.promoPrice||p.price||0),0);
+    const overlay=document.createElement('div');
+    overlay.className='dpc-payment-modal';
+    overlay.id='dpcManualPaymentModal';
+    overlay.innerHTML=`<section class="dpc-payment-dialog" role="dialog" aria-modal="true" aria-labelledby="dpcManualPaymentTitle">
+      <header class="dpc-payment-head"><div><span class="kicker">PAIEMENT MOBILE MONEY</span><h2 id="dpcManualPaymentTitle">Confirmer votre paiement</h2></div><button type="button" class="dpc-payment-close" aria-label="Fermer">×</button></header>
+      <p class="dpc-payment-total">Montant à payer <strong>${money(total)}</strong></p>
+      <form id="dpcManualPaymentForm" class="dpc-payment-form">
+        <label>Moyen de paiement<select name="method" id="dpcManualMethod" required>${methods.map(m=>'<option value="'+esc(m.provider)+'">'+esc(m.display_name)+'</option>').join('')}</select></label>
+        <div class="dpc-payment-account" id="dpcManualAccount"></div>
+        <label>Référence de transaction (facultatif)<input name="reference" type="text" maxlength="120" placeholder="Référence affichée par votre opérateur"></label>
+        <label>Capture du paiement (obligatoire)<input name="proof" type="file" accept="image/jpeg,image/png,image/webp" required></label>
+        <p class="dpc-payment-help">Formats JPG, PNG ou WebP · 5 Mo maximum. Votre commande restera en attente jusqu’à la vérification par DPC.</p>
+        <p class="dpc-payment-status" id="dpcManualStatus" role="status" aria-live="polite"></p>
+        <button class="btn btn-primary btn-block" type="submit">Envoyer la preuve de paiement</button>
+      </form>
+    </section>`;
+    document.body.appendChild(overlay);
+    const form=overlay.querySelector('#dpcManualPaymentForm');
+    const select=overlay.querySelector('#dpcManualMethod');
+    const account=overlay.querySelector('#dpcManualAccount');
+    const status=overlay.querySelector('#dpcManualStatus');
+    const close=()=>{
+      overlay.remove();window.DPC_PAYMENT_IN_PROGRESS=false;
+      if(button&&button.isConnected){button.disabled=false;button.textContent=original;}
+    };
+    const updateAccount=()=>{
+      const m=methods.find(x=>x.provider===select.value)||methods[0];
+      account.innerHTML='<strong>'+esc(m.display_name)+'</strong><span>Numéro : <b>'+esc(m.account_number)+'</b></span><span>Titulaire : <b>'+esc(m.holder_name)+'</b></span>';
+    };
+    select.addEventListener('change',updateAccount);
+    updateAccount();
+    overlay.querySelector('.dpc-payment-close').addEventListener('click',close);
+    overlay.addEventListener('click',e=>{if(e.target===overlay)close();});
+    form.addEventListener('submit',async e=>{
+      e.preventDefault();
+      const file=form.elements.proof.files?.[0];
+      if(!file)return status.textContent='Ajoutez la capture du paiement.';
+      if(file.size>5*1024*1024)return status.textContent='La capture dépasse 5 Mo.';
+      if(!['image/jpeg','image/png','image/webp'].includes(file.type))return status.textContent='Format de fichier non accepté.';
+      const submit=form.querySelector('[type="submit"]');
+      submit.disabled=true;submit.textContent='Envoi de la preuve…';status.textContent='Enregistrement sécurisé de votre commande…';
+      try{
+        const base64=await new Promise((resolve,reject)=>{
+          const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||'').split(',')[1]||'');reader.onerror=()=>reject(new Error('Lecture de la capture impossible.'));reader.readAsDataURL(file);
+        });
+        const {data:result,error:submitError}=await DPC.functions.invoke('dpc-manual-payment',{body:{
+          action:'submit',method:select.value,product_ids:ids,purchase_type:purchaseType,
+          reference:String(form.elements.reference.value||'').trim(),proof_mime:file.type,proof_base64:base64
+        }});
+        if(submitError||!result?.ok)throw new Error(result?.error||submitError?.message||'Impossible d’enregistrer la preuve.');
+        if(clearCart){state.cart=[];persist();}
+        status.textContent='Preuve reçue. Votre paiement est en attente de vérification.';
+        toast('Commande envoyée. Accès activé après validation du paiement.');
+        close();
+        location.hash='#commandes';render();
+      }catch(err){
+        status.textContent=err?.message||'Envoi impossible. Réessayez.';
+        submit.disabled=false;submit.textContent='Réessayer l’envoi';
+      }
+    });
+  }catch(error){
+    window.DPC_PAYMENT_IN_PROGRESS=false;
+    if(button&&button.isConnected){button.disabled=false;button.textContent=original;}
+    toast(error?.message||'Paiement Mobile Money indisponible.');
+  }
+}
+
 document.addEventListener('click', async e => {
-  const t = e.target.closest('[data-add],[data-buy-now],[data-buy-vip],[data-free-claim],[data-free-claim-cart],[data-remove],[data-clear-cart],[data-saspay-pay],[data-invoice-print],[data-favorite],[data-filter],[data-artist],[data-pay],[data-clear],[data-offline],[data-toggle],[data-prev],[data-next],[data-track],[data-player-track],[data-player-prev],[data-player-next],[data-player-repeat],[data-player-shuffle],[data-player-open],[data-player-collapse],[data-player-minimize],[data-player-restore],[data-player-close],[data-player-play],[data-player-queue-toggle]');
+  const t = e.target.closest('[data-add],[data-buy-now],[data-buy-vip],[data-buy-manual],[data-manual-pay-cart],[data-free-claim],[data-free-claim-cart],[data-remove],[data-clear-cart],[data-saspay-pay],[data-invoice-print],[data-favorite],[data-filter],[data-artist],[data-pay],[data-clear],[data-offline],[data-toggle],[data-prev],[data-next],[data-track],[data-player-track],[data-player-prev],[data-player-next],[data-player-repeat],[data-player-shuffle],[data-player-open],[data-player-collapse],[data-player-minimize],[data-player-restore],[data-player-close],[data-player-play],[data-player-queue-toggle]');
   if (!t) return;
   if (t.dataset.buyNow !== undefined) return beginProductCheckout(t.dataset.buyNow,'normal',t);
   if (t.dataset.buyVip !== undefined) return beginProductCheckout(t.dataset.buyVip,'vip',t);
+  if (t.dataset.buyManual !== undefined) return beginManualPayment([t.dataset.buyManual],t.dataset.purchaseType||'normal',t);
+  if (t.dataset.manualPayCart !== undefined) return beginManualPayment(state.cart.filter(id=>!isOwned(id)&&!pid(id)?.isFree), 'normal',t,true);
   if (t.dataset.freeClaim !== undefined) return claimFreeProducts([t.dataset.freeClaim],t);
   if (t.dataset.freeClaimCart !== undefined) return claimFreeProducts(state.cart.filter(id=>pid(id)?.isFree),t);
   if (t.dataset.add !== undefined) return addToCart(t.dataset.add);
