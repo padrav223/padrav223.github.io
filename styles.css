@@ -3905,3 +3905,57 @@ body #app .library-tools *,
 body #app .library-summary *{
   box-shadow:none!important;
 }
+
+
+/* DPC v7.85 — audit final des contrastes de la bibliothèque sur mobile et desktop. */
+body #app .library-page,
+body #app [class^="library-"],
+body #app [class*=" library-"],
+body #app [class*=" library-"] * {
+  color:#f2f2f2!important;
+  border-color:#383838!important;
+}
+body #app .library-page,
+body #app [class^="library-"],
+body #app [class*=" library-"] {
+  background-color:#151515!important;
+  box-shadow:none!important;
+}
+body #app .library-page input,
+body #app .library-page select,
+body #app .library-page textarea,
+body #app [class*="library-search"] input,
+body #app [class*="library-tools"] input,
+body #app [class*="library-filter"] {
+  background:#202020!important;
+  background-color:#202020!important;
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+  border:1px solid #454545!important;
+  color-scheme:dark!important;
+}
+body #app .library-page input::placeholder,
+body #app [class*="library-search"] input::placeholder {
+  color:#aaa!important;-webkit-text-fill-color:#aaa!important;opacity:1!important;
+}
+body #app [class*="library-play"],
+body #app [class*="library-filter"][aria-pressed="true"] {
+  background:#f15a24!important;background-color:#f15a24!important;
+  color:#fff!important;-webkit-text-fill-color:#fff!important;border-color:#f15a24!important;
+}
+body #app [class*="library-offline"] {
+  background:#21150f!important;background-color:#21150f!important;
+  color:#ff9a63!important;-webkit-text-fill-color:#ff9a63!important;border-color:#59331f!important;
+}
+body #app .library-page .muted,
+body #app .library-page small,
+body #app .library-page .meta,
+body #app [class*="library-row"] .info span,
+body #app [class*="library-row"] .info small {
+  color:#b8b8b8!important;-webkit-text-fill-color:#b8b8b8!important;
+}
+body #app .library-page img,
+body #app [class*="library-thumb"] img,
+body #app [class*="library-cover"] img {
+  background:#101010!important;
+}
