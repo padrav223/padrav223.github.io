@@ -8,6 +8,7 @@ on:
       - 'portailbase23/admin.js'
       - 'index.html'
       - 'styles.css'
+      - 'styles.css'
       - '.github/workflows/validate-dpc.yml'
   pull_request:
     paths:
@@ -39,4 +40,4 @@ jobs:
           grep -q "name = 'compte'" app.js
           grep -q "Activer hors connexion" app.js
           grep -q "dpc-admin-users" portailbase23/admin.js
-          grep -q "dpc-v7.61-20261219-noir-orange1" service-worker.js
+          grep -q "dpc-v7.62-20261219-artistes-fix2" service-worker.js
