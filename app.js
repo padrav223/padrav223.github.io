@@ -1758,7 +1758,7 @@ async function loadDpcAdvertisements(){
   store.set('dpc_advertisements_cache',nextAds);
   if(changed&&currentRoute().name==='accueil')render({preserveScroll:true,scrollY:window.scrollY});
 }
-async function loadDpcCatalog(){
+async function loadDpcCatalog(options={}){
   if(!DPC) return;
   const now=new Date().toISOString();
   const [catalogResult,promoResult]=await Promise.all([DPC.from('products').select('id,product_type,title,artist_name,description,price_xof,is_free,cover_path,is_published,sales_count,created_at').eq('is_published',true).order('created_at',{ascending:false}),DPC.from('promotions').select('id,product_id,title,discount_type,discount_value,starts_at,ends_at,popup_enabled,popup_message,popup_frequency').eq('is_active',true).lte('starts_at',now).gt('ends_at',now)]);
@@ -1774,7 +1774,7 @@ async function loadDpcCatalog(){
     CATALOG=next;
     store.set('dpc_catalog_cache',next);
     if(state.owned.length)queueOwnedPlayer();
-    if(changed && ['accueil','boutique','bibliotheque','lecteur'].includes(currentRoute().name)){
+    if(changed && !options.silentUI && ['accueil','boutique','bibliotheque','lecteur'].includes(currentRoute().name)){
       const y=window.scrollY, activeId=document.activeElement?.id;
       const selectionStart=document.activeElement?.selectionStart, selectionEnd=document.activeElement?.selectionEnd;
       render();window.scrollTo({top:y,behavior:'instant'});
@@ -1892,11 +1892,11 @@ let dpcCatalogRefreshBusy=false;
 async function refreshDpcCatalogSafely(){
   if(!DPC||dpcCatalogRefreshBusy||document.visibilityState!=='visible')return;
   const active=document.activeElement, audio=document.getElementById('dpcAudio');
-  if((active&&(/^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName)||active.isContentEditable))||(audio&&!audio.paused))return;
-  const route=currentRoute().name;
-  if(!['accueil','boutique'].includes(route))return;
+  // Synchronisation réseau en arrière-plan : ne remplace jamais l'écran affiché.
+  if((active&&(/^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName)||active.isContentEditable))||
+     (audio&&!audio.paused)||window.DPC_PAYMENT_IN_PROGRESS)return;
   dpcCatalogRefreshBusy=true;
-  try{await loadDpcCatalog();}
+  try{await loadDpcCatalog({silentUI:true});}
   catch(error){console.warn('Actualisation silencieuse du catalogue DPC :',error);}
   finally{dpcCatalogRefreshBusy=false;}
 }
@@ -1937,68 +1937,21 @@ if(DPC){
     if(new URLSearchParams(location.search).get('source')==='pwa' && currentRoute().name==='compte')location.hash='#accueil';
     render();setTimeout(refreshDpcCatalogSafely,0);
   });
-  setInterval(refreshDpcCatalogSafely,15000);
+  setInterval(refreshDpcCatalogSafely,10000);
   setInterval(()=>{if(window.DPC_USER)dpcTouchActivity().catch(error=>console.warn('Présence DPC :',error));},5*60*1000);
 }else{dpcBootstrapping=false;render();}
 
-/* Mises à jour PWA : récupérer le worker récent puis l'activer uniquement
-   lorsque l'utilisateur peut être rechargé sans perdre une action en cours. */
+/* Vérification PWA en arrière-plan : aucun rechargement de page automatique.
+   Les nouveaux fichiers sont téléchargés par le service worker et prendront effet
+   lors d'une prochaine ouverture volontaire de l'application. */
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')){
-  let dpcWaitingWorker=null, dpcReloadAfterUpdate=false, dpcReloadScheduled=false;
-  const dpcCanApplyUpdate=()=>{
-    const audio=document.getElementById('dpcAudio');
-    const active=document.activeElement;
-    const editing=active && (/^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName)||active.isContentEditable);
-    const login=document.getElementById('loginForm'), signup=document.getElementById('signupForm');
-    const profile=document.getElementById('profileForm');
-    const file=document.getElementById('avatarFile');
-    const paymentBusy=!!window.DPC_PAYMENT_IN_PROGRESS;
-    return !editing && !(audio&&!audio.paused) && !login && !signup &&
-      !(profile&&!profile.hidden) && !(file&&file.files&&file.files.length) && !paymentBusy;
-  };
-  const dpcApplyWaitingUpdate=()=>{
-    if(!dpcWaitingWorker || !dpcCanApplyUpdate())return;
-    dpcReloadAfterUpdate=true;
-    dpcWaitingWorker.postMessage({type:'DPC_SKIP_WAITING'});
-    dpcWaitingWorker=null;
-  };
-  navigator.serviceWorker.addEventListener('controllerchange',()=>{
-    if(!dpcReloadAfterUpdate || dpcReloadScheduled)return;
-    if(dpcCanApplyUpdate()){
-      dpcReloadScheduled=true;
-      location.reload();
-    }
-  });
-  const dpcCheckSafeReload=()=>{
-    if(dpcReloadAfterUpdate && !dpcReloadScheduled && dpcCanApplyUpdate()){
-      dpcReloadScheduled=true;
-      location.reload();
-    }
-    if(dpcWaitingWorker)dpcApplyWaitingUpdate();
-  };
   window.addEventListener('load',()=>{
     navigator.serviceWorker.register('./service-worker.js',{updateViaCache:'none'}).then(reg=>{
       const inspect=()=>{
-        if(document.visibilityState!=='visible')return;
-        reg.update().catch(()=>{});
-        if(reg.waiting){dpcWaitingWorker=reg.waiting;dpcApplyWaitingUpdate();}
+        if(document.visibilityState==='visible')reg.update().catch(()=>{});
       };
-      if(reg.waiting){dpcWaitingWorker=reg.waiting;dpcApplyWaitingUpdate();}
-      reg.addEventListener('updatefound',()=>{
-        const installing=reg.installing;
-        if(!installing)return;
-        installing.addEventListener('statechange',()=>{
-          if(installing.state==='installed' && navigator.serviceWorker.controller){
-            dpcWaitingWorker=reg.waiting||installing;
-            dpcApplyWaitingUpdate();
-          }
-        });
-      });
-      setTimeout(inspect,2000);
-      setInterval(()=>{inspect();dpcCheckSafeReload();},15000);
-      window.addEventListener('focus',dpcCheckSafeReload);
-      document.addEventListener('visibilitychange',dpcCheckSafeReload);
-      window.addEventListener('pageshow',dpcCheckSafeReload);
+      inspect();
+      setInterval(inspect,10000);
     }).catch(error=>console.warn('DELIVREPARCHRIST : vérification des mises à jour indisponible.',error));
   });
 }
