@@ -924,20 +924,23 @@ function updateLibraryView(selected){
 }
 function render(options={}){
   let {name, id} = currentRoute();
-  document.body.classList.toggle('auth-view', !window.DPC_USER);
-  document.body.classList.toggle('auth-page', !window.DPC_USER && name==='compte');
-  document.body.classList.toggle('auth-home-view', !window.DPC_USER && name==='accueil');
-  document.body.classList.toggle('dpc-home-page', name==='accueil');
-  // Mode visiteur : découverte en lecture seule (accueil, boutique, fiches produit).
-  // Les espaces personnels et actions réservées restent derrière l'authentification.
-  if (!window.DPC_USER && !['accueil','boutique','produit','compte','apropos','support','mentions','confidentialite'].includes(name)) {
-    if (dpcAuthReady) location.hash = '#accueil';
-    name = 'accueil'; id = undefined;
+  // DPC : aucune page du catalogue ou espace public n'est accessible avant connexion.
+  // Un visiteur arrive toujours sur l'écran de connexion / création de compte.
+  if (!window.DPC_USER) {
+    if (dpcAuthReady && name !== 'compte') location.hash = '#compte';
+    name = 'compte'; id = undefined;
   }
+  document.body.classList.toggle('auth-view', !window.DPC_USER);
+  document.body.classList.toggle('auth-page', !window.DPC_USER);
+  document.body.classList.toggle('auth-home-view', false);
+  document.body.classList.toggle('dpc-home-page', !!window.DPC_USER && name==='accueil');
   const notificationBell=document.getElementById('dpcNotificationBell');if(notificationBell)notificationBell.hidden=!window.DPC_USER;
+  const infoMenuButton=document.getElementById('dpcMenuToggle');if(infoMenuButton)infoMenuButton.hidden=!window.DPC_USER;
+  const footer=document.querySelector('.footer');if(footer)footer.hidden=!window.DPC_USER;
   updateDpcNotificationBell();
   const mobileNav = document.querySelector('.mobile-nav');
   if (mobileNav) {
+    mobileNav.hidden = !window.DPC_USER;
     mobileNav.classList.toggle('is-authenticated', !!window.DPC_USER);
     mobileNav.querySelectorAll('[data-auth-only]').forEach(item => { item.hidden = !window.DPC_USER; });
   }
@@ -1336,7 +1339,10 @@ const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platfo
 const isStandalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 let installPromptAvailable = false;
 
+let dpcInstallSetupDone=false;
 function setupInstall(){
+  if(!window.DPC_USER||dpcInstallSetupDone)return;
+  dpcInstallSetupDone=true;
   const modal = $('#installBox');
   const title = $('#installTitle');
   const text = $('#installText');
@@ -1557,7 +1563,7 @@ async function syncDpcSessionInternal(){
   window.DPC_USER = session?.user || null;
   dpcAuthReady = true;
 
-  if(window.DPC_USER){const uid=window.DPC_USER.id;const [pr,pu,fa,ll]=await Promise.all([DPC.from('profiles').select('full_name,phone,avatar_url').eq('id',uid).maybeSingle(),DPC.from('purchases').select('product_id').eq('user_id',uid),DPC.from('favorite_products').select('product_id').eq('user_id',uid),DPC.from('dpc_loyalty_ledger').select('points').eq('user_id',uid)]);state.profile=pr.data||null;state.loyaltyPoints=ll.error?state.loyaltyPoints:(ll.data||[]).reduce((sum,row)=>sum+Number(row.points||0),0);state.owned=pu.error?store.get('dpc_owned',state.owned):(pu.data||[]).map(x=>x.product_id);state.cart=state.cart.filter(id=>!isOwned(id));persist();state.favorites=fa.error?store.get('dpc_favorites',state.favorites):[...new Set([...(fa.data||[]).map(x=>String(x.product_id)),...store.get('dpc_favorites',[]).map(String)])];await refreshDpcOfflineProducts();if(!state.owned.length){clearPersistentPlayer();dpcAutoPlayerKey=null;}else queueOwnedPlayer();}else{clearPersistentPlayer();dpcAutoPlayerKey=null;state.profile=null;state.owned=[];state.favorites=[];state.loyaltyPoints=0;}const profileForm=document.getElementById('profileForm');if(!profileForm||profileForm.hidden)render();if(!dpcBootstrapping && (!profileForm||profileForm.hidden))render();if(window.DPC_USER){loadDpcNotifications();setTimeout(maybePromptPushOnboarding,900);}else{dpcNotificationRows=[];updateDpcNotificationBell();dpcNotificationPanelOpen=false;renderDpcNotificationPanel();}
+  if(window.DPC_USER){const uid=window.DPC_USER.id;const [pr,pu,fa,ll]=await Promise.all([DPC.from('profiles').select('full_name,phone,avatar_url').eq('id',uid).maybeSingle(),DPC.from('purchases').select('product_id').eq('user_id',uid),DPC.from('favorite_products').select('product_id').eq('user_id',uid),DPC.from('dpc_loyalty_ledger').select('points').eq('user_id',uid)]);state.profile=pr.data||null;state.loyaltyPoints=ll.error?state.loyaltyPoints:(ll.data||[]).reduce((sum,row)=>sum+Number(row.points||0),0);state.owned=pu.error?store.get('dpc_owned',state.owned):(pu.data||[]).map(x=>x.product_id);state.cart=state.cart.filter(id=>!isOwned(id));persist();state.favorites=fa.error?store.get('dpc_favorites',state.favorites):[...new Set([...(fa.data||[]).map(x=>String(x.product_id)),...store.get('dpc_favorites',[]).map(String)])];await refreshDpcOfflineProducts();if(!state.owned.length){clearPersistentPlayer();dpcAutoPlayerKey=null;}else queueOwnedPlayer();}else{clearPersistentPlayer();dpcAutoPlayerKey=null;state.profile=null;state.owned=[];state.favorites=[];state.loyaltyPoints=0;}const profileForm=document.getElementById('profileForm');if(!profileForm||profileForm.hidden)render();if(!dpcBootstrapping && (!profileForm||profileForm.hidden))render();if(window.DPC_USER){setupInstall();loadDpcNotifications();setTimeout(maybePromptPushOnboarding,900);}else{dpcNotificationRows=[];updateDpcNotificationBell();dpcNotificationPanelOpen=false;renderDpcNotificationPanel();}
 }
 function syncDpcSession(){
   if(dpcSessionSyncPromise)return dpcSessionSyncPromise;
