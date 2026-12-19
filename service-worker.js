@@ -1,10 +1,10 @@
-const CACHE = 'dpc-v7.84-shop-heading-removed';
+const CACHE = 'dpc-v7.85-dark-library-audit';
 const SHELL = [
-  './', './index.html', './styles.css?v=20261219-dark-v7.83-restore-social-buttons', './app.js?v=20261219-dark-v7.83-restore-social-buttons',
+  './', './index.html', './styles.css?v=20261219-v7.85-dark-library-audit', './app.js?v=20261219-v7.85-dark-library-audit',
   './supabase-config.js', './manifest.webmanifest?v=20261218-favorite-cover-position1',
   './assets/logo-delivreparchrist.jpg', './assets/family-auth.jpg',
   './assets/cover-adoration.jpg', './assets/cover-louange.jpg', './assets/cover-fidele.jpg', './assets/cover-mafoi.jpg',
-  './assets/dpc-notification-logo.svg?v=20261218-favorite-cover-position1'
+  './assets/dpc-notification-logo.svg?v=20261219-v7.85-dark-library-audit'
 ];
 const CORE_PATHS = new Set(['/','/index.html','/app.js','/styles.css','/manifest.webmanifest','/supabase-config.js']);
 
