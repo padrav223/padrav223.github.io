@@ -3439,3 +3439,62 @@ html,body{background:#080808!important;color:#f5f5f5!important}
 .order-status-refunded{background:#252b45;color:#b8c5ff}
 .order-review-note{margin:0;padding:10px 12px;border-radius:10px;background:#2b2020;color:#ffb3a8;font-size:13px}
 .order-invoice-link{justify-self:start}
+
+
+/* DPC — thème noir uniforme sur toutes les pages et tous les panneaux. */
+:root{color-scheme:dark!important;--bg:#080808!important;--panel:#151515!important;--panel2:#202020!important;--line:#383838!important;--white:#f5f5f5!important;--text:#f5f5f5!important;--muted:#b8b8b8!important}
+html,body,body.auth-view{background:#080808!important;color:#f5f5f5!important}
+#app,#app main,#app .page,#app .page-content,#app .page-top,#app .content,
+#app .detail,#app .detail-single,#app .reviews-section,#app .review-form,
+#app .tracks-section,#app .tracks,#app .list,#app .grid,#app .library-page,
+#app .library-section,#app .orders-list,#app .invoice-list,#app .account-page,
+#app .account-content,#app .profile-fields,#app .profile-form,#app .support-page,
+#app .support-form,#app .support-ticket-card,#app .support-message,
+#app .cart-items,#app .cart-summary,#app .cart-item-row,#app .invoice-card,
+#app .account-panel,#app .account-profile-panel,#app .account-tab-panel,
+#app .account-shortcut,#app .library-row,#app .library-summary,
+#app .review-item,#app .order-card,#app .notice,#app .empty,
+#app .info-block,#app .team-member,#app .player-panel,#app .full-player-panel,
+#app .dpc-notification-panel,#app .dpc-notification-sheet{
+ background-color:#151515!important;color:#f2f2f2!important;border-color:#383838!important;
+}
+#app :is(h1,h2,h3,h4,h5,h6,p,span,b,strong,small,label,legend,li,dt,dd,
+.product-title,.product-artist,.artist-name,.desc,.lead,.meta,.muted,
+.info,.info b,.info span,.review-item p,.review-form h3,.review-form label,
+.account-identity,.account-section-title,.account-count,.order-card-items,
+.order-card-top h2,.invoice-card,.library-row,.cart-item-info){
+ color:#f1f1f1!important;
+}
+#app :is(.muted,.meta,.lead,.product-artist,.artist-name,.review-form label,
+.shop-intro p,.shop-results-head span,.account-summary-note,.profile-edit-intro,
+.invoice-card-items,.order-card-bottom span){color:#b8b8b8!important}
+#app :is(input,textarea,select,option){
+ background:#191919!important;background-color:#191919!important;color:#fff!important;
+ -webkit-text-fill-color:#fff!important;border:1px solid #454545!important;color-scheme:dark!important;
+}
+#app :is(input,textarea,select)::placeholder{color:#aaa!important;-webkit-text-fill-color:#aaa!important;opacity:1!important}
+#app .review-form,#app .review-form textarea,#app #reviewComment{background:#191919!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+#app :is(.product,.shop-card-meta,.shop-card-bottom,.product-meta,.row,.library-row,
+.account-panel,.account-shortcut,.invoice-card,.auth-card,.info-block,.team-member,
+.support-ticket-card,.cart-item-row,.player-panel,.full-player-panel,.review-item,
+.dpc-notification-panel,.dpc-notification-sheet,.dpc-promo-modal,.order-card){
+ background:#151515!important;color:#f5f5f5!important;border-color:#383838!important;
+}
+#app :is(.btn-ghost,.chip,.filter,.account-tab,.auth-tab,.library-filter,.library-tools,
+.library-actions,.account-page-tabs,.shop-filters .filter){
+ background:#222!important;color:#f2f2f2!important;border-color:#444!important;
+}
+#app :is(.btn-primary,.add-button,.filter[aria-pressed="true"],.auth-tab.active,
+.auth-tab.is-active,.account-tab.is-active){background:#f15a24!important;color:#fff!important;border-color:#f15a24!important}
+#app .btn-vip{background:linear-gradient(110deg,#8c6415,#d5a83b)!important;color:#17120a!important;border:1px solid #f3d37b!important;font-weight:850!important}
+#app .dpc-purchase-actions{display:grid;grid-template-columns:1fr;gap:7px;width:100%;min-width:0}
+#app .dpc-purchase-actions .btn{width:100%;min-width:0;min-height:40px;height:auto;white-space:normal;line-height:1.2;padding:8px 9px}
+#app .detail-purchase-actions{max-width:520px}
+#app a{color:#ff8748}
+#app .owned-label{background:#14251b!important;color:#83dfa5!important;border-color:#28543b!important}
+#app .notice{background:#202020!important;border-color:#414141!important}
+.site-header,.site-header .bar,.footer,.mobile-nav{background:#050505!important;color:#f5f5f5!important;border-color:#303030!important}
+.site-header .icon-btn svg,.mobile-nav a svg{stroke:#ff6a2a!important;color:#ff6a2a!important}
+.mobile-nav a{color:#dedede!important}
+.mobile-nav a.active,.mobile-nav a[aria-current="page"]{color:#fff!important}
+@media(max-width:420px){#app .dpc-purchase-actions .btn{font-size:11px;padding-inline:6px}}
