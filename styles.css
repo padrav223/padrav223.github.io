@@ -4483,3 +4483,33 @@ html body #app .library-page .library-section[data-library-section="single"] .li
   background:transparent!important;background-color:transparent!important;
   box-shadow:none!important;border-radius:0!important;
 }
+
+
+/* V8.02 — Ma bibliothèque : noir réel sur toutes les surfaces, sans gris hérité. */
+html body #app .library-page,
+html body #app .library-page *:not(img):not(svg):not(path),
+html body #app .library-page *::before,
+html body #app .library-page *::after{
+  background-color:#000!important;
+  background-image:none!important;
+  box-shadow:none!important;
+}
+html body #app .library-page .library-search,
+html body #app .library-page .library-tools,
+html body #app .library-page .library-filters,
+html body #app .library-page .library-summary,
+html body #app .library-page .library-section,
+html body #app .library-page .library-list,
+html body #app .library-page .library-row,
+html body #app .library-page .library-empty-inline{
+  background:#000!important;background-color:#000!important;
+}
+html body #app .library-page input,
+html body #app .library-page select,
+html body #app .library-page textarea,
+html body #app .library-page button{
+  background-color:#000!important;color:#fff!important;
+}
+html body #app .library-page .library-filter[aria-pressed="true"]{
+  color:#ff8a50!important;border-bottom:2px solid #f15a24!important;
+}
