@@ -9,6 +9,7 @@ const SHELL = [
 const CORE_PATHS = new Set(['/','/index.html','/app.js','/styles.css','/manifest.webmanifest','/supabase-config.js']);
 
 self.addEventListener('install', event => {
+  self.skipWaiting();
   event.waitUntil((async()=>{
     const cache=await caches.open(CACHE);
     await Promise.all(SHELL.map(async path=>{
