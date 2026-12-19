@@ -3760,3 +3760,22 @@ body #app .cover,body #app .thumb{background-color:#101010!important}
 .site-header,.site-header .bar,.footer,.mobile-nav{background:#050505!important;color:#f5f5f5!important;border-color:#303030!important}
 .site-header .icon-btn svg,.mobile-nav a svg{stroke:#ff6a2a!important;color:#ff6a2a!important}
 .mobile-nav a{color:#dedede!important}
+
+
+/* DPC — fenêtre de paiement Mobile Money, cohérente avec le thème sombre. */
+.dpc-payment-modal{position:fixed;inset:0;z-index:10020;display:grid;place-items:center;padding:14px;background:rgba(0,0,0,.82);backdrop-filter:blur(7px)}
+.dpc-payment-dialog{width:min(100%,520px);max-height:calc(100dvh - 28px);overflow:auto;padding:20px;border:1px solid #3b3b3b;border-radius:18px;background:#151515;color:#f5f5f5;box-shadow:0 22px 70px #000b}
+.dpc-payment-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
+.dpc-payment-head h2{margin-top:5px;color:#fff;font-size:21px}
+.dpc-payment-close{width:38px;height:38px;flex:0 0 38px;border-radius:50%;background:#242424;color:#fff;font-size:26px;line-height:1}
+.dpc-payment-total{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 14px;border:1px solid #3b3028;border-radius:12px;background:#21150f;color:#ddd}
+.dpc-payment-total strong{color:#ff9a63;font-size:19px}
+.dpc-payment-form{display:grid;gap:13px;margin-top:16px}
+.dpc-payment-form label{display:grid;gap:7px;color:#eee;font-size:13px;font-weight:700}
+.dpc-payment-form input,.dpc-payment-form select{width:100%;min-width:0;min-height:46px;padding:10px 12px;border:1px solid #454545;border-radius:10px;background:#1b1b1b;color:#fff;color-scheme:dark;font:inherit}
+.dpc-payment-form input[type=file]{padding:8px;font-size:12px}
+.dpc-payment-account{display:grid;gap:5px;padding:13px;border:1px solid #383838;border-radius:12px;background:#202020;color:#f1f1f1;font-size:13px}
+.dpc-payment-account>strong{color:#ff9a63;font-size:15px}
+.dpc-payment-account b{color:#fff}
+.dpc-payment-help,.dpc-payment-status{margin:0;color:#b8b8b8;font-size:12px;line-height:1.5}
+.dpc-payment-status{min-height:18px;color:#ffb18c}
