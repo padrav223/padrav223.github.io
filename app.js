@@ -244,7 +244,7 @@ function pageLibrary(){
     const current=String(dpcCurrentProductId)===String(p.id)&&!!dpcQueue.length;
     const isPlaying=current&&activeAudio&&!activeAudio.paused;
     const downloaded=state.offline.some(x=>String(x)===String(p.id));
-    return '<div class="row library-row" data-library-item data-library-search="'+esc((p.title+' '+p.artist).toLocaleLowerCase('fr'))+'">'+thumb(p)+'<div class="info"><b>'+esc(p.title)+'</b><span>'+esc(p.artist)+'</span><small class="offline-state">'+(downloaded?'Disponible sur cet appareil':'Écoute en ligne')+'</small></div><div class="library-actions"><a class="library-play'+(isPlaying?' is-playing':'')+'" href="#lecteur/'+p.id+'" aria-label="'+(isPlaying?'En écoute : ':'Écouter ')+esc(p.title)+'"><span aria-hidden="true">'+(isPlaying?'♫':'▶')+'</span> Écouter</a><button class="library-offline-btn" type="button" data-offline="'+p.id+'">'+(downloaded?'Retirer':'Télécharger')+'</button></div></div>';
+    return '<div class="row library-row" data-library-item data-library-search="'+esc((p.title+' '+p.artist).toLocaleLowerCase('fr'))+'">'+thumb(p)+'<div class="info"><b>'+esc(p.title)+'</b><span>'+esc(p.artist)+'</span><small class="offline-state">'+(downloaded?'Disponible sur cet appareil':'Écoute en ligne')+'</small></div><div class="library-actions"><a class="library-play'+(isPlaying?' is-playing':'')+'" href="#lecteur/'+p.id+'" aria-label="'+(isPlaying?'En écoute : ':'Écouter ')+esc(p.title)+'"><span aria-hidden="true">'+(isPlaying?'♫':'▶')+'</span> Écouter</a><button class="library-offline-btn" type="button" data-offline="'+p.id+'">'+(downloaded?'Retirer de cet appareil':'Activer hors connexion')+'</button></div></div>';
   }).join('')+'</div>':'<div class="library-empty-inline">Aucun contenu dans cette catégorie pour le moment.</div>';
   const empty='<div class="empty library-empty"><div class="ico">♫</div><h2>Votre bibliothèque vous attend</h2><p>Les albums et singles achetés apparaîtront ici. Découvrez les artistes et vos premières musiques.</p><a class="btn btn-primary" href="#boutique">Découvrir la musique</a></div>';
   const favHtml=favs.length?'<div class="list library-list">'+favs.map(p=>'<div class="row library-row" data-library-item data-library-search="'+esc((p.title+' '+p.artist).toLocaleLowerCase('fr'))+'">'+thumb(p)+'<div class="info"><b>'+esc(p.title)+'</b><span>'+esc(p.artist)+'</span><a class="link" href="#produit/'+p.id+'">Voir le titre</a></div><button class="favorite-btn" type="button" data-favorite="'+p.id+'" aria-pressed="true" aria-label="Retirer des favoris">♥</button></div>').join('')+'</div>':'<div class="library-empty-inline">Ajoutez des titres à vos favoris depuis la boutique pour les retrouver ici.</div>';
@@ -461,7 +461,7 @@ async function downloadDpcProductOffline(productId,button){
     const key=await getDpcOfflineKey(uid),product=pid(productId);let saved=0;
     for(let i=0;i<tracks.length;i++){
       const track=tracks[i];
-      if(button)button.textContent='Téléchargement '+(i+1)+'/'+tracks.length+'…';
+      if(button)button.textContent='Préparation hors connexion '+(i+1)+'/'+tracks.length+'…';
       const grant=await DPC.functions.invoke('dpc-audio-stream',{body:{action:'create',track_id:track.id}});
       if(grant.error||!grant.data?.stream_url)throw new Error('Le serveur n’a pas autorisé le téléchargement de '+(track.title||'la piste')+'.');
       const response=await fetch(grant.data.stream_url,{method:'GET',cache:'no-store',credentials:'omit'});
@@ -480,7 +480,7 @@ async function downloadDpcProductOffline(productId,button){
     state.offline=await dpcOfflineProductIds(uid);persist();
     toast(saved+' piste(s) enregistrée(s) dans cet appareil. Écoute hors connexion activée.');
     render();
-  }catch(error){console.error('Téléchargement hors connexion :',error);toast(error.message||'Téléchargement impossible.');if(button){button.disabled=false;button.textContent=state.offline.includes(String(productId))?'Retirer du téléphone':'Télécharger';}}
+  }catch(error){console.error('Préparation hors connexion :',error);toast(error.message||'Téléchargement impossible.');if(button){button.disabled=false;button.textContent=state.offline.includes(String(productId))?'Retirer de cet appareil':'Activer hors connexion';}}
 }
 async function loadOfflinePlayerTracks(productId,host){
   const uid=window.DPC_USER?.id;if(!uid)return false;
@@ -488,7 +488,7 @@ async function loadOfflinePlayerTracks(productId,host){
     const records=await getDpcOfflineRecords(uid,productId);
     const allowed=records.filter(x=>isOwned(x.productId));
     if(!allowed.length){
-      if(host)host.innerHTML='<div class="empty"><h2>Aucune musique disponible hors connexion</h2><p>Téléchargez d’abord cette musique depuis votre bibliothèque lorsque vous avez Internet.</p></div>';
+      if(host)host.innerHTML='<div class="empty"><h2>Aucune musique disponible hors connexion</h2><p>Activez d’abord l’écoute hors connexion depuis votre bibliothèque lorsque vous avez Internet.</p></div>';
       return false;
     }
     allowed.sort((a,b)=>Number(a.trackNumber)-Number(b.trackNumber));
