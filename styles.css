@@ -3840,3 +3840,68 @@ body #app .cover,body #app .thumb{background-color:#101010!important}
   box-shadow:none!important;
   color:#ff8748!important;
 }
+
+/* DPC v7.82 — bibliothèque : suppression des surfaces blanches résiduelles. */
+body #app .library-hero,
+body #app .library-summary,
+body #app .library-tools,
+body #app .library-search,
+body #app .library-filters,
+body #app .library-section,
+body #app .library-list,
+body #app .library-row,
+body #app .library-empty,
+body #app .library-empty-inline,
+body #app .library-row .info,
+body #app .library-row .library-actions{
+  background:#151515!important;
+  background-color:#151515!important;
+  color:#f5f5f5!important;
+  border-color:#383838!important;
+  box-shadow:none!important;
+}
+body #app .library-search input,
+body #app .library-tools input,
+body #app .library-row button,
+body #app .library-row a,
+body #app .library-filter{
+  background:#202020!important;
+  background-color:#202020!important;
+  color:#f5f5f5!important;
+  -webkit-text-fill-color:#f5f5f5!important;
+  border-color:#454545!important;
+}
+body #app .library-filter[aria-pressed="true"],
+body #app .library-row .library-play{
+  background:#f15a24!important;
+  background-color:#f15a24!important;
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+  border-color:#f15a24!important;
+}
+body #app .library-row .library-offline-btn{
+  background:#222!important;color:#ff9a63!important;
+  -webkit-text-fill-color:#ff9a63!important;border:1px solid #59331f!important;
+}
+body #app .library-row .thumb,
+body #app .library-row .thumb-image,
+body #app .library-empty .ico{
+  background:#101010!important;
+}
+body #app .library-row .info b,
+body #app .library-row .info span,
+body #app .library-row .info small,
+body #app .library-section h2,
+body #app .library-section p,
+body #app .library-hero h1,
+body #app .library-hero p{
+  color:#f1f1f1!important;
+  -webkit-text-fill-color:#f1f1f1!important;
+}
+body #app .library-row .info span,
+body #app .library-row .info small{color:#b8b8b8!important;-webkit-text-fill-color:#b8b8b8!important}
+body #app .library-row *,
+body #app .library-tools *,
+body #app .library-summary *{
+  box-shadow:none!important;
+}
