@@ -936,6 +936,7 @@ function render(options={}){
   document.body.classList.toggle('dpc-home-page', !!window.DPC_USER && name==='accueil');
   const notificationBell=document.getElementById('dpcNotificationBell');if(notificationBell)notificationBell.hidden=!window.DPC_USER;
   const infoMenuButton=document.getElementById('dpcMenuToggle');if(infoMenuButton)infoMenuButton.hidden=!window.DPC_USER;
+  const infoMenu=document.getElementById('dpcInfoMenu');if(infoMenu)infoMenu.hidden=!window.DPC_USER;
   const footer=document.querySelector('.footer');if(footer)footer.hidden=!window.DPC_USER;
   updateDpcNotificationBell();
   const mobileNav = document.querySelector('.mobile-nav');
