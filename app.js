@@ -131,7 +131,7 @@ function card(p, home=false){
     <div class="product-meta ${home?'':'shop-card-meta'}">
       <a class="product-title" href="#produit/${p.id}">${esc(p.title)}</a>
       <div class="product-artist">${esc(p.artist)}</div>
-      ${home ? '' : '<div class="shop-card-bottom"><div class="product-controls">'+(window.DPC_USER?actionFor(p):'<a class="btn btn-ghost card-main-action" href="#produit/'+p.id+'">Découvrir</a>')+'</div></div>'}
+      ${home ? '<div class="product-foot"><span class="price">'+priceHTML(p)+'</span><span class="product-sales">'+Number(p.salesCount||0)+' achat(s)</span></div>' : '<div class="shop-card-bottom"><div class="product-controls">'+(window.DPC_USER?actionFor(p):'<a class="btn btn-ghost card-main-action" href="#produit/'+p.id+'">Découvrir</a>')+'</div></div>'}
     </div>
   </article>`;
 }
