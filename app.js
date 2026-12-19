@@ -924,24 +924,26 @@ function updateLibraryView(selected){
 }
 function render(options={}){
   let {name, id} = currentRoute();
-  // DPC : aucune page du catalogue ou espace public n'est accessible avant connexion.
-  // Un visiteur arrive toujours sur l'écran de connexion / création de compte.
-  if (!window.DPC_USER) {
+  // Visiteurs : accueil, boutique et fiches produits restent consultables.
+  // Les espaces personnels, achats et fonctions protégées exigent une connexion.
+  const publicGuestRoutes = ['accueil','boutique','produit','apropos','mentions','confidentialite'];
+  if (!window.DPC_USER && !publicGuestRoutes.includes(name)) {
     if (dpcAuthReady && name !== 'compte') location.hash = '#compte';
     name = 'compte'; id = undefined;
   }
-  document.body.classList.toggle('auth-view', !window.DPC_USER);
-  document.body.classList.toggle('auth-page', !window.DPC_USER);
+  const guestAuthScreen = !window.DPC_USER && name === 'compte';
+  document.body.classList.toggle('auth-view', guestAuthScreen);
+  document.body.classList.toggle('auth-page', guestAuthScreen);
   document.body.classList.toggle('auth-home-view', false);
-  document.body.classList.toggle('dpc-home-page', !!window.DPC_USER && name==='accueil');
+  document.body.classList.toggle('dpc-home-page', name==='accueil');
   const notificationBell=document.getElementById('dpcNotificationBell');if(notificationBell)notificationBell.hidden=!window.DPC_USER;
   const infoMenuButton=document.getElementById('dpcMenuToggle');if(infoMenuButton)infoMenuButton.hidden=!window.DPC_USER;
   const infoMenu=document.getElementById('dpcInfoMenu');if(infoMenu)infoMenu.hidden=!window.DPC_USER;
-  const footer=document.querySelector('.footer');if(footer)footer.hidden=!window.DPC_USER;
+  const footer=document.querySelector('.footer');if(footer)footer.hidden=guestAuthScreen;
   updateDpcNotificationBell();
   const mobileNav = document.querySelector('.mobile-nav');
   if (mobileNav) {
-    mobileNav.hidden = !window.DPC_USER;
+    mobileNav.hidden = guestAuthScreen;
     mobileNav.classList.toggle('is-authenticated', !!window.DPC_USER);
     mobileNav.querySelectorAll('[data-auth-only]').forEach(item => { item.hidden = !window.DPC_USER; });
   }
@@ -953,7 +955,7 @@ function render(options={}){
   if(name==='bibliotheque')updateLibraryView();
   if(name==='support' && window.DPC_USER)loadDpcSupportTickets(false);
   if(name==='portailbase23' && window.DPC_USER)loadDpcSupportTickets(true);
-  if(name==='accueil'){
+  if(name==='accueil' && window.DPC_USER){
     const support=document.createElement('a');
     support.className='dpc-support-fab';
     support.href='https://wa.me/22390908767?text=Bonjour%2C%20je%20contacte%20le%20support%2024%2F7%20de%20DPC.';
