@@ -74,3 +74,21 @@ button,input,textarea,select{font:inherit}.shell{max-width:1180px;margin:auto;pa
 /* Formulaire publicitaire : présentation sans cadre décoratif. */
 .ad-form-clean{margin:0 0 20px;padding:0;background:transparent;border:0;border-radius:0;box-shadow:none}
 .ad-form-clean .heading{margin:0 0 14px}
+
+/* DPC admin — surfaces noires, suppression des dégradés gris décoratifs. */
+:root{--bg:#000;--panel:#050505;--line:#242424}
+html,body{background:#000!important;background-color:#000!important}
+body{background-image:none!important}
+.login-card,.denied,.panel,.stat,.admin-sidebar,.admin-workspace .stat,
+.quick-action,.overview-grid .panel{
+ background:#050505!important;background-image:none!important;
+ box-shadow:none!important;
+}
+.admin-sidebar{border-color:#242424!important}
+.quick-action,.stat,.panel,.login-card,.denied{
+ border-color:#242424!important;
+}
+.btn-quiet,.action-btn,.status,.progress{
+ background:#080808!important;background-image:none!important;
+}
+input,textarea,select{background:#080808!important}
