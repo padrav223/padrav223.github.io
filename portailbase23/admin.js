@@ -318,7 +318,52 @@ function productForm(slot){
 }
 function safeName(s){return String(s||'fichier').normalize('NFKD').replace(/[^a-zA-Z0-9._-]+/g,'-').slice(-100)||'fichier'}
 async function ordersPage(root){const {data,error}=await sb.from('orders').select('*').order('created_at',{ascending:false}).limit(200);if(error)throw error;root.innerHTML='<div class="heading"><h1>Commandes & paiements</h1><span class="muted">200 dernières commandes maximum</span></div>'+ordersTable(data||[])}
-async function customersPage(root){const {data,error}=await sb.from('profiles').select('id,full_name,phone,role,created_at').order('created_at',{ascending:false}).limit(300);if(error)throw error;root.innerHTML='<div class="heading"><h1>Utilisateurs</h1><span class="muted">'+data.length+' comptes affichés</span></div><div class="tablewrap"><table><thead><tr><th>Nom</th><th>Téléphone</th><th>Rôle</th><th>Inscription</th></tr></thead><tbody>'+data.map(u=>'<tr><td>'+esc(u.full_name)+'</td><td>'+esc(u.phone)+'</td><td><span class="pill">'+esc(u.role)+'</span></td><td>'+new Date(u.created_at).toLocaleDateString('fr-FR')+'</td></tr>').join('')+'</tbody></table></div>'}
+async function customersPage(root){
+ const isSuperadmin=profile?.role==='superadmin';
+ let users=[],truncated=false;
+ if(isSuperadmin){
+  const {data,error}=await sb.functions.invoke('dpc-admin-users',{body:{action:'list'}});
+  if(error)throw error;
+  if(data?.error)throw new Error(data.error);
+  users=Array.isArray(data?.users)?data.users:[];
+  truncated=!!data?.truncated;
+ }else{
+  const {data,error}=await sb.from('profiles').select('id,full_name,phone,role,created_at,last_seen_at,is_suspended').order('created_at',{ascending:false}).limit(300);
+  if(error)throw error;
+  users=data||[];
+ }
+ const activeSince=Date.now()-30*24*60*60*1000;
+ const fmtDate=value=>value?new Date(value).toLocaleDateString('fr-FR'):'—';
+ const active=u=>{const stamp=u.last_seen_at||u.last_sign_in_at;return !!stamp&&new Date(stamp).getTime()>=activeSince};
+ root.innerHTML='<div class="heading"><div><h1>Utilisateurs</h1><p class="muted">'+users.length+' compte(s) chargés'+(truncated?' · liste limitée à 1 000 comptes':'')+'</p></div><input id="customerSearch" type="search" placeholder="Rechercher un nom, téléphone ou e-mail" aria-label="Rechercher un utilisateur"></div>'+
+ '<div class="stats"><div class="stat"><strong>'+users.length+'</strong><span>Comptes chargés</span></div><div class="stat"><strong>'+users.filter(active).length+'</strong><span>Actifs sur 30 jours</span></div><div class="stat"><strong>'+users.filter(u=>u.is_suspended).length+'</strong><span>Comptes suspendus</span></div></div>'+
+ '<div class="tablewrap"><table><thead><tr><th>Utilisateur</th><th>Téléphone</th><th>Rôle</th><th>Dernière activité</th><th>Statut</th><th>Inscription</th>'+(isSuperadmin?'<th>Actions</th>':'')+'</tr></thead><tbody id="customerRows">'+users.map(u=>{
+  const name=u.full_name||u.email||'Utilisateur DPC';
+  const suspended=!!u.is_suspended;
+  return '<tr data-customer-row data-search="'+esc([name,u.email,u.phone,u.role].join(' ').toLocaleLowerCase('fr'))+'"><td><strong>'+esc(name)+'</strong>'+(u.email?'<br><small>'+esc(u.email)+'</small>':'')+'</td><td>'+esc(u.phone||'—')+'</td><td><span class="pill">'+esc(u.role||'customer')+'</span></td><td>'+fmtDate(u.last_seen_at||u.last_sign_in_at)+'</td><td><span class="pill '+(suspended?'warn':active(u)?'good':'')+'">'+(suspended?'Suspendu':active(u)?'Actif récemment':'Inactif')+'</span></td><td>'+fmtDate(u.created_at)+'</td>'+(isSuperadmin?'<td>'+(u.role==='superadmin'?'<span class="muted">Protégé</span>':suspended?'<button class="btn secondary" type="button" data-user-restore="'+esc(u.id)+'">Réactiver</button>':'<button class="btn secondary" type="button" data-user-suspend="'+esc(u.id)+'">Suspendre</button>')+'</td>':'')+'</tr>';
+ }).join('')+'</tbody></table></div>'+
+ '<p class="muted">« Actif récemment » signifie une activité enregistrée au cours des 30 derniers jours. Les comptes suspendus ne peuvent pas utiliser les fonctions protégées de DPC.</p>';
+ const search=$('#customerSearch');
+ search?.addEventListener('input',()=>{const q=search.value.trim().toLocaleLowerCase('fr');root.querySelectorAll('[data-customer-row]').forEach(row=>{row.hidden=!!q&&!row.dataset.search.includes(q)})});
+ root.querySelectorAll('[data-user-suspend]').forEach(button=>button.addEventListener('click',async()=>{
+  const userId=button.dataset.userSuspend;
+  const reason=prompt('Motif de suspension (facultatif) :','');
+  if(reason===null)return;
+  const duration=prompt('Durée : 24h, 7d, 30d ou 876000h (permanente)','7d');
+  if(duration===null)return;
+  if(!['24h','7d','30d','876000h'].includes(duration.trim())){toast('Durée invalide.');return}
+  if(!confirm('Confirmer la suspension de ce compte ?'))return;
+  button.disabled=true;
+  try{const {data,error}=await sb.functions.invoke('dpc-admin-users',{body:{action:'suspend',user_id:userId,reason:reason.trim(),duration:duration.trim()}});if(error)throw error;if(data?.error)throw new Error(data.error);toast('Compte suspendu.');await customersPage(root)}
+  catch(error){toast(errorText(error));button.disabled=false}
+ }));
+ root.querySelectorAll('[data-user-restore]').forEach(button=>button.addEventListener('click',async()=>{
+  if(!confirm('Réactiver ce compte ?'))return;
+  button.disabled=true;
+  try{const {data,error}=await sb.functions.invoke('dpc-admin-users',{body:{action:'restore',user_id:button.dataset.userRestore}});if(error)throw error;if(data?.error)throw new Error(data.error);toast('Compte réactivé.');await customersPage(root)}
+  catch(error){toast(errorText(error));button.disabled=false}
+ }));
+}
 async function promotionsPage(root){
  const {data,error}=await sb.from('promotions').select('*').order('created_at',{ascending:false});if(error)throw error;
  root.innerHTML='<div class="heading"><h1>Promotions</h1></div><div class="card"><p class="muted">Activez une promotion pour la rendre visible. Une notification est envoyée lorsqu’elle est activée et que sa période a commencé.</p>'+
