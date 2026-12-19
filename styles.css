@@ -3613,3 +3613,94 @@ html,body,body.auth-view{background:#080808!important;color:#f5f5f5!important}
 }
 #app .detail-purchase-actions .btn-vip{letter-spacing:.01em}
 #app .price-big{color:#ff9a50!important;-webkit-text-fill-color:#ff9a50!important}
+
+
+/* DPC v7.70 — audit ciblé : dernières surfaces claires héritées du thème précédent. */
+html,body{background:#080808!important;color:#f5f5f5!important}
+body #app{
+  background:#080808!important;background-color:#080808!important;
+  color:#f5f5f5!important;color-scheme:dark!important;
+  --bg:#080808!important;--panel:#151515!important;--panel2:#202020!important;
+  --line:#383838!important;--white:#f5f5f5!important;--muted:#b8b8b8!important;
+}
+body #app .reviews-section,
+body #app .review-item,
+body #app .review-form,
+body #app .review-form textarea,
+body #app .review-form input:not([type=radio]),
+body #app .profile-form input:not([type=file]),
+body #app .profile-form textarea,
+body #app .profile-fields input,
+body #app .profile-fields textarea,
+body #app input:not([type=checkbox]):not([type=radio]):not([type=file]),
+body #app select,
+body #app textarea,
+body #app .home-search input,
+body #app .home-search .search-input{
+  background:#191919!important;background-color:#191919!important;
+  color:#f5f5f5!important;-webkit-text-fill-color:#f5f5f5!important;
+  border-color:#454545!important;color-scheme:dark!important;
+}
+body #app .review-item,
+body #app .review-form,
+body #app .reviews-section,
+body #app .review-item p,
+body #app .review-item b,
+body #app .review-item strong,
+body #app .review-item small,
+body #app .review-form h3,
+body #app .review-form label,
+body #app .profile-form label,
+body #app .profile-fields label{
+  color:#f1f1f1!important;-webkit-text-fill-color:#f1f1f1!important;
+}
+body #app .filter{
+  background:#242424!important;background-color:#242424!important;
+  color:#e8e8e8!important;border-color:#444!important;
+}
+body #app .filter[aria-pressed=true]{
+  background:#f15a24!important;color:#fff!important;border-color:#f15a24!important;
+}
+body #app .product,
+body #app .product-meta,
+body #app .shop-card-meta,
+body #app .shop-card-bottom,
+body #app .account-panel,
+body #app .account-shortcut,
+body #app .auth-card,
+body #app .cart-summary,
+body #app .cart-item-row,
+body #app .invoice-card,
+body #app .info-block,
+body #app .reviews-section,
+body #app .review-item,
+body #app .review-form,
+body #app .library-summary,
+body #app .library-row,
+body #app .empty,
+body #app .notice{
+  background:#151515!important;background-color:#151515!important;
+  color:#f1f1f1!important;border-color:#383838!important;
+}
+body #app .product .cover{background:#101010!important}
+body #app .artist-circle,
+body #app .artist-circle .artist-name{color:#f1f1f1!important;-webkit-text-fill-color:#f1f1f1!important}
+body #app .artist-circle[aria-pressed=true],
+body #app .artist-circle[aria-pressed=true] .artist-name{color:#ff9a63!important;-webkit-text-fill-color:#ff9a63!important}
+body #app .social-btn{
+  background:#202020!important;background-color:#202020!important;
+  color:#f5f5f5!important;-webkit-text-fill-color:#f5f5f5!important;
+  border-color:#454545!important;
+}
+body #app .social-btn .google-mark,
+body #app .social-btn .facebook-mark{background:#fff!important;color:#4285f4!important;-webkit-text-fill-color:#4285f4!important}
+body #app .social-btn.facebook-btn{background:#1877f2!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+body #app .social-btn.facebook-btn .facebook-mark{background:#fff!important;color:#1877f2!important}
+body #app input::placeholder,
+body #app textarea::placeholder{color:#aaa!important;-webkit-text-fill-color:#aaa!important;opacity:1!important}
+body #app .detail-single-favorite,
+body #app .favorite-detail{background:#21150f!important;color:#ff9a63!important;border-color:#59331f!important}
+body #app .btn-vip{
+  background:linear-gradient(110deg,#8c6415,#d5a83b)!important;
+  color:#17120a!important;-webkit-text-fill-color:#17120a!important;
+}
