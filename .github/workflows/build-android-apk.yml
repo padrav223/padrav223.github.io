@@ -5,6 +5,14 @@ on:
     paths:
       - 'package.json'
       - 'capacitor.config.json'
+      - 'index.html'
+      - 'app.js'
+      - 'styles.css'
+      - 'service-worker.js'
+      - 'manifest.webmanifest'
+      - 'supabase-config.js'
+      - 'assets/**'
+      - 'portailbase23/**'
       - '.github/workflows/build-android-apk.yml'
   workflow_dispatch:
 
