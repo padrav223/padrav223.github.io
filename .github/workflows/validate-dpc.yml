@@ -1,0 +1,41 @@
+name: Validate DELIVREPARCHRIST
+
+on:
+  push:
+    paths:
+      - 'app.js'
+      - 'service-worker.js'
+      - 'portailbase23/admin.js'
+      - 'index.html'
+      - '.github/workflows/validate-dpc.yml'
+  pull_request:
+    paths:
+      - 'app.js'
+      - 'service-worker.js'
+      - 'portailbase23/admin.js'
+      - 'index.html'
+      - '.github/workflows/validate-dpc.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Vérifier la syntaxe JavaScript
+        run: |
+          node --check app.js
+          node --check service-worker.js
+          node --check portailbase23/admin.js
+      - name: Vérifier les protections DPC attendues
+        run: |
+          grep -q "name = 'compte'" app.js
+          grep -q "Activer hors connexion" app.js
+          grep -q "dpc-admin-users" portailbase23/admin.js
+          grep -q "dpc-v7.59-20261219-active-presence1" service-worker.js

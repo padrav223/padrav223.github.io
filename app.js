@@ -244,7 +244,7 @@ function pageLibrary(){
     const current=String(dpcCurrentProductId)===String(p.id)&&!!dpcQueue.length;
     const isPlaying=current&&activeAudio&&!activeAudio.paused;
     const downloaded=state.offline.some(x=>String(x)===String(p.id));
-    return '<div class="row library-row" data-library-item data-library-search="'+esc((p.title+' '+p.artist).toLocaleLowerCase('fr'))+'">'+thumb(p)+'<div class="info"><b>'+esc(p.title)+'</b><span>'+esc(p.artist)+'</span><small class="offline-state">'+(downloaded?'Disponible sur cet appareil':'Écoute en ligne')+'</small></div><div class="library-actions"><a class="library-play'+(isPlaying?' is-playing':'')+'" href="#lecteur/'+p.id+'" aria-label="'+(isPlaying?'En écoute : ':'Écouter ')+esc(p.title)+'"><span aria-hidden="true">'+(isPlaying?'♫':'▶')+'</span> Écouter</a><button class="library-offline-btn" type="button" data-offline="'+p.id+'">'+(downloaded?'Retirer':'Télécharger')+'</button></div></div>';
+    return '<div class="row library-row" data-library-item data-library-search="'+esc((p.title+' '+p.artist).toLocaleLowerCase('fr'))+'">'+thumb(p)+'<div class="info"><b>'+esc(p.title)+'</b><span>'+esc(p.artist)+'</span><small class="offline-state">'+(downloaded?'Disponible sur cet appareil':'Écoute en ligne')+'</small></div><div class="library-actions"><a class="library-play'+(isPlaying?' is-playing':'')+'" href="#lecteur/'+p.id+'" aria-label="'+(isPlaying?'En écoute : ':'Écouter ')+esc(p.title)+'"><span aria-hidden="true">'+(isPlaying?'♫':'▶')+'</span> Écouter</a><button class="library-offline-btn" type="button" data-offline="'+p.id+'">'+(downloaded?'Retirer de cet appareil':'Activer hors connexion')+'</button></div></div>';
   }).join('')+'</div>':'<div class="library-empty-inline">Aucun contenu dans cette catégorie pour le moment.</div>';
   const empty='<div class="empty library-empty"><div class="ico">♫</div><h2>Votre bibliothèque vous attend</h2><p>Les albums et singles achetés apparaîtront ici. Découvrez les artistes et vos premières musiques.</p><a class="btn btn-primary" href="#boutique">Découvrir la musique</a></div>';
   const favHtml=favs.length?'<div class="list library-list">'+favs.map(p=>'<div class="row library-row" data-library-item data-library-search="'+esc((p.title+' '+p.artist).toLocaleLowerCase('fr'))+'">'+thumb(p)+'<div class="info"><b>'+esc(p.title)+'</b><span>'+esc(p.artist)+'</span><a class="link" href="#produit/'+p.id+'">Voir le titre</a></div><button class="favorite-btn" type="button" data-favorite="'+p.id+'" aria-pressed="true" aria-label="Retirer des favoris">♥</button></div>').join('')+'</div>':'<div class="library-empty-inline">Ajoutez des titres à vos favoris depuis la boutique pour les retrouver ici.</div>';
@@ -461,7 +461,7 @@ async function downloadDpcProductOffline(productId,button){
     const key=await getDpcOfflineKey(uid),product=pid(productId);let saved=0;
     for(let i=0;i<tracks.length;i++){
       const track=tracks[i];
-      if(button)button.textContent='Téléchargement '+(i+1)+'/'+tracks.length+'…';
+      if(button)button.textContent='Préparation hors connexion '+(i+1)+'/'+tracks.length+'…';
       const grant=await DPC.functions.invoke('dpc-audio-stream',{body:{action:'create',track_id:track.id}});
       if(grant.error||!grant.data?.stream_url)throw new Error('Le serveur n’a pas autorisé le téléchargement de '+(track.title||'la piste')+'.');
       const response=await fetch(grant.data.stream_url,{method:'GET',cache:'no-store',credentials:'omit'});
@@ -480,7 +480,7 @@ async function downloadDpcProductOffline(productId,button){
     state.offline=await dpcOfflineProductIds(uid);persist();
     toast(saved+' piste(s) enregistrée(s) dans cet appareil. Écoute hors connexion activée.');
     render();
-  }catch(error){console.error('Téléchargement hors connexion :',error);toast(error.message||'Téléchargement impossible.');if(button){button.disabled=false;button.textContent=state.offline.includes(String(productId))?'Retirer du téléphone':'Télécharger';}}
+  }catch(error){console.error('Préparation hors connexion :',error);toast(error.message||'Téléchargement impossible.');if(button){button.disabled=false;button.textContent=state.offline.includes(String(productId))?'Retirer de cet appareil':'Activer hors connexion';}}
 }
 async function loadOfflinePlayerTracks(productId,host){
   const uid=window.DPC_USER?.id;if(!uid)return false;
@@ -488,7 +488,7 @@ async function loadOfflinePlayerTracks(productId,host){
     const records=await getDpcOfflineRecords(uid,productId);
     const allowed=records.filter(x=>isOwned(x.productId));
     if(!allowed.length){
-      if(host)host.innerHTML='<div class="empty"><h2>Aucune musique disponible hors connexion</h2><p>Téléchargez d’abord cette musique depuis votre bibliothèque lorsque vous avez Internet.</p></div>';
+      if(host)host.innerHTML='<div class="empty"><h2>Aucune musique disponible hors connexion</h2><p>Activez d’abord l’écoute hors connexion depuis votre bibliothèque lorsque vous avez Internet.</p></div>';
       return false;
     }
     allowed.sort((a,b)=>Number(a.trackNumber)-Number(b.trackNumber));
@@ -924,20 +924,24 @@ function updateLibraryView(selected){
 }
 function render(options={}){
   let {name, id} = currentRoute();
-  document.body.classList.toggle('auth-view', !window.DPC_USER);
-  document.body.classList.toggle('auth-page', !window.DPC_USER && name==='compte');
-  document.body.classList.toggle('auth-home-view', !window.DPC_USER && name==='accueil');
-  document.body.classList.toggle('dpc-home-page', name==='accueil');
-  // Mode visiteur : découverte en lecture seule (accueil, boutique, fiches produit).
-  // Les espaces personnels et actions réservées restent derrière l'authentification.
-  if (!window.DPC_USER && !['accueil','boutique','produit','compte','apropos','support','mentions','confidentialite'].includes(name)) {
-    if (dpcAuthReady) location.hash = '#accueil';
-    name = 'accueil'; id = undefined;
+  // DPC : aucune page du catalogue ou espace public n'est accessible avant connexion.
+  // Un visiteur arrive toujours sur l'écran de connexion / création de compte.
+  if (!window.DPC_USER) {
+    if (dpcAuthReady && name !== 'compte') location.hash = '#compte';
+    name = 'compte'; id = undefined;
   }
+  document.body.classList.toggle('auth-view', !window.DPC_USER);
+  document.body.classList.toggle('auth-page', !window.DPC_USER);
+  document.body.classList.toggle('auth-home-view', false);
+  document.body.classList.toggle('dpc-home-page', !!window.DPC_USER && name==='accueil');
   const notificationBell=document.getElementById('dpcNotificationBell');if(notificationBell)notificationBell.hidden=!window.DPC_USER;
+  const infoMenuButton=document.getElementById('dpcMenuToggle');if(infoMenuButton)infoMenuButton.hidden=!window.DPC_USER;
+  const infoMenu=document.getElementById('dpcInfoMenu');if(infoMenu)infoMenu.hidden=!window.DPC_USER;
+  const footer=document.querySelector('.footer');if(footer)footer.hidden=!window.DPC_USER;
   updateDpcNotificationBell();
   const mobileNav = document.querySelector('.mobile-nav');
   if (mobileNav) {
+    mobileNav.hidden = !window.DPC_USER;
     mobileNav.classList.toggle('is-authenticated', !!window.DPC_USER);
     mobileNav.querySelectorAll('[data-auth-only]').forEach(item => { item.hidden = !window.DPC_USER; });
   }
@@ -1336,7 +1340,10 @@ const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platfo
 const isStandalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 let installPromptAvailable = false;
 
+let dpcInstallSetupDone=false;
 function setupInstall(){
+  if(!window.DPC_USER||dpcInstallSetupDone)return;
+  dpcInstallSetupDone=true;
   const modal = $('#installBox');
   const title = $('#installTitle');
   const text = $('#installText');
@@ -1543,6 +1550,20 @@ window.DPC_USER = null;
 let dpcAuthReady = !DPC;
 let dpcBootstrapping = !!DPC;
 let dpcSessionSyncPromise = null;
+async function dpcTouchActivity(){
+  if(!DPC||!window.DPC_USER)return false;
+  const {error}=await DPC.rpc('dpc_touch_last_seen');
+  if(!error)return true;
+  if(error.code==='42501'||/suspend|authentification requise/i.test(error.message||'')){
+    try{await DPC.auth.signOut({scope:'local'});}catch(_){}
+    window.DPC_USER=null;
+    clearPersistentPlayer();
+    toast('Ce compte est suspendu ou la session n’est plus valide. Contactez le support DELIVREPARCHRIST.');
+    return false;
+  }
+  console.warn('Activité du compte DPC non synchronisée :',error.message);
+  return false;
+}
 async function queueOwnedPlayer(){
   if(!DPC||!window.DPC_USER||!state.owned.length||!CATALOG.length||dpcAutoPlayerLoading)return;
   const ids=state.owned.map(String).sort(),key=window.DPC_USER.id+':'+ids.join(',');
@@ -1557,7 +1578,8 @@ async function syncDpcSessionInternal(){
   window.DPC_USER = session?.user || null;
   dpcAuthReady = true;
 
-  if(window.DPC_USER){const uid=window.DPC_USER.id;const [pr,pu,fa,ll]=await Promise.all([DPC.from('profiles').select('full_name,phone,avatar_url').eq('id',uid).maybeSingle(),DPC.from('purchases').select('product_id').eq('user_id',uid),DPC.from('favorite_products').select('product_id').eq('user_id',uid),DPC.from('dpc_loyalty_ledger').select('points').eq('user_id',uid)]);state.profile=pr.data||null;state.loyaltyPoints=ll.error?state.loyaltyPoints:(ll.data||[]).reduce((sum,row)=>sum+Number(row.points||0),0);state.owned=pu.error?store.get('dpc_owned',state.owned):(pu.data||[]).map(x=>x.product_id);state.cart=state.cart.filter(id=>!isOwned(id));persist();state.favorites=fa.error?store.get('dpc_favorites',state.favorites):[...new Set([...(fa.data||[]).map(x=>String(x.product_id)),...store.get('dpc_favorites',[]).map(String)])];await refreshDpcOfflineProducts();if(!state.owned.length){clearPersistentPlayer();dpcAutoPlayerKey=null;}else queueOwnedPlayer();}else{clearPersistentPlayer();dpcAutoPlayerKey=null;state.profile=null;state.owned=[];state.favorites=[];state.loyaltyPoints=0;}const profileForm=document.getElementById('profileForm');if(!profileForm||profileForm.hidden)render();if(!dpcBootstrapping && (!profileForm||profileForm.hidden))render();if(window.DPC_USER){loadDpcNotifications();setTimeout(maybePromptPushOnboarding,900);}else{dpcNotificationRows=[];updateDpcNotificationBell();dpcNotificationPanelOpen=false;renderDpcNotificationPanel();}
+  if(window.DPC_USER)await dpcTouchActivity();
+  if(window.DPC_USER){const uid=window.DPC_USER.id;const [pr,pu,fa,ll]=await Promise.all([DPC.from('profiles').select('full_name,phone,avatar_url').eq('id',uid).maybeSingle(),DPC.from('purchases').select('product_id').eq('user_id',uid),DPC.from('favorite_products').select('product_id').eq('user_id',uid),DPC.from('dpc_loyalty_ledger').select('points').eq('user_id',uid)]);state.profile=pr.data||null;state.loyaltyPoints=ll.error?state.loyaltyPoints:(ll.data||[]).reduce((sum,row)=>sum+Number(row.points||0),0);state.owned=pu.error?store.get('dpc_owned',state.owned):(pu.data||[]).map(x=>x.product_id);state.cart=state.cart.filter(id=>!isOwned(id));persist();state.favorites=fa.error?store.get('dpc_favorites',state.favorites):[...new Set([...(fa.data||[]).map(x=>String(x.product_id)),...store.get('dpc_favorites',[]).map(String)])];await refreshDpcOfflineProducts();if(!state.owned.length){clearPersistentPlayer();dpcAutoPlayerKey=null;}else queueOwnedPlayer();}else{clearPersistentPlayer();dpcAutoPlayerKey=null;state.profile=null;state.owned=[];state.favorites=[];state.loyaltyPoints=0;}const profileForm=document.getElementById('profileForm');if(!profileForm||profileForm.hidden)render();if(!dpcBootstrapping && (!profileForm||profileForm.hidden))render();if(window.DPC_USER){setupInstall();loadDpcNotifications();setTimeout(maybePromptPushOnboarding,900);}else{dpcNotificationRows=[];updateDpcNotificationBell();dpcNotificationPanelOpen=false;renderDpcNotificationPanel();}
 }
 function syncDpcSession(){
   if(dpcSessionSyncPromise)return dpcSessionSyncPromise;
@@ -1760,6 +1782,7 @@ if(DPC){
     render();setTimeout(refreshDpcCatalogSafely,0);
   });
   setInterval(refreshDpcCatalogSafely,15000);
+  setInterval(()=>{if(window.DPC_USER)dpcTouchActivity().catch(error=>console.warn('Présence DPC :',error));},5*60*1000);
 }else{dpcBootstrapping=false;render();}
 
 /* Mises à jour PWA : récupérer le worker récent puis l'activer uniquement
