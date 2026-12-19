@@ -4039,3 +4039,74 @@ body #app .profile-photo-copy {
   border:0!important;
   box-shadow:none!important;
 }
+
+
+/* DPC v7.87 — contraste renforcé : Après achat, compteurs bibliothèque et avis. */
+body #app .detail-single-audio .head .account-count,
+body #app .library-summary,
+body #app .library-summary b,
+body #app .library-summary small,
+body #app .reviews-section .head .account-count,
+body #app .detail-single-meta .detail-single-rating,
+body #app .detail-single-meta .detail-single-sales {
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+  opacity:1!important;
+}
+body #app .detail-single-audio .head .account-count,
+body #app .reviews-section .head .account-count {
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  min-height:30px!important;
+  padding:5px 11px!important;
+  border:1px solid #75401f!important;
+  border-radius:999px!important;
+  background:#2b190f!important;
+  color:#ffb17e!important;
+  -webkit-text-fill-color:#ffb17e!important;
+  font-size:12px!important;
+  font-weight:800!important;
+  line-height:1.2!important;
+  white-space:nowrap!important;
+}
+body #app .library-summary {
+  display:flex!important;
+  align-items:center!important;
+  gap:12px!important;
+  padding:13px 15px!important;
+  border:1px solid #454545!important;
+  border-left:3px solid #f15a24!important;
+  border-radius:12px!important;
+  background:#1b1b1b!important;
+  color:#fff!important;
+}
+body #app .library-summary b {
+  display:block!important;
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+  font-size:15px!important;
+  font-weight:800!important;
+}
+body #app .library-summary small {
+  display:block!important;
+  margin-top:3px!important;
+  color:#c9c9c9!important;
+  -webkit-text-fill-color:#c9c9c9!important;
+  font-size:12px!important;
+  line-height:1.45!important;
+}
+body #app .library-summary>span {
+  color:#ff8a45!important;
+  -webkit-text-fill-color:#ff8a45!important;
+  font-size:24px!important;
+}
+body #app .reviews-section .reviews-list .lead,
+body #app .reviews-section .review-item p,
+body #app .reviews-section .review-item strong,
+body #app .reviews-section .review-item small {
+  color:#f1f1f1!important;
+  -webkit-text-fill-color:#f1f1f1!important;
+}
+body #app .reviews-section .review-item small {color:#bdbdbd!important;-webkit-text-fill-color:#bdbdbd!important}
+body #app .reviews-section .review-stars {color:#ffb547!important;-webkit-text-fill-color:#ffb547!important}
