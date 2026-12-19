@@ -3523,3 +3523,7 @@ body #app .reviews-section .review-form,body #app .reviews-section .review-form 
 body #app .reviews-section .review-form textarea,body #app .reviews-section textarea#reviewComment{display:block!important;box-sizing:border-box!important;width:100%!important;min-height:110px!important;background:#171717!important;background-color:#171717!important;color:#fff!important;-webkit-text-fill-color:#fff!important;caret-color:#fff!important;border:1px solid #555!important;opacity:1!important}
 body #app .reviews-section .review-form textarea::placeholder,body #app .reviews-section textarea#reviewComment::placeholder{color:#aaa!important;-webkit-text-fill-color:#aaa!important;opacity:1!important}
 body #app .reviews-section .reviews-list,body #app .reviews-section .review-item,body #app .reviews-section .review-item p{color:#f1f1f1!important;-webkit-text-fill-color:#f1f1f1!important}
+
+
+/* Choix de paiement normal ou VIP sur la fiche produit. */
+body #app .purchase-payment-note{grid-column:1/-1;margin:4px 0 0;color:#bdbdbd!important;font-size:.82rem;line-height:1.45}
