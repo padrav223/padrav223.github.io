@@ -4388,3 +4388,42 @@ body #app .library-filter[aria-pressed=true]{
 body #app .library-row{
   border-bottom:1px solid #171717!important;
 }
+
+
+/* V8.00 — correction ciblée : neutraliser les fonds gris hérités dans la zone Recherche de la Bibliothèque. */
+body #app .library-tools,
+body #app .library-tools *,
+body #app .library-tools::before,
+body #app .library-tools::after,
+body #app .library-tools *::before,
+body #app .library-tools *::after{
+  background-image:none!important;
+  box-shadow:none!important;
+  outline-color:transparent!important;
+}
+body #app .library-tools,
+body #app .library-tools .library-search,
+body #app .library-tools .library-filters{
+  background:transparent!important;
+  background-color:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+}
+body #app .library-tools .library-search{
+  display:flex!important;align-items:center!important;gap:10px!important;
+  padding:0!important;margin:0 0 14px!important;
+}
+body #app .library-tools .library-search input,
+body #app .library-tools input#librarySearch{
+  background:#000!important;background-color:#000!important;
+  border:0!important;border-bottom:1px solid #282828!important;
+  border-radius:0!important;color:#fff!important;
+}
+body #app .library-tools .library-filter{
+  background:transparent!important;background-color:transparent!important;
+  border:0!important;border-radius:0!important;color:#ddd!important;
+}
+body #app .library-tools .library-filter[aria-pressed="true"]{
+  background:transparent!important;background-color:transparent!important;
+  color:#ff8a50!important;border:0!important;border-bottom:2px solid #f15a24!important;
+}
