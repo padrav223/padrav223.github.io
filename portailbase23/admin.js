@@ -34,7 +34,7 @@ function showLogin(msg=''){ $('#adminView').classList.add('hidden');$('#loginVie
 $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();const b=$('#loginBtn');b.disabled=true;b.textContent='Connexion…';$('#loginError').textContent='';try{const {data,error}=await sb.auth.signInWithPassword({email:$('#email').value.trim(),password:$('#password').value});if(error)throw error;await checkAccess(data.session)}catch(err){$('#loginError').textContent=errorText(err)}finally{b.disabled=false;b.textContent='Se connecter'}});
 $('#logoutBtn').addEventListener('click',async()=>{const {error}=await sb.auth.signOut({scope:'local'});if(error)toast(errorText(error));else{profile=null;showLogin();toast('Déconnexion effectuée.')}});
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.page)));
-async function navigate(page){currentPage=page;document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));const root=$('#page');root.innerHTML='<div class="card spinner">Chargement…</div>';try{if(page==='overview')await overview(root);if(page==='products')await productsPage(root);if(page==='orders')await ordersPage(root);if(page==='customers')await customersPage(root);if(page==='promotions')await promotionsPage(root);if(page==='announcements')await announcementsPage(root);if(page==='advertisements')await advertisementsPage(root);if(page==='notifications')await notificationsPage(root)}catch(e){root.innerHTML='<div class="notice error">'+esc(errorText(e))+'</div>'}}
+async function navigate(page){currentPage=page;document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));const root=$('#page');root.innerHTML='<div class="card spinner">Chargement…</div>';try{if(page==='overview')await overview(root);if(page==='products')await productsPage(root);if(page==='orders')await ordersPage(root);if(page==='manual-payments')await manualPaymentsPage(root);if(page==='customers')await customersPage(root);if(page==='promotions')await promotionsPage(root);if(page==='announcements')await announcementsPage(root);if(page==='advertisements')await advertisementsPage(root);if(page==='notifications')await notificationsPage(root)}catch(e){root.innerHTML='<div class="notice error">'+esc(errorText(e))+'</div>'}}
 async function sendDpcPush(payload){
  const {data,error}=await sb.functions.invoke('dpc-send-push',{body:payload});
  if(error)throw error;if(data?.error)throw new Error(data.error);return data||{};
@@ -146,6 +146,37 @@ async function notificationsPage(root){
 async function count(table){const {count,error}=await sb.from(table).select('*',{count:'exact',head:true});if(error)throw error;return count||0}
 async function overview(root){const [p,o,u,b]=await Promise.all([count('products'),count('orders'),count('profiles'),count('purchases')]);const {data:recent,error}=await sb.from('orders').select('id,total_xof,status,created_at').order('created_at',{ascending:false}).limit(6);if(error)throw error;root.innerHTML='<div class="heading"><h1>Vue générale</h1><span class="muted">Bienvenue, '+esc(profile.full_name||'administrateur')+'</span></div><div class="stats">'+[['Publications',p],['Commandes',o],['Comptes',u],['Achats confirmés',b]].map(x=>'<div class="stat"><strong>'+x[1]+'</strong><span>'+x[0]+'</span></div>').join('')+'</div><section class="section"><h2>Commandes récentes</h2>'+ordersTable(recent||[])+'</section><div class="notice">Les données et les actions sont protégées par les règles d’accès Supabase. Ne partagez jamais votre mot de passe ni une clé secrète.</div>'}
 function ordersTable(rows){if(!rows.length)return '<div class="card empty">Aucune commande enregistrée.</div>';return '<div class="tablewrap"><table><thead><tr><th>Référence</th><th>Montant</th><th>État</th><th>Date</th></tr></thead><tbody>'+rows.map(o=>'<tr><td>'+esc(o.id.slice(0,8).toUpperCase())+'</td><td>'+money(o.total_xof)+'</td><td><span class="pill '+(o.status==='paid'?'good':'warn')+'">'+esc(o.status)+'</span></td><td>'+new Date(o.created_at).toLocaleString('fr-FR')+'</td></tr>').join('')+'</tbody></table></div>'}
+
+async function manualPaymentsPage(root){
+ if(!['superadmin','admin'].includes(profile?.role))throw new Error("Accès réservé aux administrateurs.");
+ const {data,error}=await sb.functions.invoke('dpc-manual-payment',{body:{action:'admin-list'}});
+ if(error||data?.error)throw new Error(data?.error||errorText(error));
+ const orders=data?.orders||[],settings=data?.settings||[];
+ const labels={orange_money:'Orange Money',moov_money:'Moov Money',wave:'Wave'};
+ const pending=orders.filter(o=>o.status==='pending').length;
+ root.innerHTML='<div class="heading"><div><h1>Paiements Mobile Money</h1><p class="muted">'+pending+' paiement(s) en attente de vérification. Un paiement approuvé débloque automatiquement les titres et génère la facture.</p></div><button class="btn secondary" id="refreshManualPayments">Actualiser</button></div>'+
+ '<div class="card"><h2>Coordonnées de réception</h2><div class="tablewrap"><table><thead><tr><th>Moyen</th><th>Numéro</th><th>Titulaire</th><th>État</th></tr></thead><tbody>'+settings.map(s=>'<tr><td>'+esc(s.display_name||labels[s.provider]||s.provider)+'</td><td>'+esc(s.account_number)+'</td><td>'+esc(s.holder_name)+'</td><td><span class="pill '+(s.enabled?'good':'warn')+'">'+(s.enabled?'Activé':'Désactivé')+'</span></td></tr>').join('')+'</tbody></table></div></div>'+
+ (orders.length?'<div class="tablewrap"><table><thead><tr><th>Client / commande</th><th>Moyen / référence</th><th>Montant</th><th>Preuve</th><th>Décision</th></tr></thead><tbody>'+orders.map(o=>{
+  const buyer=o.buyer||{},items=(o.items||[]).map(i=>i.products?.title||i.products?.artist_name||'Contenu musical').join(', ');
+  const status=o.status==='pending'?'En attente':o.status==='paid'?'Payé':o.status==='cancelled'?'Refusé':o.status;
+  const date=new Date(o.created_at).toLocaleString('fr-FR');
+  const vip=o.purchase_type==='vip'?' · VIP':'';
+  return '<tr><td><strong>'+esc(buyer.full_name||'Client')+'</strong><br><span class="muted">'+esc(buyer.phone||'')+'</span><br><small>'+esc(items||'Contenu musical')+esc(vip)+'</small><br><small class="muted">'+esc(date)+'</small><br><small class="muted">#'+esc(o.id.slice(0,8).toUpperCase())+'</small></td><td>'+esc(labels[o.manual_payment_method]||o.manual_payment_method||'Mobile Money')+'<br><small class="muted">'+esc(o.manual_payment_reference||'Sans référence')+'</small></td><td><strong>'+money(o.total_xof)+'</strong><br><span class="pill '+(o.status==='paid'?'good':o.status==='pending'?'warn':'')+'">'+esc(status)+'</span></td><td>'+(o.proof_url?'<a class="btn secondary" href="'+esc(o.proof_url)+'" target="_blank" rel="noopener">Voir la preuve</a>':'<span class="muted">Aucune preuve</span>')+'</td><td>'+(o.status==='pending'?'<textarea data-manual-note="'+esc(o.id)+'" rows="2" maxlength="500" placeholder="Note facultative"></textarea><div class="toolbar"><button class="btn" data-manual-review="'+esc(o.id)+'" data-decision="approve">Approuver</button><button class="btn secondary" data-manual-review="'+esc(o.id)+'" data-decision="reject">Refuser</button></div>':'<span class="muted">'+esc(o.manual_payment_review_note||'Traité')+'</span>')+'</td></tr>';
+ }).join('')+'</tbody></table></div>':'<div class="card empty">Aucun paiement Mobile Money enregistré.</div>');
+ $('#refreshManualPayments').onclick=()=>manualPaymentsPage(root);
+ root.querySelectorAll('[data-manual-review]').forEach(button=>button.addEventListener('click',async()=>{
+  const orderId=button.dataset.manualReview,decision=button.dataset.decision;
+  if(decision==='reject'&&!window.confirm('Confirmer le refus de ce paiement ?'))return;
+  const note=root.querySelector('[data-manual-note="'+orderId+'"]')?.value||'';
+  button.disabled=true;
+  try{
+   const {data:result,error:reviewError}=await sb.functions.invoke('dpc-manual-payment',{body:{action:'admin-review',order_id:orderId,decision,note}});
+   if(reviewError||result?.error||!result?.ok)throw new Error(result?.error||errorText(reviewError));
+   toast(decision==='approve'?'Paiement validé. Les achats et la facture sont activés.':'Paiement refusé.');
+   await manualPaymentsPage(root);
+  }catch(e){toast(errorText(e));button.disabled=false}
+ }));
+}
 async function loadProducts(){const {data,error}=await sb.from('products').select('*').order('created_at',{ascending:false});if(error)throw error;products=data||[];return products}
 async function productsPage(root){
  await loadProducts();
