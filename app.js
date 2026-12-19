@@ -445,8 +445,13 @@ async function removeDpcOfflineProduct(productId,button){
     const uid=window.DPC_USER.id,records=await getDpcOfflineRecords(uid,productId);
     for(const record of records)await dpcOfflineDelete('tracks',record.key);
     state.offline=await dpcOfflineProductIds(uid);persist();
+    await recordDpcActivity('offline_download_removed',productId,null,{device:'pwa'});
     toast('Téléchargement retiré de cet appareil.');render();
   }catch(error){if(button)button.disabled=false;toast(error.message||'Suppression impossible.');}
+}
+
+async function recordDpcActivity(eventType,productId,trackId=null,details={}){
+  try{if(!DPC||!window.DPC_USER?.id)return;await DPC.from('dpc_user_activity').insert({user_id:window.DPC_USER.id,event_type:eventType,product_id:productId||null,track_id:trackId||null,details});}catch(error){console.warn('DPC activity log unavailable:',error);}
 }
 async function downloadDpcProductOffline(productId,button){
   if(!DPC||!window.DPC_USER)return toast('Connectez-vous pour télécharger vos achats.');
@@ -487,6 +492,7 @@ async function downloadDpcProductOffline(productId,button){
       saved++;
     }
     state.offline=await dpcOfflineProductIds(uid);persist();
+    await recordDpcActivity('offline_download_completed',productId,null,{tracks_count:saved,device:'pwa'});
     toast(saved+' piste(s) enregistrée(s) dans cet appareil. Écoute hors connexion activée.');
     render();
   }catch(error){console.error('Préparation hors connexion :',error);toast(error.message||'Téléchargement impossible.');if(button){button.disabled=false;button.textContent=state.offline.includes(String(productId))?'Retirer de cet appareil':'Activer hors connexion';}}
@@ -731,7 +737,7 @@ function setupPersistentPlayer(){
   const audio=$('#dpcAudio');
   if(!audio||audio.dataset.bound)return;
   audio.dataset.bound='1';
-  audio.addEventListener('play',()=>{saveDpcPlayback(true);updatePersistentPlayer();});
+  audio.addEventListener('play',()=>{saveDpcPlayback(true);updatePersistentPlayer();const t=dpcQueue[dpcQueueIndex];if(t)recordDpcActivity('playback_started',t.productId,t.id,{offline:!!t.offline,title:t.title||''});});
   audio.addEventListener('pause',()=>{saveDpcPlayback(true);updatePersistentPlayer();});
   audio.addEventListener('ended',()=>{
     if(dpcRepeatMode==='one'){audio.currentTime=0;audio.play().catch(()=>{});return;}
