@@ -4158,3 +4158,102 @@ body #app .shop-filters.filters{
 }
 body #app .filters.shop-filters::before,
 body #app .filters.shop-filters::after{content:none!important;display:none!important}
+
+
+/* DPC v7.91 — audit global : fond noir intégral, contrastes sûrs et cadres décoratifs supprimés. */
+:root{
+  color-scheme:dark!important;
+  --bg:#050505!important;--panel:#111!important;--panel2:#181818!important;
+  --line:#303030!important;--white:#f5f5f5!important;--muted:#b8b8b8!important;
+}
+html,body,body.auth-view{
+  min-height:100%!important;background:#050505!important;background-color:#050505!important;
+  color:#f5f5f5!important;color-scheme:dark!important;
+}
+body #app{
+  background:#050505!important;background-color:#050505!important;
+  color:#f5f5f5!important;color-scheme:dark!important;
+  --bg:#050505!important;--panel:#111!important;--panel2:#181818!important;
+  --line:#303030!important;--white:#f5f5f5!important;--muted:#b8b8b8!important;
+}
+body #app :is(.auth-shell,.auth-card,.auth-intro-music,.auth-welcome,
+.detail,.detail-single,.detail-single-info,.detail-single-description,.detail-single-audio,
+.tracks-section,.reviews-section,.review-item,.review-form,.account-page,.account-panel,
+.account-profile-panel,.account-hero,.account-shortcuts,.account-shortcut,.account-summary-note,
+.profile-edit-intro,.profile-photo-row,.profile-fields,.notification-settings,.rewards-info,
+.library-page,.library-hero,.library-summary,.library-tools,.library-search,.library-filters,
+.library-section,.library-list,.library-row,.library-empty,.library-empty-inline,
+.order-page,.order-card,.cart-page,.cart-item-row,.cart-summary,.invoice-card,.info-block,
+.support-page,.support-new-ticket,.support-ticket-history,.support-ticket-card,
+.support-ticket-form,.support-reply-form,.support-message,.support-ticket-status,.empty,.notice,
+.shop-intro,.shop-results-head,.home-purchased,.home-catalog-head,.home-music-section){
+  background:#101010!important;background-color:#101010!important;
+  color:#f2f2f2!important;border-color:#303030!important;
+}
+body #app :is(.product,.product-meta,.shop-card-meta,.shop-card-bottom,.account-shortcut,
+.account-panel,.account-profile-panel,.account-hero,.account-shortcuts,.account-summary-note,
+.profile-edit-intro,.profile-photo-row,.profile-fields,.notification-settings,.rewards-info,
+.library-summary,.library-row,.order-card,.cart-item-row,.cart-summary,.invoice-card,
+.info-block,.support-new-ticket,.support-ticket-history,.support-ticket-card,
+.support-message,.support-ticket-status,.review-item,.review-form,.reviews-section,.auth-card){
+  border:0!important;outline:0!important;box-shadow:none!important;border-radius:0!important;
+}
+body #app :is(.order-card,.library-row,.review-item,.support-ticket-card,.support-message){
+  border-bottom:1px solid #292929!important;
+}
+body #app :is(h1,h2,h3,h4,.product-title,.detail-single-info h1,.detail-single-description h2,
+.detail-single-audio h2,.account-section-title h2,.invoice-card h2,.cart-summary h2,
+.shop-intro h1,.shop-results-head h2,.home-purchased-head h2,.home-catalog-head h2,
+.home-purchased-title,.artist-name,.review-item p,.review-item strong,.review-form label,
+.profile-form label,.profile-fields label,.support-ticket-card h3,.support-ticket-card p,
+.order-card-items,.library-row .info b,.library-section h2,.library-hero h1){
+  color:#f3f3f3!important;-webkit-text-fill-color:#f3f3f3!important;
+}
+body #app :is(p,.lead,.muted,.meta,.product-artist,.detail-single-meta,.meta-line,.count-line,
+.shop-intro p,.shop-results-head span,.home-purchased-artist,.account-summary-note,.account-count,
+.purchase-payment-note,.sim-note,.empty p,.notice,.support-ticket-card small,.order-card-bottom span,
+.library-row .info span,.library-row .info small,.library-hero p,.library-section p){
+  color:#bdbdbd!important;-webkit-text-fill-color:#bdbdbd!important;
+}
+body #app :is(input,select,textarea,.home-search input,.search input){
+  background:#181818!important;background-color:#181818!important;color:#f5f5f5!important;
+  -webkit-text-fill-color:#f5f5f5!important;border:1px solid #414141!important;
+  color-scheme:dark!important;box-shadow:none!important;
+}
+body #app :is(input,textarea)::placeholder{
+  color:#a7a7a7!important;-webkit-text-fill-color:#a7a7a7!important;opacity:1!important;
+}
+body #app :is(.filter,.chip,.btn-ghost,.favorite-detail,.account-tab,.auth-tab,
+.library-filter,.library-tools,.library-actions,.account-page-tabs){
+  background:#202020!important;color:#eee!important;border-color:#3c3c3c!important;
+}
+body #app :is(.btn-primary,.button-primary,.btn-orange,.button-orange,.add-button,
+.card-main-action,.filter[aria-pressed=true],.auth-tab.active,.account-tab.is-active,
+.library-play,.library-filter[aria-pressed=true]){
+  background:#f15a24!important;color:#fff!important;-webkit-text-fill-color:#fff!important;
+  border-color:#f15a24!important;
+}
+body #app .btn-vip{background:linear-gradient(110deg,#8c6415,#d5a83b)!important;color:#17120a!important;-webkit-text-fill-color:#17120a!important}
+body #app :is(.price,.price-big,.kicker,.link,.account-shortcut>strong){color:#ff8a50!important;-webkit-text-fill-color:#ff8a50!important}
+body #app .owned-label{background:#153322!important;color:#a9edc4!important;border:0!important}
+body #app :is(.detail-single-favorite,.favorite-detail,.library-offline-btn){background:#21150f!important;color:#ffad7d!important;border-color:#59331f!important}
+body #app .social-btn{background:#202020!important;color:#f5f5f5!important;border:1px solid #414141!important}
+body #app .social-btn .google-mark{background:#fff!important;color:#4285f4!important}
+body #app .social-btn.facebook-btn{background:#1877f2!important;color:#fff!important}
+body #app .dpc-info-menu,.site-header .bar>#dpcInfoMenu{
+  background:#111!important;background-color:#111!important;color:#f5f5f5!important;
+  border:1px solid #333!important;box-shadow:0 14px 36px #0009!important;
+}
+body #app .dpc-info-menu a,.site-header .bar>#dpcInfoMenu a{background:transparent!important;color:#f1f1f1!important}
+body #app .dpc-info-menu a+a,.site-header .bar>#dpcInfoMenu a+a{border-top:1px solid #303030!important}
+.site-header,.site-header .bar,.footer,.mobile-nav{
+  background:#050505!important;background-color:#050505!important;color:#f5f5f5!important;border-color:#303030!important;
+}
+.site-header a,.footer a,.mobile-nav a{color:#eee!important}
+.site-header .icon-btn svg,.mobile-nav a svg{stroke:#ff6a2a!important;color:#ff6a2a!important}
+body #app .product .cover,body #app .cover,body #app .thumb{background:#0b0b0b!important}
+body #app .library-row .thumb,body #app .library-row .thumb-image{background:#0b0b0b!important}
+body #app .persistent-player,body #app .mini-player,body #app .full-player-panel,
+body #app .player-overlay,body #app .player-track,body #app .full-player-queue-menu{
+  background:#111!important;color:#f5f5f5!important;border-color:#333!important;
+}
