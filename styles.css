@@ -3959,3 +3959,83 @@ body #app [class*="library-thumb"] img,
 body #app [class*="library-cover"] img {
   background:#101010!important;
 }
+
+
+/* DPC v7.86 — boutique, commandes et profil sans cadres décoratifs */
+body #app .product,
+body #app .shop-card-meta,
+body #app .shop-card-bottom,
+body #app .order-card,
+body #app .account-panel,
+body #app .account-profile-panel,
+body #app .profile-edit-intro,
+body #app .account-shortcuts,
+body #app .account-shortcut,
+body #app .account-summary-note,
+body #app .account-hero,
+body #app .rewards-info,
+body #app .profile-photo-row,
+body #app .profile-fields,
+body #app .notification-settings {
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+}
+body #app .product,
+body #app .shop-card-meta,
+body #app .shop-card-bottom,
+body #app .order-card,
+body #app .account-panel,
+body #app .account-profile-panel,
+body #app .profile-edit-intro,
+body #app .account-shortcuts,
+body #app .account-shortcut,
+body #app .account-summary-note,
+body #app .account-hero,
+body #app .rewards-info,
+body #app .profile-photo-row,
+body #app .profile-fields,
+body #app .notification-settings {
+  background:transparent!important;
+  background-color:transparent!important;
+}
+body #app .order-card {
+  border-radius:0!important;
+  border-bottom:1px solid #303030!important;
+  padding:16px 0!important;
+}
+body #app .account-shortcut {
+  border-radius:0!important;
+  border-bottom:1px solid #303030!important;
+  padding:14px 0!important;
+}
+body #app .account-shortcut-icon {
+  box-shadow:none!important;
+}
+body #app .account-panel,
+body #app .account-profile-panel,
+body #app .account-summary-note,
+body #app .notification-settings,
+body #app .dpc-rewards-panel {
+  padding-left:0!important;
+  padding-right:0!important;
+}
+body #app .product {
+  padding:0!important;
+  border-radius:0!important;
+}
+body #app .shop-card-bottom {
+  padding:8px 0 0!important;
+}
+body #app .order-card-top,
+body #app .order-card-bottom {
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+}
+body #app .profile-form,
+body #app .profile-photo-copy {
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+}
