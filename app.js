@@ -1012,6 +1012,17 @@ function render(options={}){
     support.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13v-1a9 9 0 0 1 18 0v1"/><rect x="2.5" y="12" width="4" height="7" rx="2"/><rect x="17.5" y="12" width="4" height="7" rx="2"/><path d="M18 19a6 6 0 0 1-6 3h-2"/></svg>';
     $('#app').appendChild(support);
   }
+  // Accès au don disponible sur toutes les pages, sans dépendre de la bannière d'accueil.
+  let donationFab=document.getElementById('dpcDonationFab');
+  if(!donationFab){
+    donationFab=document.createElement('button');
+    donationFab.id='dpcDonationFab';donationFab.type='button';donationFab.className='dpc-donation-fab';
+    donationFab.setAttribute('aria-label','Faire un don à DELIVRÉ PAR CHRIST');
+    donationFab.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z"/></svg><span>Soutenir DPC</span>';
+    donationFab.addEventListener('click',openDpcDonationModal);
+    document.body.appendChild(donationFab);
+  }
+  donationFab.hidden=!!document.getElementById('dpcDonationModal');
   if(dpcQueue.length)updatePersistentPlayer();
   if(window.DPC_CLEAR_ERROR) window.DPC_CLEAR_ERROR();
   const key = NAV_FOR[name] || 'accueil';
