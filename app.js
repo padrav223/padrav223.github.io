@@ -212,7 +212,6 @@ function homePurchasedCarousel(){
     </div>
     <div class="home-purchased-track">
       <div class="home-purchased-group">${cards}</div>
-      <div class="home-purchased-group" aria-hidden="true">${cards}</div>
     </div>
   </section>`;
 }
