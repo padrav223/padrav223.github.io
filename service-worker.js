@@ -1,10 +1,10 @@
-const CACHE = 'dpc-v7.90-cache-purge-refresh';
+const CACHE = 'dpc-v7.91-global-black-contrast';
 const SHELL = [
-  './', './index.html', './styles.css?v=20261219-v7.90-cache-purge-refresh', './app.js?v=20261219-v7.90-cache-purge-refresh',
-  './supabase-config.js', './manifest.webmanifest?v=20261219-v7.90-cache-purge-refresh',
+  './', './index.html', './styles.css?v=20261219-v7.91-global-black-contrast', './app.js?v=20261219-v7.91-global-black-contrast',
+  './supabase-config.js', './manifest.webmanifest?v=20261219-v7.91-global-black-contrast',
   './assets/logo-delivreparchrist.jpg', './assets/family-auth.jpg',
   './assets/cover-adoration.jpg', './assets/cover-louange.jpg', './assets/cover-fidele.jpg', './assets/cover-mafoi.jpg',
-  './assets/dpc-notification-logo.svg?v=20261219-v7.90-cache-purge-refresh'
+  './assets/dpc-notification-logo.svg?v=20261219-v7.91-global-black-contrast'
 ];
 const CORE_PATHS = new Set(['/','/index.html','/app.js','/styles.css','/manifest.webmanifest','/supabase-config.js']);
 
