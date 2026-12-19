@@ -1,10 +1,10 @@
 const CACHE = 'dpc-v7.88-refresh-complet-app';
 const SHELL = [
-  './', './index.html', './styles.css?v=20261219-v7.88-refresh-complet-app', './app.js?v=20261219-v7.88-refresh-complet-app',
-  './supabase-config.js', './manifest.webmanifest?v=20261219-v7.88-refresh-complet-app',
+  './', './index.html', './styles.css?v=20261219-v7.89-filtres-sans-cadre', './app.js?v=20261219-v7.89-filtres-sans-cadre',
+  './supabase-config.js', './manifest.webmanifest?v=20261219-v7.89-filtres-sans-cadre',
   './assets/logo-delivreparchrist.jpg', './assets/family-auth.jpg',
   './assets/cover-adoration.jpg', './assets/cover-louange.jpg', './assets/cover-fidele.jpg', './assets/cover-mafoi.jpg',
-  './assets/dpc-notification-logo.svg?v=20261219-v7.88-refresh-complet-app'
+  './assets/dpc-notification-logo.svg?v=20261219-v7.89-filtres-sans-cadre'
 ];
 const CORE_PATHS = new Set(['/','/index.html','/app.js','/styles.css','/manifest.webmanifest','/supabase-config.js']);
 
