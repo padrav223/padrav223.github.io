@@ -4301,3 +4301,42 @@ body #app .cover,body #app .thumb,body #app .cover-image-fallback{
 .site-header,.site-header .bar,.footer,.mobile-nav{
  background:#000!important;background-color:#000!important;
 }
+
+
+/* V7.96 — liste de lecture : défilement mobile stable, sans règles contradictoires. */
+body #app .full-player-panel .player-track-list:not([hidden]){
+  position:fixed!important;
+  left:50%!important;right:auto!important;bottom:0!important;top:auto!important;
+  transform:translateX(-50%)!important;
+  z-index:10020!important;
+  display:flex!important;flex-direction:column!important;
+  width:min(620px,100vw)!important;
+  height:min(56dvh,520px)!important;
+  min-height:0!important;max-height:56dvh!important;
+  box-sizing:border-box!important;
+  overflow-x:hidden!important;overflow-y:auto!important;
+  overscroll-behavior-y:contain!important;
+  -webkit-overflow-scrolling:touch!important;
+  touch-action:pan-y!important;
+  padding:0 10px calc(12px + env(safe-area-inset-bottom))!important;
+  background:#080808!important;color:#f5f5f5!important;
+  opacity:1!important;isolation:isolate!important;
+}
+body #app .full-player-panel .player-track-list:not([hidden]) .player-track-list-head{
+  position:sticky!important;top:0!important;z-index:3!important;
+  flex:0 0 auto!important;margin:0 -10px 8px!important;
+  padding:10px 14px!important;background:#080808!important;
+}
+body #app .full-player-panel .player-track-list:not([hidden]) .player-track{
+  display:flex!important;flex:0 0 auto!important;
+  min-height:58px!important;width:100%!important;
+  touch-action:manipulation!important;
+}
+body #app .full-player-panel .player-track-list:not([hidden]) .player-track.active{
+  background:#21150f!important;border-left:3px solid #ff8748!important;
+}
+@media(max-width:650px){
+  body #app .full-player-panel .player-track-list:not([hidden]){
+    width:100vw!important;height:56dvh!important;max-height:56dvh!important;
+  }
+}
