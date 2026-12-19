@@ -206,7 +206,11 @@ function homePurchasedCarousel(){
         <span class="home-purchased-artist">${esc(p.artist)}</span>
         ${isOwned(p.id)?'<span class="home-purchased-owned">Déjà acheté</span>':''}
       </a>`).join('');
-  return `<section class="home-purchased" aria-label="Sélection musicale populaire">
+  return `<section class="home-purchased" aria-label="Les plus vendus">
+    <div class="home-purchased-head">
+      <div><span class="kicker">La sélection DPC</span><h2>Les plus vendus</h2></div>
+      <a href="#boutique" aria-label="Voir tout le catalogue">Voir tout</a>
+    </div>
     <div class="home-purchased-track">
       <div class="home-purchased-group">${cards}</div>
       <div class="home-purchased-group" aria-hidden="true">${cards}</div>
@@ -218,18 +222,27 @@ function pageHome(){
   return `
     ${renderPartnerCarousel()}
     ${searchMarkup()}
+    ${artistStripMarkup(true)}
     ${homePurchasedCarousel()}
     <section class="section home-music-section">
-      ${selectedArtist?`<div class="head home-selected-artist"><h2>${esc(selectedArtist)}</h2></div>`:''}
+      <div class="head home-catalog-head">
+        <div><span class="kicker">À explorer</span><h2>${selectedArtist?esc(selectedArtist):'Nos albums et singles'}</h2></div>
+        <a href="#boutique">Tout voir</a>
+      </div>
       <div id="homeGrid">${gridHTML(true)}</div>
     </section>`;
 }
 function pageShop(){
-  const f=[['album','Albums'],['single','Singles'],['instrumental','Instrumentales / Beats']].map(([k,l])=>`<button class="filter" data-filter="${k}" aria-pressed="${filter===k}">${l}</button>`).join('');
+  const f=[['all','Tout'],['album','Albums'],['single','Singles'],['instrumental','Instrumentales']].map(([k,l])=>`<button class="filter" data-filter="${k}" aria-pressed="${filter===k}">${l}</button>`).join('');
   return `
-    ${artistStripMarkup()}
+    <section class="shop-intro">
+      <div><span class="kicker">DELIVREPARCHRIST</span><h1>La boutique</h1><p>Albums, singles et instrumentales</p></div>
+      <span class="shop-catalog-count">${CATALOG.length} contenus</span>
+    </section>
     ${searchMarkup()}
-    <div class="filters shop-filters" role="group" aria-label="Filtrer">${f}</div>
+    <div class="filters shop-filters" role="group" aria-label="Filtrer le catalogue">${f}</div>
+    ${artistStripMarkup(true)}
+    <div class="shop-results-head"><h2>Catalogue musical</h2><span>Choisissez votre musique</span></div>
     <div id="grid">${gridHTML()}</div>`;
 }
 function pageLibrary(){
