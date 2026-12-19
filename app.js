@@ -883,7 +883,7 @@ function pageAccount(){
  '<button class="btn btn-primary" type="submit">Enregistrer les modifications</button><p class="profile-form-status" id="profileFormStatus" role="status" aria-live="polite"></p></form></section></section>'+
  '<section class="account-tab-panel" role="tabpanel" data-account-panel="rewards" hidden><section class="account-panel dpc-rewards-panel">'+
  '<div class="account-section-title"><div><span class="kicker">DPC REWARDS</span><h2>Ma fidélité</h2></div><strong class="rewards-balance">'+Number(state.loyaltyPoints||0)+' pts</strong></div>'+
- '<p class="lead">Gagnez 1 point pour chaque 100 FCFA d’achat confirmé.</p><div class="rewards-info"><strong>Objectif : 100 points = 500 FCFA de réduction</strong><small>L’échange des points n’est pas encore activé. Vos points sont crédités après confirmation du paiement.</small></div></section></section>'+
+ '<p class="lead">Gagnez 1 point pour chaque 10 FCFA d’achat confirmé.</p><div class="rewards-info"><strong>Objectif : 100 points = 500 FCFA de réduction</strong><small>L’échange des points n’est pas encore activé. Vos points sont crédités après confirmation du paiement.</small></div></section></section>'+
  '<section class="account-tab-panel" role="tabpanel" data-account-panel="notifications" hidden><section class="account-panel notification-settings">'+
  '<div class="account-section-title"><div><span class="kicker">RESTER INFORMÉ</span><h2>Notifications</h2></div></div>'+
  '<p class="lead">Recevez une alerte pour les nouveaux albums, singles et promotions, même lorsque l’application est fermée.</p>'+
