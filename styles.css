@@ -4561,7 +4561,7 @@ html body #app .library-page .library-filter[aria-pressed="true"]{
 
 /* DPC — bouton de soutien flottant en haut du contenu, sous l'entête. */
 .dpc-donation-fab{
-  position:fixed!important;top:calc(env(safe-area-inset-top) + 88px);left:max(12px,env(safe-area-inset-left));right:auto;
+  position:fixed!important;top:calc(env(safe-area-inset-top) + 88px);right:max(12px,env(safe-area-inset-right));left:auto;
   bottom:auto;z-index:40;width:42px;height:42px;min-height:42px;padding:0;
   display:grid;place-items:center;border:1px solid rgba(255,255,255,.72);
   border-radius:50%;background:linear-gradient(135deg,#ff793d,#e94b17);
@@ -4574,5 +4574,5 @@ html body #app .library-page .library-filter[aria-pressed="true"]{
 .dpc-donation-fab:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .dpc-donation-fab[hidden]{display:none!important}
 @media(min-width:800px){
- .dpc-donation-fab{left:max(24px,calc((100vw - 1120px)/2));top:96px;width:44px;height:44px}
+ .dpc-donation-fab{right:max(24px,calc((100vw - 1120px)/2));left:auto;top:96px;width:44px;height:44px}
 }
