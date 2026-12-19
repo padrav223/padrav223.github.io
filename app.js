@@ -1936,13 +1936,12 @@ if(DPC){
     if(new URLSearchParams(location.search).get('source')==='pwa' && currentRoute().name==='compte')location.hash='#accueil';
     render();setTimeout(refreshDpcCatalogSafely,0);
   });
-  setInterval(refreshDpcCatalogSafely,10000);
+  setInterval(refreshDpcCatalogSafely,15000);
   setInterval(()=>{if(window.DPC_USER)dpcTouchActivity().catch(error=>console.warn('Présence DPC :',error));},5*60*1000);
 }else{dpcBootstrapping=false;render();}
 
-/* Vérification PWA en arrière-plan : aucun rechargement de page automatique.
-   Les nouveaux fichiers sont téléchargés par le service worker et prendront effet
-   lors d'une prochaine ouverture volontaire de l'application. */
+/* Vérification PWA silencieuse : contrôle des nouveaux fichiers en arrière-plan,
+   sans recharger la page ni interrompre la session en cours. */
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')){
   window.addEventListener('load',()=>{
     navigator.serviceWorker.register('./service-worker.js',{updateViaCache:'none'}).then(reg=>{
@@ -1950,7 +1949,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')){
         if(document.visibilityState==='visible')reg.update().catch(()=>{});
       };
       inspect();
-      setInterval(inspect,10000);
+      setInterval(inspect,15000);
     }).catch(error=>console.warn('DELIVREPARCHRIST : vérification des mises à jour indisponible.',error));
   });
 }
