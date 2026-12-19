@@ -3314,3 +3314,57 @@ body{background:#080808!important;color:#f5f5f5!important}
 .mobile-nav a.active svg,.mobile-nav a[aria-current="page"] svg{stroke:#ff8a50!important}
 .site-header .icon-btn svg{stroke:#ff6a2a!important}
 @media(prefers-color-scheme:light){body{background:#080808!important;color:#f5f5f5!important}}
+
+
+/* DPC — correctif lisibilité et espacement des rangées Artistes populaires / Les plus vendus. */
+#app .artist-strip-head h2,
+#app .artist-strip-compact .artist-strip-head h2{color:#fff!important}
+#app .artist-strip-head>span{color:#c4c4c4!important}
+#app .artist-list{
+  display:flex!important;flex-wrap:nowrap!important;align-items:flex-start!important;
+  gap:14px!important;overflow-x:auto!important;overflow-y:hidden!important;
+  width:100%!important;max-width:100%!important;box-sizing:border-box!important;
+}
+#app .artist-list>.artist-circle{
+  display:flex!important;flex:0 0 68px!important;width:68px!important;min-width:68px!important;
+  max-width:68px!important;align-items:center!important;box-sizing:border-box!important;
+}
+#app .artist-list .artist-avatar{display:grid!important;flex:0 0 56px!important;width:56px!important;height:56px!important}
+#app .artist-list .artist-name{display:block!important;width:100%!important;max-width:100%!important;color:#ededed!important}
+#app .artist-list .artist-circle.active .artist-name{color:#ff8a50!important}
+#app .home-purchased-head h2{color:#fff!important}
+#app .home-purchased-head .kicker{color:#ff8a50!important}
+#app .home-purchased-head>a{color:#ff8a50!important}
+#app .home-purchased-track{
+  display:flex!important;flex-wrap:nowrap!important;align-items:flex-start!important;
+  width:100%!important;max-width:100%!important;box-sizing:border-box!important;
+  overflow-x:auto!important;overflow-y:hidden!important;gap:0!important;
+}
+#app .home-purchased-group{
+  display:flex!important;flex:0 0 max-content!important;flex-shrink:0!important;
+  flex-wrap:nowrap!important;align-items:flex-start!important;gap:12px!important;
+  width:max-content!important;min-width:max-content!important;padding-right:12px!important;
+  animation:none!important;transform:none!important;
+}
+#app .home-purchased-item{
+  display:flex!important;position:relative!important;flex:0 0 88px!important;
+  width:88px!important;min-width:88px!important;max-width:88px!important;
+  flex-shrink:0!important;box-sizing:border-box!important;overflow:hidden!important;
+  align-items:flex-start!important;gap:4px!important;color:#fff!important;
+}
+#app .home-purchased-cover{
+  display:block!important;position:relative!important;flex:0 0 88px!important;
+  width:88px!important;height:88px!important;min-width:88px!important;
+  max-width:88px!important;box-sizing:border-box!important;border-radius:9px!important;
+  background-position:center!important;background-size:cover!important;
+}
+#app .home-purchased-title{display:block!important;color:#fff!important;width:100%!important;font-size:11px!important}
+#app .home-purchased-artist{display:block!important;color:#c4c4c4!important;width:100%!important;font-size:10px!important}
+#app .home-purchased-owned{color:#83dfa5!important}
+@media(max-width:420px){
+ #app .artist-list{gap:11px!important}
+ #app .artist-list>.artist-circle{flex-basis:64px!important;width:64px!important;min-width:64px!important;max-width:64px!important}
+ #app .home-purchased-group{gap:10px!important}
+ #app .home-purchased-item{flex-basis:80px!important;width:80px!important;min-width:80px!important;max-width:80px!important}
+ #app .home-purchased-cover{flex-basis:80px!important;width:80px!important;height:80px!important;min-width:80px!important;max-width:80px!important}
+}
