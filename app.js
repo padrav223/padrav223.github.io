@@ -118,7 +118,7 @@ function thumb(p){ const src=artworkUrl(p); return `<div class="thumb" role="img
 function actionFor(p){
   if (isOwned(p.id)) return `<a class="btn btn-primary card-main-action" href="#lecteur/${p.id}">Écouter</a>`;
   if (p.isFree) return `<button class="btn btn-primary card-main-action" data-free-claim="${p.id}">Obtenir gratuitement</button>`;
-  return `<div class="dpc-purchase-actions"><button class="btn btn-primary card-main-action" data-buy-now="${p.id}" aria-label="Acheter ${esc(p.title)} au prix normal">Acheter · prix normal</button><button class="btn btn-vip card-main-action" data-buy-vip="${p.id}" aria-label="Acheter ${esc(p.title)} en VIP pour 10 000 FCFA">👑 Acheter VIP · 10 000 FCFA</button></div>`;
+  return `<a class="btn btn-primary card-main-action" href="#produit/${p.id}">Voir les options d’achat</a>`;
 }
 
 function card(p, home=false){
@@ -273,7 +273,7 @@ function pageDetail(id){
       ? `<a class="btn btn-primary" href="#lecteur/${p.id}">Écouter</a>`
       : p.isFree
         ? `<button class="btn btn-primary" data-free-claim="${p.id}">Obtenir gratuitement</button>`
-        : `<div class="dpc-purchase-actions detail-purchase-actions"><button class="btn btn-primary" data-buy-now="${p.id}">Acheter · prix normal</button><button class="btn btn-vip" data-buy-vip="${p.id}">👑 Acheter VIP · 10 000 FCFA</button></div>`;
+        : `<div class="dpc-purchase-actions detail-purchase-actions"><button class="btn btn-primary" data-buy-now="${p.id}">Acheter au prix normal</button><button class="btn btn-vip" data-buy-vip="${p.id}">👑 Acheter VIP · 10 000 FCFA</button><p class="purchase-payment-note">Le montant exact et le bouton de paiement seront affichés sur la page sécurisée SASPay avant toute validation.</p></div>`;
   const trackRows=p.trackList?.length?p.trackList:[{title:p.title,number:1}];
   const tracks = trackRows.map((t,i)=>`<div class="track"><span class="n">${Number(t.number)||i+1}</span><span>${esc(t.title||('Piste '+(i+1)))}</span></div>`).join('');
   {
@@ -1197,19 +1197,30 @@ function tick(){
 
 /* ---------- Événements ---------- */
 
+async function beginProductCheckout(productId,purchaseType,button){
+  if(!DPC||!window.DPC_USER)return toast('Connectez-vous pour effectuer un achat.');
+  const product=pid(String(productId));
+  if(!product)return toast('Ce contenu est introuvable. Actualisez la boutique.');
+  if(isOwned(product.id))return toast('Vous possédez déjà ce contenu.');
+  if(product.isFree)return toast('Ce contenu est gratuit : utilisez le bouton Obtenir gratuitement.');
+  if(!['normal','vip'].includes(purchaseType))return toast('Option d’achat invalide.');
+  const original=button?.textContent||'Acheter';
+  if(button){button.disabled=true;button.textContent='Ouverture du paiement sécurisé…';}
+  try{
+    const {data,error}=await DPC.functions.invoke('dpc-saspay-checkout',{body:{product_ids:[product.id],purchase_type:purchaseType}});
+    if(error||!data?.checkout_url)throw new Error(data?.error||error?.message||'Impossible de préparer le paiement SASPay.');
+    location.assign(data.checkout_url);
+  }catch(error){
+    if(button){button.disabled=false;button.textContent=original;}
+    toast(error?.message||'Paiement indisponible. Aucun débit effectué.');
+  }
+}
+
 document.addEventListener('click', async e => {
-  const t = e.target.closest('[data-add],[data-free-claim],[data-free-claim-cart],[data-remove],[data-clear-cart],[data-saspay-pay],[data-invoice-print],[data-favorite],[data-filter],[data-artist],[data-pay],[data-clear],[data-offline],[data-toggle],[data-prev],[data-next],[data-track],[data-player-track],[data-player-prev],[data-player-next],[data-player-repeat],[data-player-shuffle],[data-player-open],[data-player-collapse],[data-player-minimize],[data-player-restore],[data-player-close],[data-player-play],[data-player-queue-toggle]');
+  const t = e.target.closest('[data-add],[data-buy-now],[data-buy-vip],[data-free-claim],[data-free-claim-cart],[data-remove],[data-clear-cart],[data-saspay-pay],[data-invoice-print],[data-favorite],[data-filter],[data-artist],[data-pay],[data-clear],[data-offline],[data-toggle],[data-prev],[data-next],[data-track],[data-player-track],[data-player-prev],[data-player-next],[data-player-repeat],[data-player-shuffle],[data-player-open],[data-player-collapse],[data-player-minimize],[data-player-restore],[data-player-close],[data-player-play],[data-player-queue-toggle]');
   if (!t) return;
-  if (t.dataset.buyNow !== undefined) {
-    const id=String(t.dataset.buyNow), product=pid(id);
-    if(!window.DPC_USER)return toast('Connectez-vous pour acheter ce contenu.');
-    if(!product)return toast('Ce contenu est introuvable.');
-    if(isOwned(id))return toast('Vous possédez déjà ce contenu.');
-    state.cart=[id];persist();location.hash='#panier';return;
-  }
-  if (t.dataset.buyVip !== undefined) {
-    return toast('L’achat VIP à 10 000 FCFA sera activé dès que son tarif sera sécurisé côté paiement. Aucun débit effectué.');
-  }
+  if (t.dataset.buyNow !== undefined) return beginProductCheckout(t.dataset.buyNow,'normal',t);
+  if (t.dataset.buyVip !== undefined) return beginProductCheckout(t.dataset.buyVip,'vip',t);
   if (t.dataset.freeClaim !== undefined) return claimFreeProducts([t.dataset.freeClaim],t);
   if (t.dataset.freeClaimCart !== undefined) return claimFreeProducts(state.cart.filter(id=>pid(id)?.isFree),t);
   if (t.dataset.add !== undefined) return addToCart(t.dataset.add);

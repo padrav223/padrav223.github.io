@@ -1,6 +1,6 @@
-const CACHE = 'dpc-v7.67-20261219-dark-theme-carousel-fix2';
+const CACHE = 'dpc-v7.68-20261219-vip-normal-checkout';
 const SHELL = [
-  './', './index.html', './styles.css?v=20261219-dark-theme-carousel-fix2', './app.js?v=20261219-dark-theme-carousel-fix2',
+  './', './index.html', './styles.css?v=20261219-vip-normal-checkout', './app.js?v=20261219-vip-normal-checkout',
   './supabase-config.js', './manifest.webmanifest?v=20261218-favorite-cover-position1',
   './assets/logo-delivreparchrist.jpg', './assets/family-auth.jpg',
   './assets/cover-adoration.jpg', './assets/cover-louange.jpg', './assets/cover-fidele.jpg', './assets/cover-mafoi.jpg',

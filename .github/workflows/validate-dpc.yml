@@ -40,6 +40,6 @@ jobs:
           grep -q "name = 'compte'" app.js
           grep -q "Activer hors connexion" app.js
           grep -q "dpc-admin-users" portailbase23/admin.js
-          grep -q "dpc-v7.67-20261219-dark-theme-carousel-fix2" service-worker.js
+          grep -q "dpc-v7.68-20261219-vip-normal-checkout" service-worker.js
           grep -q "data-buy-vip" app.js
           grep -q "data-buy-now" app.js
