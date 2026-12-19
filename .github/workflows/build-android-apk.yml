@@ -161,14 +161,14 @@ jobs:
 
       - name: Configure private Android release signing
         env:
-          DPC_KEYSTORE_BASE64: \${{ secrets.DPC_KEYSTORE_BASE64 }}
-          DPC_KEYSTORE_PASSWORD: \${{ secrets.DPC_KEYSTORE_PASSWORD }}
-          DPC_KEY_ALIAS: \${{ secrets.DPC_KEY_ALIAS }}
-          DPC_KEY_PASSWORD: \${{ secrets.DPC_KEY_PASSWORD }}
+          DPC_KEYSTORE_BASE64: ${{ secrets.DPC_KEYSTORE_BASE64 }}
+          DPC_KEYSTORE_PASSWORD: ${{ secrets.DPC_KEYSTORE_PASSWORD }}
+          DPC_KEY_ALIAS: ${{ secrets.DPC_KEY_ALIAS }}
+          DPC_KEY_PASSWORD: ${{ secrets.DPC_KEY_PASSWORD }}
         run: |
           set -euo pipefail
           for name in DPC_KEYSTORE_BASE64 DPC_KEYSTORE_PASSWORD DPC_KEY_ALIAS DPC_KEY_PASSWORD; do
-            if [ -z "\${!name}" ]; then
+            if [ -z "${!name}" ]; then
               echo "Secret GitHub manquant : $name. Configure les quatre secrets avant de lancer le build Release."
               exit 1
             fi
@@ -205,10 +205,10 @@ jobs:
 
       - name: Build signed Release APK and AAB
         env:
-          DPC_KEYSTORE_PATH: \${{ runner.temp }}/dpc-release.jks
-          DPC_KEYSTORE_PASSWORD: \${{ secrets.DPC_KEYSTORE_PASSWORD }}
-          DPC_KEY_ALIAS: \${{ secrets.DPC_KEY_ALIAS }}
-          DPC_KEY_PASSWORD: \${{ secrets.DPC_KEY_PASSWORD }}
+          DPC_KEYSTORE_PATH: ${{ runner.temp }}/dpc-release.jks
+          DPC_KEYSTORE_PASSWORD: ${{ secrets.DPC_KEYSTORE_PASSWORD }}
+          DPC_KEY_ALIAS: ${{ secrets.DPC_KEY_ALIAS }}
+          DPC_KEY_PASSWORD: ${{ secrets.DPC_KEY_PASSWORD }}
         run: |
           cd android
           chmod +x gradlew
