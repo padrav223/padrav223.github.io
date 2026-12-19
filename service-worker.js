@@ -1,6 +1,6 @@
-const CACHE = 'dpc-v7.74-20261219-dark-v7.74-account-shortcuts-player-spacing';
+const CACHE = 'dpc-v7.75-20261219-dark-v7.75-real-cover-images';
 const SHELL = [
-  './', './index.html', './styles.css?v=20261219-dark-v7.74-account-shortcuts-player-spacing', './app.js?v=20261219-dark-v7.74-account-shortcuts-player-spacing',
+  './', './index.html', './styles.css?v=20261219-dark-v7.75-real-cover-images', './app.js?v=20261219-dark-v7.75-real-cover-images',
   './supabase-config.js', './manifest.webmanifest?v=20261218-favorite-cover-position1',
   './assets/logo-delivreparchrist.jpg', './assets/family-auth.jpg',
   './assets/cover-adoration.jpg', './assets/cover-louange.jpg', './assets/cover-fidele.jpg', './assets/cover-mafoi.jpg',
