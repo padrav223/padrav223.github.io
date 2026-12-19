@@ -1804,6 +1804,19 @@ function maybeShowDpcPopup(){
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const m=document.getElementById('dpcPromoModal');if(m){m.remove();}}});
 
+function openDpcDonationModal(){
+  if(document.getElementById('dpcDonationModal'))return;
+  const modal=document.createElement('div');modal.id='dpcDonationModal';modal.className='dpc-payment-modal dpc-donation-modal';
+  modal.innerHTML='<section class="dpc-payment-dialog" role="dialog" aria-modal="true" aria-labelledby="dpcDonationTitle"><header class="dpc-payment-head"><div><span class="kicker">SOUTENIR DELIVRÉ PAR CHRIST</span><h2 id="dpcDonationTitle">Faire un don</h2></div><button type="button" class="dpc-payment-close" aria-label="Fermer">×</button></header><p class="dpc-donation-intro">Votre soutien contribue au développement de la musique chrétienne et à la visibilité des artistes.</p><label class="dpc-donation-field">Montant du don (FCFA)<input id="dpcDonationAmount" type="number" min="100" step="100" inputmode="numeric" placeholder="Ex. 2 000" required></label><label class="dpc-donation-field">Moyen de paiement<select id="dpcDonationMethod"><option value="orange">Orange Money</option><option value="wave">Wave</option><option value="moov">Moov Money</option></select></label><div class="dpc-payment-account" id="dpcDonationAccount"></div><p class="dpc-payment-help">Effectuez le transfert depuis votre application Mobile Money. Vérifiez le numéro et le nom du bénéficiaire avant de confirmer.</p><div class="dpc-donation-actions"><button class="btn btn-primary btn-block" type="button" id="dpcDonationCopy">Copier le numéro</button><button class="btn btn-ghost btn-block" type="button" id="dpcDonationWhatsApp">Confirmer mon don sur WhatsApp</button></div><p class="dpc-payment-status" id="dpcDonationStatus" role="status" aria-live="polite"></p></section>';
+  document.body.appendChild(modal);
+  const close=()=>modal.remove(),method=modal.querySelector('#dpcDonationMethod'),account=modal.querySelector('#dpcDonationAccount'),amount=modal.querySelector('#dpcDonationAmount'),status=modal.querySelector('#dpcDonationStatus');
+  const details={orange:{name:'Orange Money',number:'90908767',holder:'Jonathan Dakouo'},wave:{name:'Wave',number:'90908767',holder:'Jonathan Dakouo'},moov:{name:'Moov Money',number:'64676798',holder:'Jonathan Dakouo'}};
+  const update=()=>{const m=details[method.value];account.innerHTML='<strong>'+esc(m.name)+'</strong><span>Numéro : <b>'+esc(m.number)+'</b></span><span>Bénéficiaire : <b>'+esc(m.holder)+'</b></span>';};
+  modal.querySelector('.dpc-payment-close').addEventListener('click',close);modal.addEventListener('click',e=>{if(e.target===modal)close();});method.addEventListener('change',update);
+  modal.querySelector('#dpcDonationCopy').addEventListener('click',async()=>{const m=details[method.value];try{await navigator.clipboard.writeText(m.number);status.textContent='Numéro copié : '+m.number;}catch(_){status.textContent='Numéro à saisir : '+m.number;}});
+  modal.querySelector('#dpcDonationWhatsApp').addEventListener('click',()=>{const value=Math.floor(Number(amount.value));if(!Number.isFinite(value)||value<100){status.textContent='Indiquez un montant d’au moins 100 FCFA.';amount.focus();return;}const m=details[method.value],message='Bonjour DPC, je souhaite confirmer un don de '+value.toLocaleString('fr-FR')+' FCFA par '+m.name+' au '+m.number+' au nom de '+m.holder+'.';window.open('https://wa.me/22390908767?text='+encodeURIComponent(message),'_blank','noopener,noreferrer');});
+  update();
+}
 function setupHomeCarousel(){
   const root=$('.home-carousel');
   if(!root || root.dataset.ready) return;
@@ -1811,7 +1824,7 @@ function setupHomeCarousel(){
   const slides=[...root.querySelectorAll('.hero-slide')];
   const dots=[...root.querySelectorAll('.carousel-dot')];
   const donationButton=root.querySelector('[data-dpc-donation]');
-  if(donationButton) donationButton.addEventListener('click',()=>{location.hash='#boutique';render();});
+  if(donationButton) donationButton.addEventListener('click',openDpcDonationModal);
   if(slides.length<2) return;
   let active=0, timer=null;
   const show=(index)=>{
