@@ -1,10 +1,10 @@
-const CACHE = 'dpc-v7.92-silent-refresh-15s';
+const CACHE = 'dpc-v7.93-audit-fixes';
 const SHELL = [
-  './', './index.html', './styles.css?v=20261219-v7.92-silent-refresh-15s', './app.js?v=20261219-v7.92-silent-refresh-15s',
-  './supabase-config.js', './manifest.webmanifest?v=20261219-v7.92-silent-refresh-15s',
+  './', './index.html', './styles.css?v=20261219-v7.93-audit-fixes', './app.js?v=20261219-v7.93-audit-fixes',
+  './supabase-config.js', './manifest.webmanifest?v=20261219-v7.93-audit-fixes',
   './assets/logo-delivreparchrist.jpg', './assets/family-auth.jpg',
   './assets/cover-adoration.jpg', './assets/cover-louange.jpg', './assets/cover-fidele.jpg', './assets/cover-mafoi.jpg',
-  './assets/dpc-notification-logo.svg?v=20261219-v7.92-silent-refresh-15s'
+  './assets/dpc-notification-logo.svg?v=20261219-v7.93-audit-fixes'
 ];
 const CORE_PATHS = new Set(['/','/index.html','/app.js','/styles.css','/manifest.webmanifest','/supabase-config.js']);
 
@@ -26,11 +26,10 @@ self.addEventListener('message',event=>{
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k.startsWith('dpc-')).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k.startsWith('dpc-') && k !== CACHE).map(k => caches.delete(k))))
       .then(() => caches.open(CACHE))
       .then(() => self.clients.claim())
-      .then(() => self.clients.matchAll({type:'window',includeUncontrolled:true}))
-      .then(clients => clients.forEach(client => client.postMessage({type:'DPC_FORCE_REFRESH'})))
+
   );
 });
 self.addEventListener('push',event=>{
