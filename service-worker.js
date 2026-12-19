@@ -1,4 +1,4 @@
-const CACHE = 'dpc-v7.83-restore-social-buttons';
+const CACHE = 'dpc-v7.84-shop-heading-removed';
 const SHELL = [
   './', './index.html', './styles.css?v=20261219-dark-v7.83-restore-social-buttons', './app.js?v=20261219-dark-v7.83-restore-social-buttons',
   './supabase-config.js', './manifest.webmanifest?v=20261218-favorite-cover-position1',
