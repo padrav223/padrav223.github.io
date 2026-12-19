@@ -4257,3 +4257,7 @@ body #app .persistent-player,body #app .mini-player,body #app .full-player-panel
 body #app .player-overlay,body #app .player-track,body #app .full-player-queue-menu{
   background:#111!important;color:#f5f5f5!important;border-color:#333!important;
 }
+
+
+/* V7.91 — bouton favori actif : aucun aplat blanc. */
+body #app .product-cover-wrap .product-favorite[aria-pressed=true]{background:#21150f!important;background-color:#21150f!important;color:#ffad7d!important;-webkit-text-fill-color:#ffad7d!important;border-color:#75401f!important}
