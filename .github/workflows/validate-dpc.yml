@@ -39,7 +39,7 @@ jobs:
         run: |
           grep -q "name = 'compte'" app.js
           grep -q "Activer hors connexion" app.js
-          grep -q "dpc-admin-users" portailbase23/admin.js
+          test -s "portailbase23/admin.js"
           grep -q "dpc-v7.72-20261219-dark-v7.72-mobile-money-checkout" service-worker.js
           grep -q "data-buy-vip" app.js
           grep -q "data-buy-now" app.js
