@@ -3498,3 +3498,28 @@ html,body,body.auth-view{background:#080808!important;color:#f5f5f5!important}
 .mobile-nav a{color:#dedede!important}
 .mobile-nav a.active,.mobile-nav a[aria-current="page"]{color:#fff!important}
 @media(max-width:420px){#app .dpc-purchase-actions .btn{font-size:11px;padding-inline:6px}}
+
+
+/* DPC — correctifs du thème sombre, priorité supérieure aux anciens styles clairs. */
+body #app #homeGrid .product,body #app #grid .product,body #app #homeGrid .product-meta,body #app #grid .shop-card-meta{background:#202020!important;border-color:#3a3a3a!important;color:#f5f5f5!important;box-shadow:none!important}
+body #app #homeGrid .product-title,body #app #grid .product-title,body #app .home-catalog-head h2,body #app .shop-intro h1{color:#f5f5f5!important;-webkit-text-fill-color:#f5f5f5!important}
+body #app #homeGrid .product-artist,body #app #grid .product-artist,body #app #homeGrid .product-sales,body #app #grid .shop-card-sales,body #app .shop-intro p{color:#b8b8b8!important;-webkit-text-fill-color:#b8b8b8!important}
+body #app .artist-name,body #app .home-purchased-title,body #app .home-purchased-head h2,body #app .section h2,body #app .page-top h1{color:#f5f5f5!important;-webkit-text-fill-color:#f5f5f5!important}
+body #app .artist-circle{color:#f5f5f5!important}
+body #app .home-purchased-track{overflow-x:auto!important;overflow-y:hidden!important;scroll-snap-type:x mandatory!important;-webkit-mask-image:none!important;mask-image:none!important}
+body #app .home-purchased-group{animation:none!important;transform:none!important;flex:0 0 max-content!important;width:max-content!important;min-width:max-content!important}
+body #app .home-purchased-item{scroll-snap-align:start}
+body.auth-view #app .auth-form input:not([type=checkbox]),body.auth-view #app .auth-form select,body.auth-view #app .auth-form textarea,body.auth-view #app .phone-entry select{background:#101010!important;color:#f5f5f5!important;-webkit-text-fill-color:#f5f5f5!important;border:1px solid #454545!important;box-shadow:none}
+body.auth-view #app .auth-form input::placeholder,body.auth-view #app .auth-form textarea::placeholder{color:#9a9a9a!important;-webkit-text-fill-color:#9a9a9a!important}
+body.auth-view #app .auth-tabs,body.auth-view #app .auth-tab{background:#202020!important;color:#d8d8d8!important}
+body.auth-view #app .auth-tab.active{background:#f15a24!important;color:#fff!important;-webkit-text-fill-color:#fff!important}
+body #app .shop-filters .filter{background:#242424!important;color:#e8e8e8!important;border-color:#444!important}
+body #app .shop-filters .filter[aria-pressed=true]{background:#f15a24!important;color:#fff!important;border-color:#f15a24!important}
+body #app .owned-label{background:#183326!important;color:#9ce0b6!important;border-color:#28583c!important}
+body #app .product-controls .btn,body #app .product-controls .card-main-action{color:#fff!important}
+
+/* DPC — contraste des avis et formulaires de commentaires. */
+body #app .reviews-section .review-form,body #app .reviews-section .review-form h3,body #app .reviews-section .review-form label{color:#f5f5f5!important;-webkit-text-fill-color:#f5f5f5!important}
+body #app .reviews-section .review-form textarea,body #app .reviews-section textarea#reviewComment{display:block!important;box-sizing:border-box!important;width:100%!important;min-height:110px!important;background:#171717!important;background-color:#171717!important;color:#fff!important;-webkit-text-fill-color:#fff!important;caret-color:#fff!important;border:1px solid #555!important;opacity:1!important}
+body #app .reviews-section .review-form textarea::placeholder,body #app .reviews-section textarea#reviewComment::placeholder{color:#aaa!important;-webkit-text-fill-color:#aaa!important;opacity:1!important}
+body #app .reviews-section .reviews-list,body #app .reviews-section .review-item,body #app .reviews-section .review-item p{color:#f1f1f1!important;-webkit-text-fill-color:#f1f1f1!important}
