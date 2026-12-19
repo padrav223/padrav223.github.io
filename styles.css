@@ -3527,3 +3527,89 @@ body #app .reviews-section .reviews-list,body #app .reviews-section .review-item
 
 /* Choix de paiement normal ou VIP sur la fiche produit. */
 body #app .purchase-payment-note{grid-column:1/-1;margin:4px 0 0;color:#bdbdbd!important;font-size:.82rem;line-height:1.45}
+
+
+/* DPC v7.69 — verrouillage du thème sombre : neutralise les anciennes règles claires résiduelles. */
+:root{
+  color-scheme:dark!important;
+  --bg:#080808!important;--panel:#151515!important;--panel2:#202020!important;
+  --line:#383838!important;--white:#f5f5f5!important;--text:#f5f5f5!important;--muted:#b8b8b8!important;
+}
+html,body,body.auth-view{background:#080808!important;color:#f5f5f5!important}
+#app :is(.product,.product-meta,.shop-card-meta,.detail,.detail-single,.detail-single-description,
+.detail-single-audio,.tracks-section,.tracks,.track,.reviews-section,.review-form,.review-item,
+.profile-photo-row,.support-new-ticket,.support-ticket-history,.support-ticket-card,
+.support-message,.support-message.from-user,.support-ticket-status,.account-panel,
+.account-profile-panel,.account-favorites-panel,.library-summary,.library-row,.order-card,
+.invoice-card,.cart-summary,.cart-item-row,.info-block,.auth-card,.notice,.empty){
+  background-color:#151515!important;color:#f2f2f2!important;border-color:#383838!important;
+}
+#app :is(.detail-single-description,.detail-single-audio,.tracks-section,.tracks,.track,
+.review-item,.profile-photo-row,.support-new-ticket,.support-ticket-history,
+.support-ticket-card,.support-message,.support-message.from-user,.support-ticket-status){
+  background:#151515!important;color:#f2f2f2!important;
+}
+#app :is(.detail-single-info h1,.detail-single-description h2,.detail-single-audio h2,
+.tracks-section h2,.track,.track .n,.desc,.meta-line,.detail-single-sales,
+.review-item p,.support-ticket-card h3,.support-ticket-card p,.support-message,
+.support-ticket-status,.profile-photo-row,.library-row,.order-card-items){
+  color:#f1f1f1!important;-webkit-text-fill-color:#f1f1f1!important;
+}
+#app :is(.lead,.muted,.meta,.product-artist,.meta-line small,.support-ticket-card small,
+.order-card-bottom span,.purchase-payment-note,.sim-note){
+  color:#b8b8b8!important;-webkit-text-fill-color:#b8b8b8!important;
+}
+#app :is(.search input,.profile-form input:not([type=file]),.profile-fields input,
+.auth-form input,.auth-form .phone-entry select,.review-form textarea,
+.support-ticket-form input,.support-ticket-form select,.support-ticket-form textarea,
+.support-reply-form textarea,.support-admin-controls select,.review-form select){
+  background:#191919!important;background-color:#191919!important;color:#f5f5f5!important;
+  -webkit-text-fill-color:#f5f5f5!important;border-color:#454545!important;color-scheme:dark!important;
+}
+#app :is(.search input,.auth-form input,.review-form textarea)::placeholder{
+  color:#aaa!important;-webkit-text-fill-color:#aaa!important;opacity:1!important;
+}
+#app :is(.chip,.filter,.btn-ghost,.favorite-detail,.social-btn,.support-ticket-status){
+  background:#222!important;color:#f2f2f2!important;border-color:#444!important;
+}
+#app .dpc-info-menu,.site-header .bar>#dpcInfoMenu{
+  background:#151515!important;color:#f5f5f5!important;border-color:#383838!important;
+}
+.site-header .bar>#dpcInfoMenu a{background:transparent!important;color:#f1f1f1!important}
+.site-header .bar>#dpcInfoMenu a+a{border-top-color:#383838!important}
+.site-header .bar>#dpcInfoMenu a:hover,
+.site-header .bar>#dpcInfoMenu a:focus-visible,
+.site-header .bar>#dpcInfoMenu a:active{background:#2a1a13!important;color:#ff9a63!important}
+#app .product-cover-wrap .product-favorite{
+  width:32px!important;height:32px!important;min-width:32px!important;min-height:32px!important;
+  padding:0!important;font-size:18px!important;border-radius:50%!important;
+  background:rgba(8,8,8,.88)!important;color:#fff!important;
+}
+#app .product-cover-wrap .product-favorite[aria-pressed="true"]{
+  background:#32180f!important;color:#ff8a50!important;border-color:#ff8a50!important;
+}
+#app #grid .shop-card-bottom .product-controls .shop-favorite-btn,
+#app .library-section .favorite-btn{
+  box-sizing:border-box!important;width:34px!important;min-width:34px!important;max-width:34px!important;
+  height:34px!important;min-height:34px!important;flex:0 0 34px!important;padding:0!important;
+  border-radius:9px!important;font-size:17px!important;line-height:1!important;
+  background:#21150f!important;color:#ff9a63!important;border:1px solid #59331f!important;
+}
+#app .detail-single-actions .detail-single-favorite{
+  flex:0 0 auto!important;width:auto!important;max-width:170px!important;min-width:0!important;
+  min-height:34px!important;height:34px!important;padding:0 10px!important;
+  border-radius:9px!important;background:#21150f!important;color:#ff9a63!important;
+  border:1px solid #59331f!important;font-size:11px!important;line-height:1.1!important;
+}
+#app .detail-single-cover .detail-single-favorite{
+  width:100%!important;min-height:34px!important;height:auto!important;padding:6px 5px!important;
+  background:#21150f!important;color:#ff9a63!important;border-color:#59331f!important;
+}
+#app .btn-vip{
+  background:linear-gradient(110deg,#8c6415,#d5a83b)!important;color:#17120a!important;
+  -webkit-text-fill-color:#17120a!important;border:1px solid #f3d37b!important;
+  font-weight:900!important;font-size:14px!important;min-height:44px!important;
+  box-shadow:0 3px 12px rgba(213,168,59,.18)!important;
+}
+#app .detail-purchase-actions .btn-vip{letter-spacing:.01em}
+#app .price-big{color:#ff9a50!important;-webkit-text-fill-color:#ff9a50!important}
