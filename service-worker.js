@@ -1,10 +1,10 @@
-const CACHE = 'dpc-v7.94-black-background-cleanup';
+const CACHE = 'dpc-v7.95-push-once';
 const SHELL = [
-  './', './index.html', './styles.css?v=20261219-v7.94-black-background-cleanup', './app.js?v=20261219-v7.94-black-background-cleanup',
-  './supabase-config.js', './manifest.webmanifest?v=20261219-v7.94-black-background-cleanup',
+  './', './index.html', './styles.css?v=20261219-v7.95-push-once', './app.js?v=20261219-v7.95-push-once',
+  './supabase-config.js', './manifest.webmanifest?v=20261219-v7.95-push-once',
   './assets/logo-delivreparchrist.jpg', './assets/family-auth.jpg',
   './assets/cover-adoration.jpg', './assets/cover-louange.jpg', './assets/cover-fidele.jpg', './assets/cover-mafoi.jpg',
-  './assets/dpc-notification-logo.svg?v=20261219-v7.94-black-background-cleanup'
+  './assets/dpc-notification-logo.svg?v=20261219-v7.95-push-once'
 ];
 const CORE_PATHS = new Set(['/','/index.html','/app.js','/styles.css','/manifest.webmanifest','/supabase-config.js']);
 
@@ -35,7 +35,7 @@ self.addEventListener('activate', event => {
 self.addEventListener('push',event=>{
  let data={title:'DELIVREPARCHRIST',body:'Une nouveauté vous attend.',url:'./#accueil'};
  try{if(event.data)data={...data,...event.data.json()};}catch(_){}
- const options={body:data.body||'Découvrez les nouveautés.',image:(typeof data.image==='string'&&/^https:\/\/(app\.delivreparchrist\.net|gpvwycmgcwhchjynkmyl\.supabase\.co)\//.test(data.image))?data.image:undefined,icon:'./assets/dpc-notification-logo.svg?v=20261218-favorite-cover-position1',tag:data.tag||'dpc-announcement',renotify:true,lang:'fr',dir:'auto',data:{url:data.url||'./#accueil'}};
+ const options={body:data.body||'Découvrez les nouveautés.',image:(typeof data.image==='string'&&/^https:\/\/(app\.delivreparchrist\.net|gpvwycmgcwhchjynkmyl\.supabase\.co)\//.test(data.image))?data.image:undefined,icon:'./assets/dpc-notification-logo.svg?v=20261218-favorite-cover-position1',tag:data.tag||'dpc-announcement',renotify:false,lang:'fr',dir:'auto',data:{url:data.url||'./#accueil'}};
  event.waitUntil(Promise.all([
   self.registration.showNotification(data.title||'DELIVREPARCHRIST',options),
   self.clients.matchAll({type:'window',includeUncontrolled:true}).then(clients=>{
