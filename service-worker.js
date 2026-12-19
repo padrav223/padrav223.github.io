@@ -1,6 +1,6 @@
-const CACHE = 'dpc-v7.82-library-no-white';
+const CACHE = 'dpc-v7.83-restore-social-buttons';
 const SHELL = [
-  './', './index.html', './styles.css?v=20261219-dark-v7.82-library-no-white', './app.js?v=20261219-dark-v7.82-library-no-white',
+  './', './index.html', './styles.css?v=20261219-dark-v7.83-restore-social-buttons', './app.js?v=20261219-dark-v7.83-restore-social-buttons',
   './supabase-config.js', './manifest.webmanifest?v=20261218-favorite-cover-position1',
   './assets/logo-delivreparchrist.jpg', './assets/family-auth.jpg',
   './assets/cover-adoration.jpg', './assets/cover-louange.jpg', './assets/cover-fidele.jpg', './assets/cover-mafoi.jpg',
