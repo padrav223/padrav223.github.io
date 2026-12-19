@@ -3076,3 +3076,40 @@ body{background:#fff!important;color:#171717!important}
   color:#f15a24!important;
   background:#fff3ed!important;
 }
+
+
+/* DPC — cloche et hamburger côte à côte, sans chevauchement du logo. */
+.site-header .bar{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  position:relative!important;
+  gap:8px!important;
+}
+.site-header .bar>.brand{
+  flex:1 1 auto!important;
+  width:auto!important;
+  max-width:none!important;
+  min-width:0!important;
+  margin-right:auto!important;
+}
+.site-header .bar>.dpc-notification-bell,
+.site-header .bar>.dpc-menu-toggle{
+  position:relative!important;
+  inset:auto!important;
+  top:auto!important;
+  right:auto!important;
+  transform:none!important;
+  flex:0 0 44px!important;
+  width:44px!important;
+  height:44px!important;
+  margin:0!important;
+}
+.site-header .bar>.dpc-notification-bell{order:2!important}
+.site-header .bar>.dpc-menu-toggle{order:3!important;display:inline-flex!important;align-items:center;justify-content:center}
+@media(max-width:420px){
+ .site-header .bar{gap:7px!important;padding-inline:12px!important}
+ .site-header .bar>.dpc-notification-bell,
+ .site-header .bar>.dpc-menu-toggle{flex-basis:42px!important;width:42px!important;height:42px!important}
+ .site-header .bar>.brand img{max-height:48px!important}
+}

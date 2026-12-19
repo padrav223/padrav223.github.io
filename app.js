@@ -937,8 +937,9 @@ function render(options={}){
   document.body.classList.toggle('auth-home-view', false);
   document.body.classList.toggle('dpc-home-page', name==='accueil');
   const notificationBell=document.getElementById('dpcNotificationBell');if(notificationBell)notificationBell.hidden=!window.DPC_USER;
-  const infoMenuButton=document.getElementById('dpcMenuToggle');if(infoMenuButton)infoMenuButton.hidden=!window.DPC_USER;
-  const infoMenu=document.getElementById('dpcInfoMenu');if(infoMenu)infoMenu.hidden=!window.DPC_USER;
+  const infoMenuButton=document.getElementById('dpcMenuToggle');if(infoMenuButton)infoMenuButton.hidden=false;
+  const infoMenu=document.getElementById('dpcInfoMenu');if(infoMenu){infoMenu.hidden=true;infoMenu.setAttribute('aria-hidden','true');}
+  if(infoMenuButton)infoMenuButton.setAttribute('aria-expanded','false');
   const footer=document.querySelector('.footer');if(footer)footer.hidden=guestAuthScreen;
   updateDpcNotificationBell();
   const mobileNav = document.querySelector('.mobile-nav');
@@ -1232,7 +1233,7 @@ document.addEventListener('input', e => {
 function closeDpcInfoMenu(){
   const menu=document.getElementById('dpcInfoMenu');
   const toggle=document.getElementById('dpcMenuToggle');
-  if(menu)menu.hidden=true;
+  if(menu){menu.hidden=true;menu.setAttribute('aria-hidden','true');}
   if(toggle)toggle.setAttribute('aria-expanded','false');
 }
 document.addEventListener('click',e=>{
@@ -1241,6 +1242,7 @@ document.addEventListener('click',e=>{
   if(toggle&&menu){
     const opening=menu.hidden;
     menu.hidden=!opening;
+    menu.setAttribute('aria-hidden',opening?'false':'true');
     toggle.setAttribute('aria-expanded',opening?'true':'false');
     return;
   }
