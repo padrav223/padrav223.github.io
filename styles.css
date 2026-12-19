@@ -3779,3 +3779,28 @@ body #app .cover,body #app .thumb{background-color:#101010!important}
 .dpc-payment-account b{color:#fff}
 .dpc-payment-help,.dpc-payment-status{margin:0;color:#b8b8b8;font-size:12px;line-height:1.5}
 .dpc-payment-status{min-height:18px;color:#ffb18c}
+
+
+/* DPC v7.74 — raccourcis du compte lisibles et dégagement du mini-lecteur. */
+#app .account-shortcut-icon{
+  background:#171717!important;
+  color:#ff7a35!important;
+  border:1px solid #f15a24!important;
+  border-radius:12px!important;
+  box-shadow:inset 0 0 0 1px rgba(241,90,36,.12);
+  font-size:22px!important;
+  line-height:1!important;
+  opacity:1!important;
+}
+#app .account-shortcut{
+  background:#171717!important;
+  border-color:#333!important;
+  color:#fff!important;
+}
+#app .account-shortcut b{color:#fff!important}
+#app .account-shortcut small{color:#c4c4c4!important}
+#app .account-shortcut>strong{color:#ff7a35!important}
+#app .account-page{padding-bottom:190px!important}
+@media(max-width:420px){
+  #app .account-page{padding-bottom:205px!important}
+}
