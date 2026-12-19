@@ -3704,3 +3704,59 @@ body #app .btn-vip{
   background:linear-gradient(110deg,#8c6415,#d5a83b)!important;
   color:#17120a!important;-webkit-text-fill-color:#17120a!important;
 }
+
+
+/* DELIVREPARCHRIST v7.71 — thème sombre consolidé, priorité finale sur les anciennes règles. */
+html,body,body.auth-view{background:#080808!important;color:#f5f5f5!important;color-scheme:dark!important}
+body #app{
+ background:#080808!important;background-color:#080808!important;color:#f5f5f5!important;color-scheme:dark!important;
+ --bg:#080808!important;--panel:#151515!important;--panel2:#202020!important;--line:#383838!important;
+ --white:#f5f5f5!important;--text:#f5f5f5!important;--muted:#b8b8b8!important;--orange:#f15a24!important;
+}
+body #app :is(.product,.product-meta,.shop-card-meta,.shop-card-bottom,.row,.cart-item-row,.cart-summary,
+.detail,.detail-single,.detail-single-description,.detail-single-audio,.tracks-section,.track,
+.reviews-section,.review-item,.review-form,.account-panel,.account-shortcut,.auth-card,.auth-tabs,
+.library-summary,.library-row,.order-card,.invoice-card,.info-block,.team-member,.support-new-ticket,
+.support-ticket-history,.support-ticket-card,.support-message,.support-ticket-status,.notice,.empty){
+ background:#151515!important;background-color:#151515!important;color:#f1f1f1!important;border-color:#383838!important;
+}
+body #app :is(h1,h2,h3,.product-title,.detail-single-info h1,.detail-single-description h2,
+.detail-single-audio h2,.account-section-title h2,.invoice-card h2,.cart-summary h2,
+.shop-intro h1,.shop-results-head h2,.home-purchased-head h2,.home-catalog-head h2,
+.home-purchased-title,.artist-circle,.artist-circle .artist-name,.review-item p,.review-item strong,
+.review-item small,.review-form label,.profile-form label,.profile-fields label,.support-ticket-card h3,
+.support-ticket-card p,.order-card-items,.library-row .info b){
+ color:#f1f1f1!important;-webkit-text-fill-color:#f1f1f1!important;
+}
+body #app :is(.lead,.muted,.meta,.product-artist,.detail-single-meta,.meta-line,.count-line,
+.shop-intro p,.shop-results-head span,.home-purchased-artist,.account-summary-note,.account-count,
+.purchase-payment-note,.sim-note,.empty p,.notice,.support-ticket-card small,.order-card-bottom span){
+ color:#b8b8b8!important;-webkit-text-fill-color:#b8b8b8!important;
+}
+body #app :is(input,select,textarea,.home-search input,.search input){
+ background:#191919!important;background-color:#191919!important;color:#f5f5f5!important;
+ -webkit-text-fill-color:#f5f5f5!important;border-color:#454545!important;color-scheme:dark!important;
+}
+body #app :is(input,textarea)::placeholder{color:#aaa!important;-webkit-text-fill-color:#aaa!important;opacity:1!important}
+body #app :is(.filter,.chip,.btn-ghost,.favorite-detail,.social-btn,.account-tab,.auth-tab,
+.library-filter,.library-tools,.library-actions,.account-page-tabs){
+ background:#222!important;color:#f1f1f1!important;border-color:#444!important;
+}
+body #app :is(.btn-primary,.button-primary,.btn-orange,.button-orange,.add-button,
+.filter[aria-pressed=true],.auth-tab.active,.account-tab.is-active){
+ background:#f15a24!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border-color:#f15a24!important;
+}
+body #app .btn-vip{background:linear-gradient(110deg,#8c6415,#d5a83b)!important;color:#17120a!important;-webkit-text-fill-color:#17120a!important}
+body #app .home-search input{background:#191919!important;color:#f5f5f5!important;border-color:#454545!important}
+body #app .dpc-info-menu,.site-header .bar>#dpcInfoMenu{background:#151515!important;color:#f5f5f5!important;border-color:#383838!important}
+.site-header .bar>#dpcInfoMenu a{background:transparent!important;color:#f1f1f1!important}
+body #app .artist-circle[aria-pressed=true],body #app .artist-circle[aria-pressed=true] .artist-name{color:#ff9a63!important;-webkit-text-fill-color:#ff9a63!important}
+body #app .detail-single-favorite,body #app .favorite-detail{background:#21150f!important;color:#ff9a63!important;border-color:#59331f!important}
+body #app .product-cover-wrap .product-favorite,body #app .shop-favorite-btn,body #app .favorite-btn{
+ width:34px!important;height:34px!important;min-width:34px!important;min-height:34px!important;max-width:34px!important;
+ padding:0!important;border-radius:9px!important;background:#21150f!important;color:#ff9a63!important;border:1px solid #59331f!important;
+}
+body #app .cover,body #app .thumb{background-color:#101010!important}
+.site-header,.site-header .bar,.footer,.mobile-nav{background:#050505!important;color:#f5f5f5!important;border-color:#303030!important}
+.site-header .icon-btn svg,.mobile-nav a svg{stroke:#ff6a2a!important;color:#ff6a2a!important}
+.mobile-nav a{color:#dedede!important}
