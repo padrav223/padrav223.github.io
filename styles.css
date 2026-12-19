@@ -3804,3 +3804,12 @@ body #app .cover,body #app .thumb{background-color:#101010!important}
 @media(max-width:420px){
   #app .account-page{padding-bottom:205px!important}
 }
+
+
+/* DPC v7.75 — pochettes rendues comme vraies images HTML pour Chrome/PWA. */
+#app .cover{position:relative;isolation:isolate;overflow:hidden;background:#101010!important}
+#app .cover-image{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;object-fit:cover;object-position:center;opacity:1!important;visibility:visible!important;z-index:0}
+#app .cover-image-fallback{object-fit:contain;background:#101010}
+#app .cover-badge{z-index:1}
+#app .thumb{position:relative;overflow:hidden;background:#101010!important}
+#app .thumb-image{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
