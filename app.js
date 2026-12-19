@@ -234,7 +234,7 @@ function pageShop(){
   const f=[['all','Tout'],['album','Albums'],['single','Singles'],['instrumental','Instrumentales']].map(([k,l])=>`<button class="filter" data-filter="${k}" aria-pressed="${filter===k}">${l}</button>`).join('');
   return `
     <section class="shop-intro">
-      <div><span class="kicker">DELIVREPARCHRIST</span><h1>La boutique</h1><p>Albums, singles et instrumentales</p></div>
+      <div><p>Albums, singles et instrumentales</p></div>
       <span class="shop-catalog-count">${CATALOG.length} contenus</span>
     </section>
     ${searchMarkup()}
