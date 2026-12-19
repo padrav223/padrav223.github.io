@@ -1,4 +1,4 @@
-const CACHE = 'dpc-v7.76-20261219-dark-v7.76-buy-button-label';
+const CACHE = 'dpc-v7.77-20261219-dark-v7.77-clean-purchase-labels';
 const SHELL = [
   './', './index.html', './styles.css?v=20261219-dark-v7.76-buy-button-label', './app.js?v=20261219-dark-v7.76-buy-button-label',
   './supabase-config.js', './manifest.webmanifest?v=20261218-favorite-cover-position1',
