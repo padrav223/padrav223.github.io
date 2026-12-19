@@ -112,9 +112,9 @@ function artworkUrl(p){
 function cover(p, extra = '', showTypeBadge = false){
   const src=artworkUrl(p);
   const coverType = p.type === 'album' ? 'Album' : p.type === 'single' ? 'Single' : p.type === 'instrumental' ? 'Instrumentale' : 'Contenu';
-  return `<div class="cover ${extra}" role="img" aria-label="Pochette : ${esc(p.title)}" style="background-image:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.55)),url('${esc(src)}')">${showTypeBadge?`<span class="cover-badge">${coverType}</span>`:''}</div>`;
+  return `<div class="cover ${extra}" aria-label="Pochette : ${esc(p.title)}"><img class="cover-image" src="${esc(src)}" alt="Pochette de ${esc(p.title)}" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='./assets/cover-adoration.jpg';this.classList.add('cover-image-fallback')">${showTypeBadge?`<span class="cover-badge">${coverType}</span>`:''}</div>`;
 }
-function thumb(p){ const src=artworkUrl(p); return `<div class="thumb" role="img" aria-label="${esc(p.title)}" style="background-image:url('${esc(src)}')"></div>`; }
+function thumb(p){ const src=artworkUrl(p); return `<div class="thumb"><img class="thumb-image" src="${esc(src)}" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='./assets/cover-adoration.jpg'"></div>`; }
 
 function actionFor(p){
   if (isOwned(p.id)) return `<a class="btn btn-primary card-main-action" href="#lecteur/${p.id}">Écouter</a>`;
