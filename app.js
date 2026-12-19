@@ -1022,7 +1022,7 @@ function render(options={}){
     donationFab.addEventListener('click',openDpcDonationModal);
     document.body.appendChild(donationFab);
   }
-  donationFab.hidden=!!document.getElementById('dpcDonationModal');
+  donationFab.hidden=name==='accueil' || !!document.getElementById('dpcDonationModal');
   if(dpcQueue.length)updatePersistentPlayer();
   if(window.DPC_CLEAR_ERROR) window.DPC_CLEAR_ERROR();
   const key = NAV_FOR[name] || 'accueil';
