@@ -118,7 +118,7 @@ function thumb(p){ const src=artworkUrl(p); return `<div class="thumb" role="img
 function actionFor(p){
   if (isOwned(p.id)) return `<a class="btn btn-primary card-main-action" href="#lecteur/${p.id}">Écouter</a>`;
   if (p.isFree) return `<button class="btn btn-primary card-main-action" data-free-claim="${p.id}">Obtenir gratuitement</button>`;
-  if (state.cart.includes(p.id)) return `<a class="btn btn-ghost card-main-action" href="#panier">Voir le panier</a>`;
+  if (state.cart.includes(p.id)) return `<a class="btn btn-ghost card-main-action" href="#panier">Voir ma commande</a>`;
   return `<button class="btn btn-primary card-main-action" data-add="${p.id}" aria-label="Acheter ${esc(p.title)}">Acheter</button>`;
 }
 
@@ -277,7 +277,7 @@ function pageDetail(id){
         ? `<button class="btn btn-primary" data-free-claim="${p.id}">Obtenir gratuitement</button>`
         : state.cart.includes(p.id)
           ? `<a class="btn btn-ghost" href="#panier">Voir le panier</a>`
-          : `<button class="btn btn-primary" data-add="${p.id}">Ajouter au panier</button>`;
+          : `<button class="btn btn-primary" data-add="${p.id}">Ajouter à la commande</button>`;
   const trackRows=p.trackList?.length?p.trackList:[{title:p.title,number:1}];
   const tracks = trackRows.map((t,i)=>`<div class="track"><span class="n">${Number(t.number)||i+1}</span><span>${esc(t.title||('Piste '+(i+1)))}</span></div>`).join('');
   {
@@ -770,17 +770,50 @@ function pTitle(productId){return pid(productId)?.title||'Audio';}
 
 function pageCart(){
   const items = state.cart.filter(id => !isOwned(id)).map(pid).filter(Boolean);
-  if (!items.length) return `<section class="page-top"><span class="kicker">Votre sélection</span><h1>Panier</h1></section><div class="empty"><div class="ico">＋</div><h2>Votre panier est vide</h2><p>Ajoutez un album ou un single pour le retrouver ici.</p><a class="btn btn-primary" href="#boutique">Voir la boutique</a></div>`;
+  if (!items.length) return `<section class="page-top"><span class="kicker">Votre sélection</span><h1>Ma commande</h1></section><div class="empty"><div class="ico">＋</div><h2>Votre commande est vide</h2><p>Ajoutez un album ou un single pour le retrouver ici.</p><a class="btn btn-primary" href="#boutique">Voir la boutique</a></div>`;
   const freeItems=items.filter(p=>p.isFree),paidItems=items.filter(p=>!p.isFree),total=paidItems.reduce((sum,p)=>sum+p.price,0);
-  return `<section class="page-top"><span class="kicker">Votre sélection</span><h1>Panier</h1><p class="lead">${items.length} article(s) dans votre panier</p></section>
-  <section class="cart-items" aria-label="Articles dans le panier"><div class="list">${items.map(p=>`<div class="row cart-item-row">${thumb(p)}<div class="info cart-item-info"><b>${esc(p.title)}</b><span>${esc(p.artist)}</span><strong>${priceHTML(p)}</strong></div><button class="remove" type="button" data-remove="${p.id}" aria-label="Retirer ${esc(p.title)} du panier">Retirer</button></div>`).join('')}</div></section>
+  return `<section class="page-top"><span class="kicker">Votre sélection</span><h1>Ma commande</h1><p class="lead">${items.length} article(s) dans votre commande</p></section>
+  <section class="cart-items" aria-label="Articles dans la commande"><div class="list">${items.map(p=>`<div class="row cart-item-row">${thumb(p)}<div class="info cart-item-info"><b>${esc(p.title)}</b><span>${esc(p.artist)}</span><strong>${priceHTML(p)}</strong></div><button class="remove" type="button" data-remove="${p.id}" aria-label="Retirer ${esc(p.title)} de la commande">Retirer</button></div>`).join('')}</div></section>
   <section class="cart-summary" aria-label="Récapitulatif de la commande"><div class="total"><span>${paidItems.length?'Total à payer':'Total'}</span><strong>${money(total)}</strong></div><div class="cart-actions">
   ${freeItems.length?`<button class="btn btn-primary btn-block" type="button" data-free-claim-cart>Obtenir gratuitement (${freeItems.length})</button>`:''}
   ${paidItems.length?`<button class="btn btn-primary btn-block cart-pay-button" type="button" data-saspay-pay>Payer maintenant · ${money(total)}</button>`:''}
-  <button class="btn btn-ghost btn-block cart-clear-button" type="button" data-clear-cart>Vider le panier</button></div>
+  <button class="btn btn-ghost btn-block cart-clear-button" type="button" data-clear-cart>Vider la commande</button></div>
   <div class="notice">${freeItems.length?'Les contenus gratuits seront ajoutés directement à votre bibliothèque, sans paiement. ':''}${paidItems.length?'Les articles payants seront ajoutés uniquement après confirmation effective du paiement SASPay.':''}</div></section>`;
 }
 
+
+
+function pageOrders(){
+  return `<section class="page-top"><span class="kicker">SUIVI DE VOS ACHATS</span><h1>Mes commandes</h1><p class="lead">Suivez vos achats, consultez leur statut et retrouvez vos factures.</p></section><div id="ordersList" class="orders-list"><div class="empty"><p>Chargement de vos commandes…</p></div></div>`;
+}
+let dpcOrders=[];
+function orderStatusHTML(order){
+  const status=String(order.status||"pending");
+  const labels={pending:"En attente",paid:"Acceptée",cancelled:"Refusée",failed:"Échec du paiement",refunded:"Remboursée"};
+  const cls={pending:"pending",paid:"accepted",cancelled:"rejected",failed:"rejected",refunded:"refunded"};
+  return '<span class="order-status order-status-'+(cls[status]||"pending")+'">'+esc(labels[status]||"En traitement")+'</span>';
+}
+function orderRowsHTML(){
+  if(!dpcOrders.length)return '<div class="empty"><div class="ico">▤</div><h2>Aucune commande pour le moment</h2><p>Vos commandes apparaîtront ici dès que vous aurez lancé un achat.</p><a class="btn btn-primary" href="#boutique">Découvrir la boutique</a></div>';
+  return dpcOrders.map(order=>{
+    const date=new Date(order.created_at).toLocaleDateString('fr-FR',{day:'2-digit',month:'long',year:'numeric'});
+    const items=Array.isArray(order.order_items)?order.order_items:[];
+    const names=items.map(item=>item.products?.title||"Musique").join(" · ");
+    const note=order.manual_payment_review_note?'<p class="order-review-note">'+esc(order.manual_payment_review_note)+'</p>':"";
+    const invoice=Array.isArray(order.dpc_invoices)?order.dpc_invoices[0]:order.dpc_invoices;
+    return '<article class="order-card"><div class="order-card-top"><div><span class="kicker">COMMANDE · '+esc(String(order.id).slice(0,8).toUpperCase())+'</span><h2>'+esc(date)+'</h2></div>'+orderStatusHTML(order)+'</div><p class="order-card-items">'+esc(names||"Contenu musical")+'</p><div class="order-card-bottom"><strong>'+money(order.total_xof)+'</strong><span>'+esc(order.payment_provider==="saspay"?"SASPay":order.manual_payment_method==="orange_money"?"Orange Money":order.manual_payment_method==="moov_money"?"Moov Money":order.manual_payment_method==="wave"?"Wave":"Paiement")+'</span></div>'+note+(invoice?'<a class="btn btn-ghost order-invoice-link" href="#factures">Consulter la facture · '+esc(invoice.invoice_number||"PDF")+'</a>':order.status==="paid"?'<a class="btn btn-ghost order-invoice-link" href="#factures">Voir mes factures</a>':"")+'</article>';
+  }).join("");
+}
+async function loadDpcOrders(){
+  const host=$('#ordersList');
+  if(!host||!DPC||!window.DPC_USER)return;
+  host.innerHTML='<div class="empty"><p>Chargement de vos commandes…</p></div>';
+  const {data,error}=await DPC.from('orders').select('id,total_xof,currency,payment_provider,status,created_at,paid_at,manual_payment_review_note,manual_payment_method,order_items(product_id,unit_price_xof,products(title,artist_name)),dpc_invoices(id,invoice_number)').eq('user_id',window.DPC_USER.id).order('created_at',{ascending:false}).limit(100);
+  if(currentRoute().name!=='commandes')return;
+  if(error){console.warn('Chargement des commandes DPC:',error);host.innerHTML='<div class="notice">Impossible de charger vos commandes. Réessayez plus tard.</div>';return;}
+  dpcOrders=data||[];
+  host.innerHTML=orderRowsHTML();
+}
 
 let dpcInvoices = [];
 
@@ -841,7 +874,7 @@ function pageAccount(){
  '<div class="account-shortcuts" aria-label="Accès rapides">'+
  '<a class="account-shortcut" href="#bibliotheque"><span class="account-shortcut-icon">♫</span><span><b>Ma bibliothèque et mes favoris</b><small>Retrouver vos achats et titres enregistrés</small></span><strong>›</strong></a>'+
  '<a class="account-shortcut" href="#boutique"><span class="account-shortcut-icon">⌕</span><span><b>Découvrir la boutique</b><small>Albums et singles</small></span><strong>›</strong></a>'+
- '<a class="account-shortcut" href="#factures"><span class="account-shortcut-icon">▤</span><span><b>Mes factures</b><small>Consulter et enregistrer vos factures PDF</small></span><strong>›</strong></a></div>'+
+ '<a class="account-shortcut" href="#commandes"><span class="account-shortcut-icon">▤</span><span><b>Mes commandes</b><small>Suivre les commandes et leurs validations</small></span><strong>›</strong></a><a class="account-shortcut" href="#factures"><span class="account-shortcut-icon">▤</span><span><b>Mes factures</b><small>Consulter et enregistrer vos factures PDF</small></span><strong>›</strong></a></div>'+
  '<div class="account-panel account-summary-note"><span class="kicker">VOTRE COMPTE</span><p>Gérez vos informations, votre fidélité et vos notifications depuis les onglets ci-dessus.</p></div></section>'+
  '<section class="account-tab-panel" role="tabpanel" data-account-panel="profile" hidden><section class="account-panel account-profile-panel">'+
  '<div class="account-section-title"><div><span class="kicker">INFORMATIONS PERSONNELLES</span><h2>Mon profil</h2></div></div>'+
@@ -912,8 +945,8 @@ function pagePrivacy(){
  return infoPageShell('VOS DONNÉES','Confidentialité','Comment les informations nécessaires au service sont utilisées et protégées.',body);
 }
 
-const ROUTES = {accueil: pageHome, boutique: pageShop, bibliotheque: pageLibrary, panier: pageCart, compte: pageAccount, factures: pageInvoices, apropos: pageAbout, support: pageSupport, portailbase23: pageSupportAdmin, mentions: pageLegal, confidentialite: pagePrivacy};
-const NAV_FOR = {accueil:'accueil', boutique:'boutique', produit:'boutique', bibliotheque:'bibliotheque', lecteur:'bibliotheque', panier:'panier', compte:'compte', factures:'compte'};
+const ROUTES = {accueil: pageHome, boutique: pageShop, bibliotheque: pageLibrary, panier: pageCart, compte: pageAccount, factures: pageInvoices, commandes: pageOrders, apropos: pageAbout, support: pageSupport, portailbase23: pageSupportAdmin, mentions: pageLegal, confidentialite: pagePrivacy};
+const NAV_FOR = {accueil:'accueil', boutique:'boutique', produit:'boutique', bibliotheque:'bibliotheque', lecteur:'bibliotheque', panier:'commandes', commandes:'commandes', compte:'compte', factures:'compte'};
 
 function currentRoute(){
   const [r, id] = decodeURIComponent(location.hash.slice(1)).split('/');
@@ -995,6 +1028,7 @@ function render(options={}){
   if(name==='lecteur' && DPC && window.DPC_USER) loadPlayerTracks(id);
   if(name==='compte' && window.DPC_USER) setupPushNotifications();
   if(name==='factures' && DPC && window.DPC_USER) loadDpcInvoices();
+  if(name==='commandes' && DPC && window.DPC_USER) loadDpcOrders();
 }
 
 function updateCartBadge(){
@@ -1133,9 +1167,9 @@ async function claimFreeProducts(ids,button){
 function addToCart(id){
   id = String(id);
   if (isOwned(id)) return toast('Vous possédez déjà ce contenu.');
-  if (state.cart.includes(id)) return toast('Déjà dans votre panier.');
+  if (state.cart.includes(id)) return toast('Déjà dans votre commande.');
   state.cart.push(id); persist();
-  toast('Ajouté au panier.');
+  toast('Ajouté à votre commande.');
   // En Boutique, ne pas reconstruire la page : cela évite tout saut de défilement.
   if (currentRoute().name === 'boutique') {
     updateCartBadge();
@@ -1174,14 +1208,14 @@ document.addEventListener('click', async e => {
   if (t.dataset.freeClaimCart !== undefined) return claimFreeProducts(state.cart.filter(id=>pid(id)?.isFree),t);
   if (t.dataset.add !== undefined) return addToCart(t.dataset.add);
   if (t.dataset.remove !== undefined){ state.cart = state.cart.filter(id => String(id) !== String(t.dataset.remove) && !isOwned(id)); persist(); return render(); }
-  if (t.dataset.clearCart !== undefined){ state.cart=[]; persist(); toast('Panier vidé.'); return render(); }
+  if (t.dataset.clearCart !== undefined){ state.cart=[]; persist(); toast('Commande vidée.'); return render(); }
   if (t.dataset.invoicePrint !== undefined){ return printDpcInvoice(t.dataset.invoicePrint); }
   if (t.dataset.saspayPay !== undefined) {
     if (!DPC || !window.DPC_USER) return toast('Connectez-vous pour effectuer un paiement.');
     const products=state.cart.filter(id=>!isOwned(id)).map(pid).filter(Boolean);
-    if(!products.length)return toast('Votre panier est vide.');
+    if(!products.length)return toast('Votre commande est vide.');
     const valid=products.every(p=>/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(p.id)));
-    if(!valid)return toast('Un article du panier est invalide. Actualisez la boutique.');
+    if(!valid)return toast('Un article de la commande est invalide. Actualisez la boutique.');
     t.disabled=true;const original=t.textContent;t.textContent='Préparation du paiement…';
     try{
       const {data,error}=await DPC.functions.invoke('dpc-saspay-checkout',{body:{product_ids:products.map(p=>p.id)}});

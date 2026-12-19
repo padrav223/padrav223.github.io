@@ -3422,3 +3422,20 @@ html,body{background:#080808!important;color:#f5f5f5!important}
 .mobile-nav a{color:#dedede!important}
 .mobile-nav a.active,.mobile-nav a[aria-current="page"]{color:#fff!important}
 .mobile-nav a.active svg,.mobile-nav a[aria-current="page"] svg{stroke:#ff8a50!important}
+
+/* Espace client — suivi des commandes */
+.orders-list{display:grid;gap:14px;margin:18px 0 30px}
+.order-card{background:#202020;border:1px solid #383838;border-radius:16px;padding:16px;display:grid;gap:12px;min-width:0}
+.order-card-top,.order-card-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.order-card-top h2{font-size:14px;font-weight:600;margin:4px 0 0;color:#bdbdbd}
+.order-card-items{margin:0;color:#f5f5f5;font-weight:600;overflow-wrap:anywhere}
+.order-card-bottom{border-top:1px solid #383838;padding-top:12px}
+.order-card-bottom strong{font-size:18px;color:#f59a38}
+.order-card-bottom span{font-size:12px;color:#aaa}
+.order-status{display:inline-flex;align-items:center;justify-content:center;border-radius:999px;padding:6px 11px;font-size:12px;font-weight:800;white-space:nowrap}
+.order-status-pending{background:#493713;color:#ffd36a}
+.order-status-accepted{background:#123d2c;color:#72e2a7}
+.order-status-rejected{background:#4b2020;color:#ff9b9b}
+.order-status-refunded{background:#252b45;color:#b8c5ff}
+.order-review-note{margin:0;padding:10px 12px;border-radius:10px;background:#2b2020;color:#ffb3a8;font-size:13px}
+.order-invoice-link{justify-self:start}
