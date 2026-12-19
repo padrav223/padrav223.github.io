@@ -4427,3 +4427,59 @@ body #app .library-tools .library-filter[aria-pressed="true"]{
   background:transparent!important;background-color:transparent!important;
   color:#ff8a50!important;border:0!important;border-bottom:2px solid #f15a24!important;
 }
+
+
+/* V8.01 — correction définitive des anciens aplats gris dans Ma bibliothèque.
+   Couvre le champ de recherche, les filtres et les listes Tout / Albums / Singles. */
+html body #app .library-page .library-tools,
+html body #app .library-page .library-tools .library-search,
+html body #app .library-page .library-tools .library-filters,
+html body #app .library-page .library-summary,
+html body #app .library-page .library-section,
+html body #app .library-page .library-list,
+html body #app .library-page .library-row,
+html body #app .library-page .library-empty-inline,
+html body #app .library-page .library-row .info,
+html body #app .library-page .library-row .library-actions{
+  background:transparent!important;
+  background-color:transparent!important;
+  background-image:none!important;
+  border-color:transparent!important;
+  box-shadow:none!important;
+  outline:0!important;
+}
+html body #app .library-page .library-tools .library-search input,
+html body #app .library-page input#librarySearch{
+  appearance:none!important;
+  background:#000!important;
+  background-color:#000!important;
+  background-image:none!important;
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+  border:0!important;
+  border-bottom:1px solid #292929!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  outline:0!important;
+}
+html body #app .library-page .library-tools .library-search input:focus,
+html body #app .library-page input#librarySearch:focus{
+  background:#000!important;background-color:#000!important;
+  border-bottom:1px solid #f15a24!important;
+}
+html body #app .library-page .library-filter,
+html body #app .library-page .library-filter[aria-pressed="true"]{
+  background:transparent!important;background-color:transparent!important;
+  border:0!important;border-radius:0!important;box-shadow:none!important;
+}
+html body #app .library-page .library-filter[aria-pressed="true"]{
+  color:#ff8a50!important;-webkit-text-fill-color:#ff8a50!important;
+  border-bottom:2px solid #f15a24!important;
+}
+html body #app .library-page .library-section[data-library-section="album"],
+html body #app .library-page .library-section[data-library-section="single"],
+html body #app .library-page .library-section[data-library-section="album"] .library-row,
+html body #app .library-page .library-section[data-library-section="single"] .library-row{
+  background:transparent!important;background-color:transparent!important;
+  box-shadow:none!important;border-radius:0!important;
+}
