@@ -1,10 +1,10 @@
-const CACHE = 'dpc-v7.88-refresh-complet-app';
+const CACHE = 'dpc-v7.90-cache-purge-refresh';
 const SHELL = [
-  './', './index.html', './styles.css?v=20261219-v7.89-filtres-sans-cadre', './app.js?v=20261219-v7.89-filtres-sans-cadre',
-  './supabase-config.js', './manifest.webmanifest?v=20261219-v7.89-filtres-sans-cadre',
+  './', './index.html', './styles.css?v=20261219-v7.90-cache-purge-refresh', './app.js?v=20261219-v7.90-cache-purge-refresh',
+  './supabase-config.js', './manifest.webmanifest?v=20261219-v7.90-cache-purge-refresh',
   './assets/logo-delivreparchrist.jpg', './assets/family-auth.jpg',
   './assets/cover-adoration.jpg', './assets/cover-louange.jpg', './assets/cover-fidele.jpg', './assets/cover-mafoi.jpg',
-  './assets/dpc-notification-logo.svg?v=20261219-v7.89-filtres-sans-cadre'
+  './assets/dpc-notification-logo.svg?v=20261219-v7.90-cache-purge-refresh'
 ];
 const CORE_PATHS = new Set(['/','/index.html','/app.js','/styles.css','/manifest.webmanifest','/supabase-config.js']);
 
@@ -26,8 +26,11 @@ self.addEventListener('message',event=>{
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k.startsWith('dpc-') && k !== CACHE).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k.startsWith('dpc-')).map(k => caches.delete(k))))
+      .then(() => caches.open(CACHE))
       .then(() => self.clients.claim())
+      .then(() => self.clients.matchAll({type:'window',includeUncontrolled:true}))
+      .then(clients => clients.forEach(client => client.postMessage({type:'DPC_FORCE_REFRESH'})))
   );
 });
 self.addEventListener('push',event=>{
