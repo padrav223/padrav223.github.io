@@ -4144,3 +4144,17 @@ body #app .filters.shop-filters .filter[aria-pressed="true"]{
   background:#f15a24!important;
   color:#fff!important;
 }
+
+
+/* V7.90 — le groupe de filtres Boutique n'a aucun conteneur décoratif. */
+body #app .filters.shop-filters,
+body #app .shop-filters.filters{
+  display:flex!important;align-items:center!important;
+  width:100%!important;min-width:0!important;
+  margin:8px 0 14px!important;padding:0!important;gap:8px!important;
+  background:transparent!important;background-color:transparent!important;
+  border:0!important;outline:0!important;border-radius:0!important;
+  box-shadow:none!important;
+}
+body #app .filters.shop-filters::before,
+body #app .filters.shop-filters::after{content:none!important;display:none!important}
