@@ -4340,3 +4340,51 @@ body #app .full-player-panel .player-track-list:not([hidden]) .player-track.acti
     width:100vw!important;height:56dvh!important;max-height:56dvh!important;
   }
 }
+
+
+/* V7.99 — Bibliothèque : recherche épurée, fond noir uniforme, sans cadres décoratifs. */
+body #app .library-tools,
+body #app .library-search,
+body #app .library-filters,
+body #app .library-summary,
+body #app .library-row,
+body #app .library-empty-inline{
+  background:transparent!important;
+  background-color:transparent!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  border-radius:0!important;
+}
+body #app .library-search{
+  min-height:46px!important;
+  padding:0!important;
+  color:#f5f5f5!important;
+}
+body #app .library-search input{
+  background:#000!important;
+  background-color:#000!important;
+  border:0!important;
+  border-bottom:1px solid #292929!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  color:#f5f5f5!important;
+}
+body #app .library-search input:focus{
+  outline:0!important;
+  border-bottom-color:#f15a24!important;
+}
+body #app .library-filter{
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+}
+body #app .library-filter[aria-pressed=true]{
+  color:#ff8a50!important;
+  background:transparent!important;
+  border-bottom:2px solid #f15a24!important;
+}
+body #app .library-row{
+  border-bottom:1px solid #171717!important;
+}
