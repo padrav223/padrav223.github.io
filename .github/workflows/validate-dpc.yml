@@ -38,4 +38,4 @@ jobs:
           grep -q "name = 'compte'" app.js
           grep -q "Activer hors connexion" app.js
           grep -q "dpc-admin-users" portailbase23/admin.js
-          grep -q "dpc-v7.57-20261219-guest-auth-only1" service-worker.js
+          grep -q "dpc-v7.58-20261219-guest-auth-only2" service-worker.js
