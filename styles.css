@@ -3285,3 +3285,32 @@ body{background:#fff!important;color:#171717!important}
  #app .shop-catalog-count{font-size:9px}
  #app #homeGrid>.grid,#app #grid>.grid{gap:8px}
 }
+
+
+/* DPC — aperçu thème noir profond et accents orange. */
+:root{color-scheme:dark}
+body{background:#080808!important;color:#f5f5f5!important}
+.site-header,.site-header .bar{background:#050505!important;color:#fff!important;border-color:#242424!important}
+.site-header{border-bottom:1px solid #292929!important}
+.site-header .brand img{filter:brightness(0) saturate(100%) invert(48%) sepia(91%) saturate(1800%) hue-rotate(346deg) brightness(101%) contrast(101%)}
+#app{background:transparent!important;color:#f5f5f5!important}
+#app h1,#app h2,#app h3,#app .product-title,#app .home-purchased-title,#app .artist-strip-compact .artist-strip-head h2,#app .home-purchased-head h2,#app .home-catalog-head h2,#app .shop-intro h1,#app .shop-results-head h2{color:#f7f7f7!important}
+#app p,#app .product-artist,#app .home-purchased-artist,#app .artist-name,#app .shop-intro p,#app .shop-results-head span{color:#b7b7b7!important}
+#app .home-search input{background:#171717!important;color:#fff!important;border-color:#383838!important;box-shadow:none!important}
+#app .home-search input::placeholder{color:#999!important}
+#app #homeGrid .product,#app #grid .product,#app .home-music-section .product{background:#151515!important;border-color:#303030!important;box-shadow:0 3px 12px rgba(0,0,0,.35)!important}
+#app .shop-filters .filter{background:#171717!important;color:#ddd!important;border-color:#383838!important}
+#app .shop-filters .filter[aria-pressed="true"]{background:#f15a24!important;color:#fff!important;border-color:#f15a24!important}
+#app .shop-catalog-count{background:#32180f!important;color:#ff8a55!important}
+#app .home-purchased-cover,#app .artist-avatar{border-color:#3a3a3a!important}
+#app .owned-label{background:#14251b!important;border-color:#28543b!important;color:#7cdda1!important}
+#app a{color:#ff7a3d}
+#app .home-purchased-head>a,#app .home-catalog-head>a{color:#ff7a3d!important}
+.footer{background:#050505!important;color:#aaa!important;border-top:1px solid #292929!important}
+.mobile-nav{background:#090909!important;border-top:1px solid #303030!important}
+.mobile-nav a{color:#c9c9c9!important}
+.mobile-nav a svg{color:#ff6a2a!important;stroke:#ff6a2a!important}
+.mobile-nav a.active,.mobile-nav a[aria-current="page"]{color:#fff!important}
+.mobile-nav a.active svg,.mobile-nav a[aria-current="page"] svg{stroke:#ff8a50!important}
+.site-header .icon-btn svg{stroke:#ff6a2a!important}
+@media(prefers-color-scheme:light){body{background:#080808!important;color:#f5f5f5!important}}
