@@ -118,7 +118,7 @@ function thumb(p){ const src=artworkUrl(p); return `<div class="thumb" role="img
 function actionFor(p){
   if (isOwned(p.id)) return `<a class="btn btn-primary card-main-action" href="#lecteur/${p.id}">Écouter</a>`;
   if (p.isFree) return `<button class="btn btn-primary card-main-action" data-free-claim="${p.id}">Obtenir gratuitement</button>`;
-  if (state.cart.includes(p.id)) return `<a class="btn btn-ghost card-main-action" href="#panier">Voir le panier</a>`;
+  if (state.cart.includes(p.id)) return `<a class="btn btn-ghost card-main-action" href="#panier">Voir ma commande</a>`;
   return `<button class="btn btn-primary card-main-action" data-add="${p.id}" aria-label="Acheter ${esc(p.title)}">Acheter</button>`;
 }
 
@@ -277,7 +277,7 @@ function pageDetail(id){
         ? `<button class="btn btn-primary" data-free-claim="${p.id}">Obtenir gratuitement</button>`
         : state.cart.includes(p.id)
           ? `<a class="btn btn-ghost" href="#panier">Voir le panier</a>`
-          : `<button class="btn btn-primary" data-add="${p.id}">Ajouter au panier</button>`;
+          : `<button class="btn btn-primary" data-add="${p.id}">Ajouter à la commande</button>`;
   const trackRows=p.trackList?.length?p.trackList:[{title:p.title,number:1}];
   const tracks = trackRows.map((t,i)=>`<div class="track"><span class="n">${Number(t.number)||i+1}</span><span>${esc(t.title||('Piste '+(i+1)))}</span></div>`).join('');
   {
@@ -1167,9 +1167,9 @@ async function claimFreeProducts(ids,button){
 function addToCart(id){
   id = String(id);
   if (isOwned(id)) return toast('Vous possédez déjà ce contenu.');
-  if (state.cart.includes(id)) return toast('Déjà dans votre panier.');
+  if (state.cart.includes(id)) return toast('Déjà dans votre commande.');
   state.cart.push(id); persist();
-  toast('Ajouté au panier.');
+  toast('Ajouté à votre commande.');
   // En Boutique, ne pas reconstruire la page : cela évite tout saut de défilement.
   if (currentRoute().name === 'boutique') {
     updateCartBadge();
@@ -1208,14 +1208,14 @@ document.addEventListener('click', async e => {
   if (t.dataset.freeClaimCart !== undefined) return claimFreeProducts(state.cart.filter(id=>pid(id)?.isFree),t);
   if (t.dataset.add !== undefined) return addToCart(t.dataset.add);
   if (t.dataset.remove !== undefined){ state.cart = state.cart.filter(id => String(id) !== String(t.dataset.remove) && !isOwned(id)); persist(); return render(); }
-  if (t.dataset.clearCart !== undefined){ state.cart=[]; persist(); toast('Panier vidé.'); return render(); }
+  if (t.dataset.clearCart !== undefined){ state.cart=[]; persist(); toast('Commande vidée.'); return render(); }
   if (t.dataset.invoicePrint !== undefined){ return printDpcInvoice(t.dataset.invoicePrint); }
   if (t.dataset.saspayPay !== undefined) {
     if (!DPC || !window.DPC_USER) return toast('Connectez-vous pour effectuer un paiement.');
     const products=state.cart.filter(id=>!isOwned(id)).map(pid).filter(Boolean);
-    if(!products.length)return toast('Votre panier est vide.');
+    if(!products.length)return toast('Votre commande est vide.');
     const valid=products.every(p=>/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(p.id)));
-    if(!valid)return toast('Un article du panier est invalide. Actualisez la boutique.');
+    if(!valid)return toast('Un article de la commande est invalide. Actualisez la boutique.');
     t.disabled=true;const original=t.textContent;t.textContent='Préparation du paiement…';
     try{
       const {data,error}=await DPC.functions.invoke('dpc-saspay-checkout',{body:{product_ids:products.map(p=>p.id)}});
