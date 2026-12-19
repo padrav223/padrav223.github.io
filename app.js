@@ -859,6 +859,9 @@ function pageAccount(){
  if(!user)return '<section class="auth-shell auth-shell-music">'+authFormMarkup()+'</section>';
  const p=state.profile||{},name=p.full_name||user.user_metadata?.full_name||user.email||user.phone||'Mon compte',phone=p.phone||user.user_metadata?.phone||user.phone||'',avatar=p.avatar_url||user.user_metadata?.avatar_url||user.user_metadata?.picture||'';
  const initials=name.trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();
+ const loyaltyPoints=Math.max(0,Number(state.loyaltyPoints||0));
+ const loyaltyProgress=Math.min(100,Math.round(loyaltyPoints/500*100));
+ const loyaltyRemaining=Math.max(0,500-loyaltyPoints);
  return '<section class="account-page account-page-tabs">'+
  '<header class="account-hero account-hero-new"><div class="account-avatar">'+(avatar?'<img src="'+esc(avatar)+'" alt="Photo de profil">':'<span>'+esc(initials||'♪')+'</span>')+'</div><div class="account-identity"><span class="kicker">MON ESPACE</span><h1>'+esc(name)+'</h1><p>'+esc(user.email||'Compte par téléphone')+'</p><p>'+esc(phone||'Téléphone non renseigné')+'</p></div></header>'+
  '<nav class="account-tabs" role="tablist" aria-label="Rubriques de mon compte">'+
@@ -883,7 +886,7 @@ function pageAccount(){
  '<button class="btn btn-primary" type="submit">Enregistrer les modifications</button><p class="profile-form-status" id="profileFormStatus" role="status" aria-live="polite"></p></form></section></section>'+
  '<section class="account-tab-panel" role="tabpanel" data-account-panel="rewards" hidden><section class="account-panel dpc-rewards-panel">'+
  '<div class="account-section-title"><div><span class="kicker">DPC REWARDS</span><h2>Ma fidélité</h2></div><strong class="rewards-balance">'+Number(state.loyaltyPoints||0)+' pts</strong></div>'+
- '<p class="lead">Gagnez 1 point pour chaque 10 FCFA d’achat confirmé.</p><div class="rewards-info"><strong>Objectif : 100 points = 500 FCFA de réduction</strong><small>L’échange des points n’est pas encore activé. Vos points sont crédités après confirmation du paiement.</small></div></section></section>'+
+ '<p class="lead">Chaque 100 FCFA d’achat confirmé vous rapporte 1 point. Vos achats d’albums et de singles s’additionnent automatiquement.</p><div class="rewards-info"><strong>Palier fidélité : 500 points après 50 000 FCFA d’achats cumulés</strong><div class="rewards-progress" role="progressbar" aria-label="Progression vers 500 points" aria-valuemin="0" aria-valuemax="500" aria-valuenow="'+loyaltyPoints+'"><span style="display:block;width:'+loyaltyProgress+'%;height:8px;background:#d6a943;border-radius:99px"></span></div><small>'+loyaltyPoints+' / 500 points · '+(loyaltyRemaining?loyaltyRemaining+' points restants avant le prochain palier':'Palier de 500 points atteint')+'</small><p>Vos points vous permettront de profiter des récompenses DPC : réductions, tickets de concert et avantages exclusifs selon les offres disponibles.</p><small>Les points sont crédités uniquement après confirmation du paiement. Les récompenses et leur échange seront proposés selon les campagnes activées par DPC.</small></div></section></section>'+
  '<section class="account-tab-panel" role="tabpanel" data-account-panel="notifications" hidden><section class="account-panel notification-settings">'+
  '<div class="account-section-title"><div><span class="kicker">RESTER INFORMÉ</span><h2>Notifications</h2></div></div>'+
  '<p class="lead">Recevez une alerte pour les nouveaux albums, singles et promotions, même lorsque l’application est fermée.</p>'+
