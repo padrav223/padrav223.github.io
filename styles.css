@@ -4261,3 +4261,43 @@ body #app .player-overlay,body #app .player-track,body #app .full-player-queue-m
 
 /* V7.91 — bouton favori actif : aucun aplat blanc. */
 body #app .product-cover-wrap .product-favorite[aria-pressed=true]{background:#21150f!important;background-color:#21150f!important;color:#ffad7d!important;-webkit-text-fill-color:#ffad7d!important;border-color:#75401f!important}
+
+/* DPC v7.94 — suppression des aplats gris décoratifs : surfaces noires uniformes. */
+:root{--bg:#000!important;--panel:#050505!important;--panel2:#080808!important}
+html,body,body #app{background:#000!important;background-color:#000!important}
+body #app :is(.product,.product-meta,.shop-card-meta,.shop-card-bottom,.row,
+.account-panel,.account-profile-panel,.account-shortcut,.account-shortcuts,
+.account-summary-note,.profile-edit-intro,.profile-photo-row,.profile-fields,
+.notification-settings,.rewards-info,.library-page,.library-hero,.library-summary,
+.library-tools,.library-search,.library-filters,.library-section,.library-list,
+.library-row,.library-empty,.library-empty-inline,.order-page,.order-card,
+.cart-page,.cart-item-row,.cart-summary,.invoice-card,.info-block,.support-page,
+.support-new-ticket,.support-ticket-history,.support-ticket-card,.support-message,
+.support-ticket-status,.review-item,.review-form,.reviews-section,.empty,.notice,
+.shop-intro,.shop-results-head,.home-purchased,.home-catalog-head,.home-music-section,
+.detail,.detail-single,.detail-single-info,.detail-single-description,.detail-single-audio,
+.tracks-section,.auth-card,.auth-tabs,.dpc-info-menu,.persistent-player,.mini-player,
+.full-player-panel,.player-overlay,.player-track,.full-player-queue-menu){
+ background:#000!important;background-color:#000!important;
+}
+body #app :is(input,select,textarea,.home-search input,.search input,
+.dpc-payment-form input,.dpc-payment-form select){
+ background:#080808!important;background-color:#080808!important;
+}
+body #app :is(.filter,.chip,.btn-ghost,.favorite-detail,.account-tab,.auth-tab,
+.library-filter,.library-tools,.library-actions,.account-page-tabs,.social-btn,
+.dpc-payment-close,.dpc-payment-account){
+ background:#080808!important;background-color:#080808!important;
+}
+body #app :is(.product,.product-meta,.shop-card-meta,.shop-card-bottom,.row,
+.account-panel,.account-profile-panel,.account-shortcut,.library-row,.order-card,
+.cart-item-row,.cart-summary,.invoice-card,.support-ticket-card,.review-item,
+.review-form,.auth-card,.empty,.notice,.dpc-payment-dialog,.dpc-payment-account){
+ box-shadow:none!important;
+}
+body #app .cover,body #app .thumb,body #app .cover-image-fallback{
+ background-color:#000!important;
+}
+.site-header,.site-header .bar,.footer,.mobile-nav{
+ background:#000!important;background-color:#000!important;
+}
