@@ -1,6 +1,6 @@
-const CACHE = 'dpc-v7.80-20261219-dark-v7.80-mobile-money-mali-label';
+const CACHE = 'dpc-v7.80-20261219-dark-v7.81-clean-product-cards';
 const SHELL = [
-  './', './index.html', './styles.css?v=20261219-dark-v7.80-mobile-money-mali-label', './app.js?v=20261219-dark-v7.80-mobile-money-mali-label',
+  './', './index.html', './styles.css?v=20261219-dark-v7.81-clean-product-cards', './app.js?v=20261219-dark-v7.81-clean-product-cards',
   './supabase-config.js', './manifest.webmanifest?v=20261218-favorite-cover-position1',
   './assets/logo-delivreparchrist.jpg', './assets/family-auth.jpg',
   './assets/cover-adoration.jpg', './assets/cover-louange.jpg', './assets/cover-fidele.jpg', './assets/cover-mafoi.jpg',
