@@ -4110,3 +4110,37 @@ body #app .reviews-section .review-item small {
 }
 body #app .reviews-section .review-item small {color:#bdbdbd!important;-webkit-text-fill-color:#bdbdbd!important}
 body #app .reviews-section .review-stars {color:#ffb547!important;-webkit-text-fill-color:#ffb547!important}
+
+
+/* DPC v7.89 — filtres boutique : conserver les boutons, supprimer le cadre extérieur inutile. */
+body #app .filters.shop-filters{
+  display:flex!important;
+  align-items:center!important;
+  width:100%!important;
+  min-width:0!important;
+  margin:8px 0 14px!important;
+  padding:0!important;
+  gap:8px!important;
+  background:transparent!important;
+  background-color:transparent!important;
+  border:0!important;
+  outline:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+}
+body #app .filters.shop-filters::before,
+body #app .filters.shop-filters::after{
+  content:none!important;
+  display:none!important;
+}
+body #app .filters.shop-filters .filter{
+  flex:0 0 auto!important;
+  border:1px solid #444!important;
+  border-radius:999px!important;
+  box-shadow:none!important;
+}
+body #app .filters.shop-filters .filter[aria-pressed="true"]{
+  border-color:#f15a24!important;
+  background:#f15a24!important;
+  color:#fff!important;
+}
