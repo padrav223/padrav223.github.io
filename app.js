@@ -773,11 +773,11 @@ function pageCart(){
   if (!items.length) return `<section class="page-top"><span class="kicker">Votre sélection</span><h1>Ma commande</h1></section><div class="empty"><div class="ico">＋</div><h2>Votre commande est vide</h2><p>Ajoutez un album ou un single pour le retrouver ici.</p><a class="btn btn-primary" href="#boutique">Voir la boutique</a></div>`;
   const freeItems=items.filter(p=>p.isFree),paidItems=items.filter(p=>!p.isFree),total=paidItems.reduce((sum,p)=>sum+p.price,0);
   return `<section class="page-top"><span class="kicker">Votre sélection</span><h1>Ma commande</h1><p class="lead">${items.length} article(s) dans votre commande</p></section>
-  <section class="cart-items" aria-label="Articles dans le commande"><div class="list">${items.map(p=>`<div class="row cart-item-row">${thumb(p)}<div class="info cart-item-info"><b>${esc(p.title)}</b><span>${esc(p.artist)}</span><strong>${priceHTML(p)}</strong></div><button class="remove" type="button" data-remove="${p.id}" aria-label="Retirer ${esc(p.title)} du commande">Retirer</button></div>`).join('')}</div></section>
+  <section class="cart-items" aria-label="Articles dans la commande"><div class="list">${items.map(p=>`<div class="row cart-item-row">${thumb(p)}<div class="info cart-item-info"><b>${esc(p.title)}</b><span>${esc(p.artist)}</span><strong>${priceHTML(p)}</strong></div><button class="remove" type="button" data-remove="${p.id}" aria-label="Retirer ${esc(p.title)} de la commande">Retirer</button></div>`).join('')}</div></section>
   <section class="cart-summary" aria-label="Récapitulatif de la commande"><div class="total"><span>${paidItems.length?'Total à payer':'Total'}</span><strong>${money(total)}</strong></div><div class="cart-actions">
   ${freeItems.length?`<button class="btn btn-primary btn-block" type="button" data-free-claim-cart>Obtenir gratuitement (${freeItems.length})</button>`:''}
   ${paidItems.length?`<button class="btn btn-primary btn-block cart-pay-button" type="button" data-saspay-pay>Payer maintenant · ${money(total)}</button>`:''}
-  <button class="btn btn-ghost btn-block cart-clear-button" type="button" data-clear-cart>Vider le commande</button></div>
+  <button class="btn btn-ghost btn-block cart-clear-button" type="button" data-clear-cart>Vider la commande</button></div>
   <div class="notice">${freeItems.length?'Les contenus gratuits seront ajoutés directement à votre bibliothèque, sans paiement. ':''}${paidItems.length?'Les articles payants seront ajoutés uniquement après confirmation effective du paiement SASPay.':''}</div></section>`;
 }
 
