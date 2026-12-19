@@ -1550,6 +1550,20 @@ window.DPC_USER = null;
 let dpcAuthReady = !DPC;
 let dpcBootstrapping = !!DPC;
 let dpcSessionSyncPromise = null;
+async function dpcTouchActivity(){
+  if(!DPC||!window.DPC_USER)return false;
+  const {error}=await DPC.rpc('dpc_touch_last_seen');
+  if(!error)return true;
+  if(error.code==='42501'||/suspend|authentification requise/i.test(error.message||'')){
+    try{await DPC.auth.signOut({scope:'local'});}catch(_){}
+    window.DPC_USER=null;
+    clearPersistentPlayer();
+    toast('Ce compte est suspendu ou la session n’est plus valide. Contactez le support DELIVREPARCHRIST.');
+    return false;
+  }
+  console.warn('Activité du compte DPC non synchronisée :',error.message);
+  return false;
+}
 async function queueOwnedPlayer(){
   if(!DPC||!window.DPC_USER||!state.owned.length||!CATALOG.length||dpcAutoPlayerLoading)return;
   const ids=state.owned.map(String).sort(),key=window.DPC_USER.id+':'+ids.join(',');
@@ -1564,6 +1578,7 @@ async function syncDpcSessionInternal(){
   window.DPC_USER = session?.user || null;
   dpcAuthReady = true;
 
+  if(window.DPC_USER)await dpcTouchActivity();
   if(window.DPC_USER){const uid=window.DPC_USER.id;const [pr,pu,fa,ll]=await Promise.all([DPC.from('profiles').select('full_name,phone,avatar_url').eq('id',uid).maybeSingle(),DPC.from('purchases').select('product_id').eq('user_id',uid),DPC.from('favorite_products').select('product_id').eq('user_id',uid),DPC.from('dpc_loyalty_ledger').select('points').eq('user_id',uid)]);state.profile=pr.data||null;state.loyaltyPoints=ll.error?state.loyaltyPoints:(ll.data||[]).reduce((sum,row)=>sum+Number(row.points||0),0);state.owned=pu.error?store.get('dpc_owned',state.owned):(pu.data||[]).map(x=>x.product_id);state.cart=state.cart.filter(id=>!isOwned(id));persist();state.favorites=fa.error?store.get('dpc_favorites',state.favorites):[...new Set([...(fa.data||[]).map(x=>String(x.product_id)),...store.get('dpc_favorites',[]).map(String)])];await refreshDpcOfflineProducts();if(!state.owned.length){clearPersistentPlayer();dpcAutoPlayerKey=null;}else queueOwnedPlayer();}else{clearPersistentPlayer();dpcAutoPlayerKey=null;state.profile=null;state.owned=[];state.favorites=[];state.loyaltyPoints=0;}const profileForm=document.getElementById('profileForm');if(!profileForm||profileForm.hidden)render();if(!dpcBootstrapping && (!profileForm||profileForm.hidden))render();if(window.DPC_USER){setupInstall();loadDpcNotifications();setTimeout(maybePromptPushOnboarding,900);}else{dpcNotificationRows=[];updateDpcNotificationBell();dpcNotificationPanelOpen=false;renderDpcNotificationPanel();}
 }
 function syncDpcSession(){
@@ -1767,6 +1782,7 @@ if(DPC){
     render();setTimeout(refreshDpcCatalogSafely,0);
   });
   setInterval(refreshDpcCatalogSafely,15000);
+  setInterval(()=>{if(window.DPC_USER)dpcTouchActivity().catch(error=>console.warn('Présence DPC :',error));},5*60*1000);
 }else{dpcBootstrapping=false;render();}
 
 /* Mises à jour PWA : récupérer le worker récent puis l'activer uniquement
