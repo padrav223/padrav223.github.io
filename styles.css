@@ -3813,3 +3813,30 @@ body #app .cover,body #app .thumb{background-color:#101010!important}
 #app .cover-badge{z-index:1}
 #app .thumb{position:relative;overflow:hidden;background:#101010!important}
 #app .thumb-image{display:block;width:100%;height:100%;object-fit:cover;object-position:center}
+
+
+/* DPC v7.78 — onglets Mon espace sans cadres individuels */
+#app .account-tabs{
+  background:transparent!important;
+  border:0!important;
+  box-shadow:none!important;
+  padding:0!important;
+  border-radius:0!important;
+}
+#app .account-tabs .account-tab{
+  background:transparent!important;
+  border:0!important;
+  border-bottom:2px solid transparent!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  color:#d8d8d8!important;
+}
+#app .account-tabs .account-tab.is-active,
+#app .account-tabs .account-tab[aria-selected="true"]{
+  background:transparent!important;
+  border:0!important;
+  border-bottom:2px solid #f15a24!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  color:#ff8748!important;
+}
