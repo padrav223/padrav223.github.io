@@ -159,16 +159,67 @@ jobs:
           p.write_text(s.replace(marker, marker+'\n'+bridge),encoding='utf-8')
           PY
 
-      - name: Build debug APK
+      - name: Configure private Android release signing
+        env:
+          DPC_KEYSTORE_BASE64: ${{ secrets.DPC_KEYSTORE_BASE64 }}
+          DPC_KEYSTORE_PASSWORD: ${{ secrets.DPC_KEYSTORE_PASSWORD }}
+          DPC_KEY_ALIAS: ${{ secrets.DPC_KEY_ALIAS }}
+          DPC_KEY_PASSWORD: ${{ secrets.DPC_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for name in DPC_KEYSTORE_BASE64 DPC_KEYSTORE_PASSWORD DPC_KEY_ALIAS DPC_KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "Secret GitHub manquant : $name. Configure les quatre secrets avant de lancer le build Release."
+              exit 1
+            fi
+          done
+          printf '%s' "$DPC_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/dpc-release.jks"
+          test -s "$RUNNER_TEMP/dpc-release.jks"
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path('android/app/build.gradle')
+          s = p.read_text(encoding='utf-8')
+          if 'signingConfigs {' in s:
+              raise SystemExit('Une configuration de signature existe déjà : arrêt pour éviter de l’écraser.')
+          if 'buildTypes {' not in s or 'release {' not in s:
+              raise SystemExit('Structure Gradle Android inattendue : signature non modifiée.')
+          signing = '''    signingConfigs {
+                  release {
+                      storeFile file(System.getenv('DPC_KEYSTORE_PATH'))
+                      storePassword System.getenv('DPC_KEYSTORE_PASSWORD')
+                      keyAlias System.getenv('DPC_KEY_ALIAS')
+                      keyPassword System.getenv('DPC_KEY_PASSWORD')
+                  }
+              }
+
+          '''
+          s = s.replace('    buildTypes {', signing + '    buildTypes {', 1)
+          start = s.index('    buildTypes {')
+          rel = s.index('        release {', start)
+          close = s.index('\n        }', rel)
+          block = s[rel:close]
+          if 'signingConfig' not in block:
+              s = s[:close] + "\n            signingConfig signingConfigs.release" + s[close:]
+          p.write_text(s, encoding='utf-8')
+          PY
+
+      - name: Build signed Release APK and AAB
+        env:
+          DPC_KEYSTORE_PATH: ${{ runner.temp }}/dpc-release.jks
+          DPC_KEYSTORE_PASSWORD: ${{ secrets.DPC_KEYSTORE_PASSWORD }}
+          DPC_KEY_ALIAS: ${{ secrets.DPC_KEY_ALIAS }}
+          DPC_KEY_PASSWORD: ${{ secrets.DPC_KEY_PASSWORD }}
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew assembleRelease bundleRelease --no-daemon
 
-      - name: Upload installable APK
+      - name: Upload signed Android Release files
         uses: actions/upload-artifact@v4
         with:
-          name: DELIVREPARCHRIST-Android-debug
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: DELIVREPARCHRIST-Android-release
+          path: |
+            android/app/build/outputs/apk/release/app-release.apk
+            android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 90
