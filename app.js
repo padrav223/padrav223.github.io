@@ -1205,12 +1205,14 @@ async function beginProductCheckout(productId,purchaseType,button){
   if(product.isFree)return toast('Ce contenu est gratuit : utilisez le bouton Obtenir gratuitement.');
   if(!['normal','vip'].includes(purchaseType))return toast('Option d’achat invalide.');
   const original=button?.textContent||'Acheter';
+  window.DPC_PAYMENT_IN_PROGRESS=true;
   if(button){button.disabled=true;button.textContent='Ouverture du paiement sécurisé…';}
   try{
     const {data,error}=await DPC.functions.invoke('dpc-saspay-checkout',{body:{product_ids:[product.id],purchase_type:purchaseType}});
     if(error||!data?.checkout_url)throw new Error(data?.error||error?.message||'Impossible de préparer le paiement SASPay.');
     location.assign(data.checkout_url);
   }catch(error){
+    window.DPC_PAYMENT_IN_PROGRESS=false;
     if(button){button.disabled=false;button.textContent=original;}
     toast(error?.message||'Paiement indisponible. Aucun débit effectué.');
   }
@@ -1233,12 +1235,12 @@ document.addEventListener('click', async e => {
     if(!products.length)return toast('Votre commande est vide.');
     const valid=products.every(p=>/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(String(p.id)));
     if(!valid)return toast('Un article de la commande est invalide. Actualisez la boutique.');
-    t.disabled=true;const original=t.textContent;t.textContent='Préparation du paiement…';
+    t.disabled=true;const original=t.textContent;t.textContent='Préparation du paiement…';window.DPC_PAYMENT_IN_PROGRESS=true;
     try{
       const {data,error}=await DPC.functions.invoke('dpc-saspay-checkout',{body:{product_ids:products.map(p=>p.id)}});
       if(error||!data?.checkout_url)throw new Error(data?.error||error?.message||'Impossible de préparer le paiement.');
       location.assign(data.checkout_url);
-    }catch(err){t.disabled=false;t.textContent=original;toast(err.message||'Paiement indisponible.');}
+    }catch(err){window.DPC_PAYMENT_IN_PROGRESS=false;t.disabled=false;t.textContent=original;toast(err.message||'Paiement indisponible.');}
     return;
   }
   if(t.dataset.favorite!==undefined){if(!window.DPC_USER)return toast('Connectez-vous pour enregistrer vos favoris.');const id=String(t.dataset.favorite),has=state.favorites.includes(id),uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id);if(uuid){const r=has?await DPC.from('favorite_products').delete().eq('user_id',window.DPC_USER.id).eq('product_id',id):await DPC.from('favorite_products').insert({user_id:window.DPC_USER.id,product_id:id});if(r.error)return toast('Erreur lors de la mise à jour des favoris.');}state.favorites=has?state.favorites.filter(x=>x!==id):[...state.favorites,id];store.set('dpc_favorites',state.favorites);return render();}
