@@ -4557,3 +4557,26 @@ html body #app .library-page .library-filter[aria-pressed="true"]{
  .dpc-donation-presets{gap:5px}
  .dpc-donation-presets button{font-size:10px}
 }
+
+
+/* DPC — bouton Faire un don persistant sur toutes les pages. */
+.dpc-donation-fab{
+  position:fixed!important;right:max(14px,env(safe-area-inset-right));
+  bottom:calc(var(--nav,64px) + var(--dpc-android-safe,24px) + 76px);
+  z-index:10010;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:44px;padding:0 16px;border:1px solid rgba(255,255,255,.7);
+  border-radius:999px;background:linear-gradient(135deg,#ff793d,#e94b17);
+  color:#fff;font-size:12px;font-weight:850;letter-spacing:.15px;
+  box-shadow:0 8px 24px rgba(241,90,36,.28),0 3px 10px #0009;
+  -webkit-tap-highlight-color:transparent;
+}
+.dpc-donation-fab svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dpc-donation-fab:active{transform:scale(.97)}
+.dpc-donation-fab:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.dpc-donation-fab[hidden]{display:none!important}
+@media(min-width:800px){
+ .dpc-donation-fab{right:max(24px,calc((100vw - 1120px)/2));bottom:84px;min-height:48px;padding:0 19px;font-size:13px}
+}
+@media(max-width:420px){
+ .dpc-donation-fab{right:12px;bottom:calc(var(--nav,64px) + var(--dpc-android-safe,24px) + 72px);min-height:42px;padding:0 14px}
+}
