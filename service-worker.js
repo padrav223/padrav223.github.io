@@ -1,6 +1,6 @@
-const CACHE = 'dpc-v7.62-20261219-artistes-fix2';
+const CACHE = 'dpc-v7.63-20261219-theme-global-v3';
 const SHELL = [
-  './', './index.html', './styles.css?v=20261219-artistes-espaces-v2', './app.js?v=20261219-artistes-espaces-v2',
+  './', './index.html', './styles.css?v=20261219-theme-global-noir-v3', './app.js?v=20261219-theme-global-noir-v3',
   './supabase-config.js', './manifest.webmanifest?v=20261218-favorite-cover-position1',
   './assets/logo-delivreparchrist.jpg', './assets/family-auth.jpg',
   './assets/cover-adoration.jpg', './assets/cover-louange.jpg', './assets/cover-fidele.jpg', './assets/cover-mafoi.jpg',

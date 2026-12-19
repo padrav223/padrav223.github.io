@@ -3368,3 +3368,57 @@ body{background:#080808!important;color:#f5f5f5!important}
  #app .home-purchased-item{flex-basis:80px!important;width:80px!important;min-width:80px!important;max-width:80px!important}
  #app .home-purchased-cover{flex-basis:80px!important;width:80px!important;height:80px!important;min-width:80px!important;max-width:80px!important}
 }
+
+
+/* DPC — harmonisation globale du thème sombre : aucun libellé noir sur fond noir. */
+:root{
+ --bg:#080808!important;--panel:#151515!important;--panel2:#202020!important;
+ --line:#343434!important;--white:#f5f5f5!important;--muted:#b8b8b8!important;
+ --text:#f5f5f5!important;color-scheme:dark!important;
+}
+html,body{background:#080808!important;color:#f5f5f5!important}
+#app{background:transparent!important;color:#f5f5f5!important}
+#app :is(h1,h2,h3,h4,h5,h6,p,li,dt,dd,legend,label,figcaption,
+.product-title,.product-artist,.artist-name,.home-purchased-title,.home-purchased-artist,
+.info b,.info span,.lead,.meta-line,.desc,.count-line,.shop-intro h1,.shop-intro p,
+.shop-results-head h2,.shop-results-head span,.home-purchased-head h2,.home-catalog-head h2,
+.library-hero,.library-summary,.library-row,.cart-item-info,.cart-summary,.invoice-card,
+.account-identity,.account-section-title,.account-summary-note,.account-shortcut,
+.info-content,.info-block,.team-member,.support-message,.support-ticket-card,
+.dpc-notification-copy,.dpc-notification-empty,.full-player-info,.player-track-list-head,
+.player-track,.review-item,.review-top,.notice,.empty,.muted,.meta){
+ color:#f1f1f1!important;
+}
+#app :is(.product-artist,.home-purchased-artist,.artist-strip-head>span,.lead,.meta-line,
+.shop-intro p,.shop-results-head span,.count-line,.muted,.meta,.info span,
+.account-summary-note,.auth-note,.auth-divider,.profile-edit-intro,.info-updated,
+.full-player-kicker,.full-player-times,.player-track-number,.review-top small,
+.invoice-card-items,.support-ticket-category){color:#b8b8b8!important}
+#app :is(.kicker,.price,.price-big,.home-purchased-head>a,.home-catalog-head>a,
+.link,.detail-single-sales,.review-stars,.artist-circle.active .artist-name){color:#ff8748!important}
+#app :is(input,textarea,select){
+ background:#171717!important;color:#f5f5f5!important;border-color:#414141!important;
+}
+#app :is(input,textarea,select)::placeholder{color:#a8a8a8!important;opacity:1}
+#app :is(.product,.row,.library-row,.account-panel,.account-shortcut,.invoice-card,
+.auth-card,.info-block,.team-member,.support-ticket-card,.cart-item-row,
+.player-panel,.full-player-panel,.review-item,.dpc-notification-panel,
+.dpc-notification-sheet,.dpc-promo-modal){
+ background:#151515!important;color:#f5f5f5!important;border-color:#343434!important;
+}
+#app :is(.btn-ghost,.chip,.filter,.account-tab,.auth-tab,.library-filter,
+.library-tools,.library-actions,.account-page-tabs){
+ background:#202020!important;color:#f1f1f1!important;border-color:#414141!important;
+}
+#app :is(.btn-primary,.add-button,.filter[aria-pressed="true"],.auth-tab.is-active,
+.account-tab.is-active){background:#f15a24!important;color:#fff!important;border-color:#f15a24!important}
+#app a{color:#ff8748}
+#app .owned-label{background:#14251b!important;color:#83dfa5!important;border-color:#28543b!important}
+#app .notice{background:#202020!important;border-color:#414141!important}
+.site-header,.site-header .bar,.footer,.mobile-nav{
+ background:#050505!important;color:#f5f5f5!important;border-color:#303030!important;
+}
+.site-header .icon-btn svg,.mobile-nav a svg{stroke:#ff6a2a!important;color:#ff6a2a!important}
+.mobile-nav a{color:#dedede!important}
+.mobile-nav a.active,.mobile-nav a[aria-current="page"]{color:#fff!important}
+.mobile-nav a.active svg,.mobile-nav a[aria-current="page"] svg{stroke:#ff8a50!important}
