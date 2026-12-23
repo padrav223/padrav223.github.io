@@ -175,6 +175,6 @@ window.addEventListener('unhandledrejection', function(e) {
 <script crossorigin="anonymous" src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="./supabase-config.js"></script>
 <script src="./app.js?v=registered-users-visits-20261223-7" defer></script>
-<script>window.addEventListener('load',function(){var s=document.getElementById('dpc-launch-screen');if(s)setTimeout(function(){s.classList.add('is-hidden');setTimeout(function(){s.remove();},500);},900);});</script>
+<script>(function(){var s=document.getElementById('dpc-launch-screen');if(!s)return;var hide=function(){if(s.classList.contains('is-hidden'))return;s.classList.add('is-hidden');setTimeout(function(){s.remove();},500);};window.addEventListener('dpc-app-ready',hide,{once:true});window.setTimeout(hide,12000);})();</script>
 </body>
 </html>
