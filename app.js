@@ -218,7 +218,7 @@ function homePurchasedCarousel(){
 // Compteur public du nombre total de comptes enregistrés sur DELIVREPARCHRIST.
 async function dpcRefreshRegisteredUsers(){
  const host=document.getElementById('dpcRegisteredUsers');
- if(!host||!window.DPC)return false;
+ if(!host||!DPC)return false;
  try{
   const result=await window.DPC.rpc('dpc_count_registered_users');
   if(result?.error)throw result.error;
