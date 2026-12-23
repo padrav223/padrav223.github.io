@@ -215,36 +215,29 @@ function homePurchasedCarousel(){
     </div>
   </section>`;
 }
-// Compteur de présence : une session navigateur pour les visiteurs, et un identifiant utilisateur pour dédupliquer les comptes.
-function dpcPresenceSessionId(){
+// Compteur public du nombre total de comptes enregistrés sur DELIVREPARCHRIST.
+async function dpcRefreshRegisteredUsers(){
+ const host=document.getElementById('dpcRegisteredUsers');if(!host||!DPC)return;
  try{
-  let id=localStorage.getItem('dpc_active_presence_session');
-  if(!id){id=crypto.randomUUID();localStorage.setItem('dpc_active_presence_session',id);}
-  return id;
- }catch{return crypto.randomUUID();}
-}
-async function dpcRefreshActiveUsers(){
- const host=document.getElementById('dpcActiveUsers');if(!host||!DPC)return;
- try{
-  const sessionId=dpcPresenceSessionId();
-  const userId=window.DPC_USER?.id||null;
-  const {data,error}=await DPC.rpc('dpc_touch_active_presence',{p_session_id:sessionId,p_user_id:userId});
+  const {data,error}=await DPC.rpc('dpc_count_registered_users');
   if(error)throw error;
   const count=Number(data);
   if(Number.isFinite(count)){const label=host.querySelector('strong');if(label)label.textContent=new Intl.NumberFormat('fr-FR').format(count);}
- }catch(error){console.warn('Compteur utilisateurs actifs DPC :',error);}
+ }catch(error){console.warn('Compteur des inscrits DPC :',error);}
 }
-function dpcStartPresenceCounter(){
- if(window.__DPC_ACTIVE_PRESENCE_TIMER__)return;
- dpcRefreshActiveUsers();
- window.__DPC_ACTIVE_PRESENCE_TIMER__=setInterval(dpcRefreshActiveUsers,30000);
+function dpcStartRegisteredUsersCounter(){
+ if(window.__DPC_REGISTERED_USERS_COUNTER_STARTED__)return;
+ window.__DPC_REGISTERED_USERS_COUNTER_STARTED__=true;
+ dpcRefreshRegisteredUsers();
+ window.__DPC_REGISTERED_USERS_COUNTER_TIMER__=setInterval(dpcRefreshRegisteredUsers,5*60*1000);
 }
+
 function pageHome(){
   filter='all';
   return `
     ${renderPartnerCarousel()}
     ${searchMarkup()}
-    <div id="dpcActiveUsers" class="dpc-active-users" role="status" aria-live="polite"><span class="dpc-active-dot"></span><span>Utilisateurs actifs : <strong>—</strong></span></div>
+    <div id="dpcRegisteredUsers" class="dpc-active-users" role="status" aria-live="polite"><span class="dpc-active-dot"></span><span>Personnes inscrites : <strong>—</strong></span></div>
     ${artistStripMarkup(true)}
     ${homePurchasedCarousel()}
     <section class="section home-music-section">
@@ -1029,7 +1022,7 @@ function render(options={}){
   else if (name === 'lecteur') html = pagePlayer(id);
   else html = (ROUTES[name] || pageHome)();
   $('#app').innerHTML = html;
-  if(name==='accueil')dpcStartPresenceCounter();
+  if(name==='accueil')dpcStartRegisteredUsersCounter();
   if(name==='bibliotheque')updateLibraryView();
   if(name==='support' && window.DPC_USER)loadDpcSupportTickets(false);
   if(name==='portailbase23' && window.DPC_USER)loadDpcSupportTickets(true);
