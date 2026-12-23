@@ -4578,6 +4578,6 @@ html body #app .library-page .library-filter[aria-pressed="true"]{
 }
 
 /* Compteur discret des personnes inscrites sous la recherche d'accueil */
-.dpc-active-users{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px 0 16px;padding:9px 12px;color:var(--muted,#aaa);font-size:12px;text-align:center}
+.dpc-active-users{display:inline-flex;vertical-align:top;align-items:center;justify-content:center;gap:6px;width:calc(50% - 6px);min-width:0;margin:10px 2px 16px;padding:9px 5px;color:var(--muted,#aaa);font-size:12px;text-align:center;white-space:nowrap}
 .dpc-active-users strong{color:var(--text,#fff);font-weight:700}
 .dpc-active-dot{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#52c78a;box-shadow:0 0 0 3px rgba(82,199,138,.12)}
