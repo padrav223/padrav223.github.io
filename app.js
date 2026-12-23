@@ -237,18 +237,48 @@ async function dpcRefreshRegisteredUsers(){
   return false;
  }
 }
-function dpcStartRegisteredUsersCounter(){
- if(window.__DPC_REGISTERED_USERS_COUNTER_TIMER__)return;
- // Appeler régulièrement le RPC après le rendu et dès que le client Supabase est prêt.
- window.__DPC_REGISTERED_USERS_COUNTER_TIMER__=setInterval(()=>{
-  if(location.hash==='#accueil'||location.hash===''||location.hash==='#'){
-   dpcRefreshRegisteredUsers();
+async function dpcRefreshSiteVisits(){
+ const host=document.getElementById('dpcSiteVisits');
+ if(!host||!DPC)return false;
+ try{
+  const storageKey='dpc_site_visits_session_v1';
+  let count=Number(sessionStorage.getItem(storageKey));
+  if(!Number.isFinite(count)||count<0){
+   const result=await DPC.rpc('dpc_register_site_visit');
+   if(result?.error)throw result.error;
+   count=Number(result?.data);
+   if(!Number.isFinite(count))throw new Error('Réponse du compteur de visites invalide');
+   sessionStorage.setItem(storageKey,String(count));
   }
- },5000);
+  const label=host.querySelector('strong');
+  if(label)label.textContent=new Intl.NumberFormat('fr-FR').format(count);
+  host.dataset.counterStatus='ok';
+  return true;
+ }catch(error){
+  host.dataset.counterStatus='error';
+  const label=host.querySelector('strong');
+  if(label&&label.textContent==='—')label.textContent='Indisponible';
+  console.warn('Compteur des visites DPC :',error);
+  return false;
+ }
+}
+function dpcStartRegisteredUsersCounter(){
+ if(!window.__DPC_REGISTERED_USERS_COUNTER_TIMER__){
+  window.__DPC_REGISTERED_USERS_COUNTER_TIMER__=setInterval(()=>{
+   if(location.hash==='#accueil'||location.hash===''||location.hash==='#'){
+    dpcRefreshRegisteredUsers();
+    dpcRefreshSiteVisits();
+   }
+  },5000);
+  document.addEventListener('visibilitychange',()=>{
+   if(!document.hidden&&(location.hash==='#accueil'||location.hash===''||location.hash==='#')){
+    dpcRefreshRegisteredUsers();
+    dpcRefreshSiteVisits();
+   }
+  });
+ }
  dpcRefreshRegisteredUsers();
- document.addEventListener('visibilitychange',()=>{
-  if(!document.hidden&&(location.hash==='#accueil'||location.hash===''||location.hash==='#'))dpcRefreshRegisteredUsers();
- });
+ dpcRefreshSiteVisits();
 }
 
 function pageHome(){
@@ -257,6 +287,7 @@ function pageHome(){
     ${renderPartnerCarousel()}
     ${searchMarkup()}
     <div id="dpcRegisteredUsers" class="dpc-active-users" role="status" aria-live="polite"><span class="dpc-active-dot"></span><span>Personnes inscrites : <strong>—</strong></span></div>
+    <div id="dpcSiteVisits" class="dpc-active-users" role="status" aria-live="polite"><span class="dpc-active-dot"></span><span>Nombre de visites : <strong>—</strong></span></div>
     ${artistStripMarkup(true)}
     ${homePurchasedCarousel()}
     <section class="section home-music-section">
