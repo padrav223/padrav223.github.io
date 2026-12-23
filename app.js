@@ -217,24 +217,38 @@ function homePurchasedCarousel(){
 }
 // Compteur public du nombre total de comptes enregistrés sur DELIVREPARCHRIST.
 async function dpcRefreshRegisteredUsers(){
- const host=document.getElementById('dpcRegisteredUsers');if(!host||!DPC)return;
+ const host=document.getElementById('dpcRegisteredUsers');
+ if(!host||!window.DPC)return false;
  try{
-  const {data,error}=await DPC.rpc('dpc_count_registered_users');
-  if(error)throw error;
-  const count=Number(data);
-  if(Number.isFinite(count)){const label=host.querySelector('strong');if(label)label.textContent=new Intl.NumberFormat('fr-FR').format(count);}
- }catch(error){console.warn('Compteur des inscrits DPC :',error);}
+  const result=await window.DPC.rpc('dpc_count_registered_users');
+  if(result?.error)throw result.error;
+  const count=Number(result?.data);
+  if(!Number.isFinite(count))throw new Error('Réponse du compteur invalide');
+  const label=host.querySelector('strong');
+  if(label)label.textContent=new Intl.NumberFormat('fr-FR').format(count);
+  host.dataset.counterStatus='ok';
+  host.setAttribute('aria-label','Nombre total de personnes inscrites : '+count);
+  return true;
+ }catch(error){
+  host.dataset.counterStatus='error';
+  const label=host.querySelector('strong');
+  if(label&&label.textContent==='—')label.textContent='Indisponible';
+  console.warn('Compteur des inscrits DPC :',error);
+  return false;
+ }
 }
 function dpcStartRegisteredUsersCounter(){
- // Le compteur reste en tentative jusqu'à ce que Supabase soit prêt :
- // un premier rendu trop tôt ne doit pas le désactiver définitivement.
- if(window.__DPC_REGISTERED_USERS_COUNTER_STARTED__)return;
- window.__DPC_REGISTERED_USERS_COUNTER_STARTED__=true;
- dpcRefreshRegisteredUsers();
+ if(window.__DPC_REGISTERED_USERS_COUNTER_TIMER__)return;
+ // Appeler régulièrement le RPC après le rendu et dès que le client Supabase est prêt.
  window.__DPC_REGISTERED_USERS_COUNTER_TIMER__=setInterval(()=>{
-  if(!window.DPC) return;
-  dpcRefreshRegisteredUsers();
- },15000);
+  if(location.hash==='#accueil'||location.hash===''||location.hash==='#'){
+   dpcRefreshRegisteredUsers();
+  }
+ },5000);
+ dpcRefreshRegisteredUsers();
+ document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden&&(location.hash==='#accueil'||location.hash===''||location.hash==='#'))dpcRefreshRegisteredUsers();
+ });
 }
 
 function pageHome(){
