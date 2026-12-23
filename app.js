@@ -226,10 +226,15 @@ async function dpcRefreshRegisteredUsers(){
  }catch(error){console.warn('Compteur des inscrits DPC :',error);}
 }
 function dpcStartRegisteredUsersCounter(){
+ // Le compteur reste en tentative jusqu'à ce que Supabase soit prêt :
+ // un premier rendu trop tôt ne doit pas le désactiver définitivement.
  if(window.__DPC_REGISTERED_USERS_COUNTER_STARTED__)return;
  window.__DPC_REGISTERED_USERS_COUNTER_STARTED__=true;
  dpcRefreshRegisteredUsers();
- window.__DPC_REGISTERED_USERS_COUNTER_TIMER__=setInterval(dpcRefreshRegisteredUsers,5*60*1000);
+ window.__DPC_REGISTERED_USERS_COUNTER_TIMER__=setInterval(()=>{
+  if(!window.DPC) return;
+  dpcRefreshRegisteredUsers();
+ },15000);
 }
 
 function pageHome(){
