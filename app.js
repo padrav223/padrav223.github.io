@@ -220,7 +220,7 @@ async function dpcRefreshRegisteredUsers(){
  const host=document.getElementById('dpcRegisteredUsers');
  if(!host||!DPC)return false;
  try{
-  const result=await window.DPC.rpc('dpc_count_registered_users');
+  const result=await DPC.rpc('dpc_count_registered_users');
   if(result?.error)throw result.error;
   const count=Number(result?.data);
   if(!Number.isFinite(count))throw new Error('Réponse du compteur invalide');
