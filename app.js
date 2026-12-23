@@ -228,9 +228,7 @@ async function dpcRefreshActiveUsers(){
  try{
   const sessionId=dpcPresenceSessionId();
   const userId=window.DPC_USER?.id||null;
-  const {error:upsertError}=await DPC.from('dpc_active_presence').upsert({session_id:sessionId,user_id:userId,last_seen:new Date().toISOString()},{onConflict:'session_id'});
-  if(upsertError)throw upsertError;
-  const {data,error}=await DPC.rpc('dpc_count_active_users');
+  const {data,error}=await DPC.rpc('dpc_touch_active_presence',{p_session_id:sessionId,p_user_id:userId});
   if(error)throw error;
   const count=Number(data);
   if(Number.isFinite(count)){const label=host.querySelector('strong');if(label)label.textContent=new Intl.NumberFormat('fr-FR').format(count);}
