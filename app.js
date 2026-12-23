@@ -2039,11 +2039,11 @@ if(DPC){
     dpcBootstrapping=false;
     // Une ancienne route Compte restaurée par Android ne doit pas devenir la page d'accueil d'un visiteur.
     if(new URLSearchParams(location.search).get('source')==='pwa' && currentRoute().name==='compte')location.hash='#accueil';
-    render();setTimeout(refreshDpcCatalogSafely,0);
+    render();window.dispatchEvent(new Event('dpc-app-ready'));setTimeout(refreshDpcCatalogSafely,0);
   });
   setInterval(refreshDpcCatalogSafely,15000);
   setInterval(()=>{if(window.DPC_USER)dpcTouchActivity().catch(error=>console.warn('Présence DPC :',error));},5*60*1000);
-}else{dpcBootstrapping=false;render();}
+}else{dpcBootstrapping=false;render();window.dispatchEvent(new Event('dpc-app-ready'));}
 
 /* Vérification PWA silencieuse : contrôle des nouveaux fichiers en arrière-plan,
    sans recharger la page ni interrompre la session en cours. */
