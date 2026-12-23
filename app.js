@@ -2006,6 +2006,7 @@ if(DPC){
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')){
   window.addEventListener('load',()=>{
     navigator.serviceWorker.register('./service-worker.js',{updateViaCache:'none'}).then(reg=>{
+      if(reg.waiting)reg.waiting.postMessage({type:'DPC_SKIP_WAITING'});
       const inspect=()=>{
         if(document.visibilityState==='visible')reg.update().catch(()=>{});
       };
