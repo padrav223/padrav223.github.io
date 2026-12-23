@@ -242,7 +242,8 @@ async function dpcRefreshSiteVisits(){
  if(!host||!DPC)return false;
  try{
   const storageKey='dpc_site_visits_session_v1';
-  let count=Number(sessionStorage.getItem(storageKey));
+  const cachedCount=sessionStorage.getItem(storageKey);
+  let count=cachedCount===null?NaN:Number(cachedCount);
   if(!Number.isFinite(count)||count<0){
    const result=await DPC.rpc('dpc_register_site_visit');
    if(result?.error)throw result.error;
