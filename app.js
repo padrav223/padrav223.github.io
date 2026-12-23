@@ -215,11 +215,38 @@ function homePurchasedCarousel(){
     </div>
   </section>`;
 }
+// Compteur de présence : une session navigateur pour les visiteurs, et un identifiant utilisateur pour dédupliquer les comptes.
+function dpcPresenceSessionId(){
+ try{
+  let id=localStorage.getItem('dpc_active_presence_session');
+  if(!id){id=crypto.randomUUID();localStorage.setItem('dpc_active_presence_session',id);}
+  return id;
+ }catch{return crypto.randomUUID();}
+}
+async function dpcRefreshActiveUsers(){
+ const host=document.getElementById('dpcActiveUsers');if(!host||!DPC)return;
+ try{
+  const sessionId=dpcPresenceSessionId();
+  const userId=window.DPC_USER?.id||null;
+  const {error:upsertError}=await DPC.from('dpc_active_presence').upsert({session_id:sessionId,user_id:userId,last_seen:new Date().toISOString()},{onConflict:'session_id'});
+  if(upsertError)throw upsertError;
+  const {data,error}=await DPC.rpc('dpc_count_active_users');
+  if(error)throw error;
+  const count=Number(data);
+  if(Number.isFinite(count)){const label=host.querySelector('strong');if(label)label.textContent=new Intl.NumberFormat('fr-FR').format(count);}
+ }catch(error){console.warn('Compteur utilisateurs actifs DPC :',error);}
+}
+function dpcStartPresenceCounter(){
+ if(window.__DPC_ACTIVE_PRESENCE_TIMER__)return;
+ dpcRefreshActiveUsers();
+ window.__DPC_ACTIVE_PRESENCE_TIMER__=setInterval(dpcRefreshActiveUsers,30000);
+}
 function pageHome(){
   filter='all';
   return `
     ${renderPartnerCarousel()}
     ${searchMarkup()}
+    <div id="dpcActiveUsers" class="dpc-active-users" role="status" aria-live="polite"><span class="dpc-active-dot"></span><span>Utilisateurs actifs : <strong>—</strong></span></div>
     ${artistStripMarkup(true)}
     ${homePurchasedCarousel()}
     <section class="section home-music-section">
@@ -1004,6 +1031,7 @@ function render(options={}){
   else if (name === 'lecteur') html = pagePlayer(id);
   else html = (ROUTES[name] || pageHome)();
   $('#app').innerHTML = html;
+  if(name==='accueil')dpcStartPresenceCounter();
   if(name==='bibliotheque')updateLibraryView();
   if(name==='support' && window.DPC_USER)loadDpcSupportTickets(false);
   if(name==='portailbase23' && window.DPC_USER)loadDpcSupportTickets(true);
