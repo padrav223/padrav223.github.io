@@ -1,6 +1,6 @@
 'use strict';
 // Increment this cache version whenever the admin shell or its JavaScript changes.
-const CACHE_NAME='dpc-admin-shell-v2';
+const CACHE_NAME='dpc-admin-shell-v3';
 const CORE=['./','./index.html','./manifest.webmanifest','./admin.js'];
 self.addEventListener('install',event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE_NAME);await cache.addAll(CORE);await self.skipWaiting()})()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{const keys=await caches.keys();await Promise.all(keys.filter(key=>key.startsWith('dpc-admin-shell-')&&key!==CACHE_NAME).map(key=>caches.delete(key)));await self.clients.claim()})()));
