@@ -305,7 +305,8 @@ function productForm(slot){
 <div class="publish-actions"><button class="publish-save" type="submit">Enregistrer comme brouillon →</button><button class="publish-cancel" type="button" id="cancelProductBottom">Annuler</button></div><p id="productStatus" class="muted" role="status"></p>
 </form></div>`;
 
- const closeProduct=()=>{try{localStorage.removeItem('dpc_product_draft_v3');sessionStorage.removeItem(ATTEMPT_KEY)}catch(_){}slot.innerHTML='';};\n $('#cancelProduct').onclick=closeProduct;$('#cancelProductBottom').onclick=closeProduct;
+ const closeProduct=()=>{try{localStorage.removeItem('dpc_product_draft_v3');sessionStorage.removeItem(ATTEMPT_KEY)}catch(_){}slot.innerHTML='';};
+ $('#cancelProduct').onclick=closeProduct;$('#cancelProductBottom').onclick=closeProduct;
  // Les références au formulaire sont initialisées AVANT toute sauvegarde/restauration.
  const form=$('#productForm');
  const status=$('#productStatus');
