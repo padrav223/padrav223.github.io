@@ -31,8 +31,27 @@ function checkAccess(session){
  return task.finally(()=>{if(accessCheckPromise===task)accessCheckPromise=null});
 }
 function showLogin(msg=''){ $('#adminView').classList.add('hidden');$('#loginView').classList.remove('hidden');$('#loginError').textContent=msg; }
-$('#loginForm').addEventListener('submit',async e=>{e.preventDefault();const b=$('#loginBtn');b.disabled=true;b.textContent='Connexion…';$('#loginError').textContent='';try{const {data,error}=await sb.auth.signInWithPassword({email:$('#email').value.trim(),password:$('#password').value});if(error)throw error;await checkAccess(data.session)}catch(err){const message=errorText(err);showLogin(message);console.error('DPC admin login/access check failed:',err)}finally{b.disabled=false;b.textContent='Se connecter'}});
+$('#loginForm').addEventListener('submit',async e=>{e.preventDefault();const b=$('#loginBtn');b.disabled=true;b.textContent='Connexion…';$('#loginError').textContent='';try{const {data,error}=await sb.auth.signInWithPassword({email:$('#email').value.trim(),password:$('#password').value});if(error)throw error;await checkAccess(data.session)}catch(err){$('#loginError').textContent=errorText(err)}finally{b.disabled=false;b.textContent='Se connecter'}});
 $('#logoutBtn').addEventListener('click',async()=>{const {error}=await sb.auth.signOut({scope:'local'});if(error)toast(errorText(error));else{profile=null;showLogin();toast('Déconnexion effectuée.')}});
+
+const adminIconPaths={
+ overview:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+ products:'<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+ orders:'<path d="M6 2l1 4h10l1-4"/><path d="M3 6h18l-2 15H5L3 6z"/><path d="M9 10v4m6-4v4"/>',
+ 'manual-payments':'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3"/>',
+ customers:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+ activity:'<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+ promotions:'<path d="M20 12V8a2 2 0 0 0-2-2h-3"/><path d="M4 8a2 2 0 0 1 2-2h3"/><path d="M4 8v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6"/><path d="M12 2v10m-4-4 4 4 4-4"/>',
+ announcements:'<path d="M4 11V5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-7l-5 4v-4H6a2 2 0 0 1-2-2z"/><path d="M8 7h8m-8 4h6"/>',
+ advertisements:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/>',
+ notifications:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/>'
+};
+document.querySelectorAll('[data-page]').forEach(button=>{
+ const key=button.dataset.page, label=button.textContent.trim();
+ if(button.querySelector('.nav-icon'))return;
+ button.innerHTML='<span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24">'+(adminIconPaths[key]||'<circle cx="12" cy="12" r="9"/>')+'</svg></span><span class="nav-label">'+label+'</span>';
+});
+
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.page)));
 async function navigate(page){currentPage=page;document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));const root=$('#page');root.innerHTML='<div class="card spinner">Chargement…</div>';try{if(page==='overview')await overview(root);if(page==='products')await productsPage(root);if(page==='orders')await ordersPage(root);if(page==='manual-payments')await manualPaymentsPage(root);if(page==='customers')await customersPage(root);if(page==='activity')await activityPage(root);if(page==='promotions')await promotionsPage(root);if(page==='announcements')await announcementsPage(root);if(page==='advertisements')await advertisementsPage(root);if(page==='notifications')await notificationsPage(root)}catch(e){root.innerHTML='<div class="notice error">'+esc(errorText(e))+'</div>'}}
 async function sendDpcPush(payload){
@@ -260,63 +279,11 @@ function productForm(slot){
    }).catch(reject);
   });
  };
- slot.innerHTML=`<div class="publish-page">
-<style>
-#productFormSlot .publish-page{max-width:980px;margin:0 auto;padding:clamp(12px,3vw,28px);background:linear-gradient(145deg,#101b2a,#0b1220);border:1px solid #26384e;border-radius:20px;color:#edf4ff}
-#productFormSlot .publish-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:22px}
-#productFormSlot .publish-kicker{font-size:11px;text-transform:uppercase;letter-spacing:1.6px;color:#70d6bd;font-weight:800}
-#productFormSlot .publish-title{font-size:clamp(22px,4vw,30px);margin:6px 0;font-weight:800}
-#productFormSlot .publish-subtitle{color:#9fb0c5;font-size:13px;line-height:1.55;margin:0;max-width:580px}
-#productFormSlot .publish-close{border:1px solid #34465d;background:#172538;color:#dce8f7;border-radius:10px;padding:9px 13px;font-weight:700}
-#productFormSlot .publish-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-#productFormSlot .publish-card{background:#111d2c;border:1px solid #283b51;border-radius:15px;padding:17px;min-width:0}
-#productFormSlot .publish-card.full{grid-column:1/-1}
-#productFormSlot .publish-card-head{display:flex;gap:11px;align-items:center;margin-bottom:15px}
-#productFormSlot .publish-icon{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:#183b3b;color:#79e0c3;font-size:18px;font-weight:800}
-#productFormSlot .publish-card-head h3{margin:0;font-size:14px;color:#f3f7fc}
-#productFormSlot .publish-card-head p{margin:3px 0 0;font-size:11px;color:#91a4ba}
-#productFormSlot .publish-page .field{display:flex;flex-direction:column;gap:7px;margin-bottom:13px}
-#productFormSlot .publish-page .field:last-child{margin-bottom:0}
-#productFormSlot .publish-page .field label{font-size:12px;color:#c6d5e6;font-weight:700}
-#productFormSlot .publish-page input:not([type=checkbox]),#productFormSlot .publish-page select,#productFormSlot .publish-page textarea{width:100%;box-sizing:border-box;background:#0b1421;color:#f4f7fb;border:1px solid #31445c;border-radius:10px;padding:12px;font-size:14px;min-height:44px}
-#productFormSlot .publish-page input[type=file]{font-size:12px!important;min-height:auto!important;padding:10px!important}
-#productFormSlot .publish-page textarea{min-height:105px;resize:vertical}
-#productFormSlot .publish-page .filehint{font-size:11px;color:#8fa3ba;line-height:1.45}
-#productFormSlot .publish-page .price-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:end}
-#productFormSlot .publish-page .free-option{display:flex;gap:9px;align-items:center;border:1px solid #31445c;background:#0b1421;padding:12px;border-radius:10px;min-height:20px}
-#productFormSlot .publish-page .free-option label{font-size:12px!important;margin:0}
-#productFormSlot .publish-page .publish-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
-#productFormSlot .publish-page .publish-actions button{min-height:46px;padding:11px 18px;border-radius:11px;font-weight:800}
-#productFormSlot .publish-page .publish-save{background:#19a982;color:white;border:0;flex:1}
-#productFormSlot .publish-page .publish-cancel{background:#172538;color:#dce8f7;border:1px solid #34465d}
-#productFormSlot .publish-page #productStatus{background:#0b1421;border-radius:10px;padding:10px;margin-top:12px;font-size:12px;line-height:1.5}
-#productFormSlot .audio-track-inputs{display:grid;gap:9px}#productFormSlot .audio-track-row{display:grid;grid-template-columns:28px minmax(0,1fr) 34px;gap:8px;align-items:center;background:#0b1421;border:1px solid #31445c;border-radius:10px;padding:7px}#productFormSlot .audio-track-number{display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:#183b3b;color:#79e0c3;font-weight:800;font-size:12px}#productFormSlot .audio-track-row input[type=file]{min-width:0;width:100%;border:0;background:transparent;padding:6px!important}#productFormSlot .audio-track-remove{height:32px;border-radius:8px;border:1px solid #34465d;background:#172538;color:#fda4af;font-size:20px}#productFormSlot .audio-track-remove:disabled{opacity:.3}#productFormSlot .audio-track-add{margin-top:10px;width:100%;padding:11px;border:1px dashed #4b7188;border-radius:10px;background:#122a38;color:#8de5cd;font-weight:800}
-@media(max-width:640px){#productFormSlot .publish-page{padding:12px;border-radius:14px}#productFormSlot .publish-top{margin-bottom:14px}#productFormSlot .publish-grid{grid-template-columns:minmax(0,1fr);gap:10px}#productFormSlot .publish-card.full{grid-column:auto}#productFormSlot .publish-card{padding:13px}#productFormSlot .publish-page .price-row{grid-template-columns:minmax(0,1fr)}#productFormSlot .publish-page .publish-actions{display:grid;grid-template-columns:minmax(0,1fr)}#productFormSlot .publish-page .publish-save{order:-1}}
-</style>
-<div class="publish-top"><div><div class="publish-kicker">Espace administration · Contenu</div><h2 class="publish-title">Créer une publication</h2><p class="publish-subtitle">Ajoutez votre musique en quelques étapes. Renseignez les informations, choisissez la pochette et sélectionnez les fichiers audio.</p></div><button class="publish-close" type="button" id="cancelProduct">✕ Fermer</button></div>
-<form id="productForm">
-<div class="publish-grid">
-<section class="publish-card"><div class="publish-card-head"><div class="publish-icon">♫</div><div><h3>Type de publication</h3><p>Single, album ou instrumental</p></div></div><div class="field"><label>Format musical</label><select name="product_type"><option value="single">Single — un titre</option><option value="album">Album / EP — plusieurs titres</option><option value="instrumental">Instrumental</option></select></div><div class="field"><label>Titre de la publication</label><input name="title" placeholder="Ex. : N'teri" required maxlength="180"></div><div class="field"><label>Artiste / Producteur</label><input name="artist_name" placeholder="Nom de l'artiste ou du producteur" required maxlength="160"></div></section>
-<section class="publish-card"><div class="publish-card-head"><div class="publish-icon">₣</div><div><h3>Tarification</h3><p>Définissez le prix pour les acheteurs</p></div></div><div class="price-row"><div class="field"><label>Prix de vente (FCFA)</label><input name="price_xof" type="number" min="1" step="1" placeholder="Ex. : 1000" required></div><div class="field"><label>Mode de publication</label><div class="free-option"><input name="is_free" type="checkbox" style="width:auto"><label>Contenu gratuit</label></div></div></div><p class="filehint">En gratuit, le prix sera automatiquement fixé à 0 FCFA.</p></section>
-<section class="publish-card full"><div class="publish-card-head"><div class="publish-icon">✎</div><div><h3>Description</h3><p>Présentez la sortie musicale aux utilisateurs</p></div></div><div class="field"><label>Description (facultatif)</label><textarea name="description" placeholder="Quelques mots sur le single, l'album, l'artiste ou le projet…"></textarea></div></section>
-<section class="publish-card"><div class="publish-card-head"><div class="publish-icon">▧</div><div><h3>Pochette musicale</h3><p>Image qui accompagnera la publication</p></div></div><div class="field"><label>Image de couverture · JPG, PNG ou WebP</label><input name="cover" type="file" accept="image/jpeg,image/png,image/webp" required><span class="filehint">Format conseillé : carré. Taille maximale : 10 Mo.</span></div></section>
-<section class="publish-card"><div class="publish-card-head"><div class="publish-icon">♫</div><div><h3>Fichiers audio</h3><p>Ajoutez le ou les morceaux</p></div></div><div class="field"><label>Morceaux audio</label><div id="audioTrackInputs" class="audio-track-inputs"><div class="audio-track-row"><span class="audio-track-number">1</span><input name="audio" type="file" accept="audio/*" required aria-label="Fichier audio du morceau 1"><button type="button" class="audio-track-remove" disabled aria-label="Retirer le morceau 1">×</button></div></div><button type="button" id="addAudioTrack" class="audio-track-add">＋ Ajouter un morceau</button><span class="filehint">Single : ajoutez une piste. Album ou EP : ajoutez chaque morceau séparément. Cette méthode fonctionne même si le sélecteur de votre téléphone ne permet de choisir qu’un fichier à la fois. Le transfert peut reprendre sans renvoyer les fichiers déjà envoyés.</span></div></section>
-</div>
-<div class="publish-actions"><button class="publish-save" type="submit">Enregistrer comme brouillon →</button><button class="publish-cancel" type="button" id="cancelProductBottom">Annuler</button></div><p id="productStatus" class="muted" role="status"></p>
-</form></div>`;
-
- const closeProduct=()=>{try{localStorage.removeItem('dpc_product_draft_v3');sessionStorage.removeItem(ATTEMPT_KEY)}catch(_){}slot.innerHTML='';};
- $('#cancelProduct').onclick=closeProduct;$('#cancelProductBottom').onclick=closeProduct;
+ slot.innerHTML='<div class="card section"><h2>Nouvelle publication</h2><form id="productForm"><div class="formgrid"><div class="field"><label>Type</label><select name="product_type"><option value="single">Single</option><option value="album">Album / EP</option><option value="instrumental">Instrumental</option></select></div><div class="field"><label>Prix (FCFA)</label><input name="price_xof" type="number" min="1" required></div><div class="field"><label>Tarification</label><label><input name="is_free" type="checkbox" style="width:auto"> Publier gratuitement</label></div><div class="field"><label>Titre</label><input name="title" required maxlength="180"></div><div class="field"><label>Artiste / Producteur</label><input name="artist_name" required maxlength="160"></div><div class="field span2"><label>Description</label><textarea name="description"></textarea></div><div class="field"><label>Image de couverture (JPG, PNG, WebP)</label><input name="cover" type="file" accept="image/jpeg,image/png,image/webp" required><span class="filehint">10 Mo maximum.</span></div><div class="field"><label>Fichier(s) audio</label><input name="audio" type="file" accept="audio/*" multiple required><span class="filehint">Transfert reprenable : les morceaux déjà envoyés ne seront pas renvoyés.</span></div></div><div class="toolbar"><button class="btn" type="submit">Enregistrer comme brouillon</button><button class="btn secondary" type="button" id="cancelProduct">Fermer</button></div><p id="productStatus" class="muted" role="status"></p></form></div>';
+ $('#cancelProduct').onclick=()=>{try{localStorage.removeItem('dpc_product_draft_v3');sessionStorage.removeItem(ATTEMPT_KEY)}catch(_){}slot.innerHTML='';};
  // Les références au formulaire sont initialisées AVANT toute sauvegarde/restauration.
  const form=$('#productForm');
  const status=$('#productStatus');
- const trackInputs=$('#audioTrackInputs');
- const addTrackButton=$('#addAudioTrack');
- const refreshTrackRows=()=>{const rows=[...trackInputs.querySelectorAll('.audio-track-row')];rows.forEach((row,i)=>{row.querySelector('.audio-track-number').textContent=String(i+1);const input=row.querySelector('input[type=file]');input.setAttribute('aria-label','Fichier audio du morceau '+(i+1));input.required=i===0;const remove=row.querySelector('.audio-track-remove');remove.disabled=rows.length===1;remove.setAttribute('aria-label','Retirer le morceau '+(i+1));});};
- const addTrackInput=()=>{const row=document.createElement('div');row.className='audio-track-row';row.innerHTML='<span class="audio-track-number"></span><input name="audio" type="file" accept="audio/*"><button type="button" class="audio-track-remove" aria-label="Retirer ce morceau">×</button>';row.querySelector('.audio-track-remove').onclick=()=>{row.remove();refreshTrackRows();saveDraft();};trackInputs.appendChild(row);refreshTrackRows();};
- addTrackButton.onclick=addTrackInput;
- trackInputs.querySelector('.audio-track-remove').onclick=()=>{if(trackInputs.querySelectorAll('.audio-track-row').length>1){trackInputs.querySelector('.audio-track-row').remove();refreshTrackRows();}};
- refreshTrackRows();
  const draftKey='dpc_product_draft_v3';
  const draftFields=['product_type','price_xof','title','artist_name','description','is_free'];
  const restoreDraft=()=>{
@@ -438,6 +405,6 @@ async function promotionsPage(root){
   }catch(e){toast(errorText(e));b.disabled=false}
  });
 }
-sb.auth.onAuthStateChange((_event,session)=>{if(session){/* Eviter les requêtes Supabase dans le callback auth pour ne pas bloquer le verrou GoTrue. */window.setTimeout(()=>checkAccess(session).catch(err=>{console.error('DPC admin auth-state access check failed:',err);showLogin('Connexion établie, mais le portail n’a pas pu charger les droits : '+errorText(err))}),0)}else if(profile){profile=null;accessUserId=null;showLogin()}});
+sb.auth.onAuthStateChange((_event,session)=>{if(session){/* Ne pas lancer de requête Supabase depuis le callback GoTrue : cela peut bloquer le verrou d'authentification et vider les champs du formulaire. */window.setTimeout(()=>checkAccess(session).catch(err=>{console.error('DPC admin auth-state access check failed:',err);showLogin('Connexion établie, mais le portail n’a pas pu charger les droits : '+errorText(err))}),0)}else if(profile){profile=null;accessUserId=null;showLogin()}});
 sb.auth.getSession().then(({data})=>checkAccess(data.session));
 })();
