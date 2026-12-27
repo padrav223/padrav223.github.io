@@ -365,7 +365,34 @@ async function ordersPage(root){
  const render=()=>{const q=$('#ordersSearch').value.trim().toLowerCase(),filter=$('#ordersStatus').value;const filtered=rows.filter(o=>{const ref=String(o.id||'').slice(0,8).toUpperCase(),s=String(o.status||'').toLowerCase();return(!q||ref.toLowerCase().includes(q)||s.includes(q)||statusLabel(s).toLowerCase().includes(q))&&(filter==='all'||s===filter)});$('#ordersCount').textContent=filtered.length+' résultat(s)';$('#ordersTableSlot').innerHTML=filtered.length?'<div class="tablewrap"><table><thead><tr><th>Référence</th><th>Montant</th><th>État</th><th>Date de commande</th></tr></thead><tbody>'+filtered.map(o=>'<tr><td><strong class="order-ref">#'+esc(String(o.id||'').slice(0,8).toUpperCase())+'</strong></td><td><strong>'+money(o.total_xof)+'</strong></td><td><span class="pill '+statusClass(o.status)+'">'+esc(statusLabel(o.status))+'</span></td><td>'+new Date(o.created_at).toLocaleString('fr-FR')+'</td></tr>').join('')+'</tbody></table></div>':'<div class="orders-empty">Aucune commande ne correspond à ces filtres.</div>'};
  $('#ordersSearch').oninput=render;$('#ordersStatus').onchange=render;$('#ordersRefresh').onclick=()=>ordersPage(root);render();
 }
-async function customersPage(root){const {data,error}=await sb.from('profiles').select('id,full_name,phone,role,created_at').order('created_at',{ascending:false}).limit(300);if(error)throw error;root.innerHTML='<div class="heading"><h1>Utilisateurs</h1><span class="muted">'+data.length+' comptes affichés</span></div><div class="tablewrap"><table><thead><tr><th>Nom</th><th>Téléphone</th><th>Rôle</th><th>Inscription</th></tr></thead><tbody>'+data.map(u=>'<tr><td>'+esc(u.full_name)+'</td><td>'+esc(u.phone)+'</td><td><span class="pill">'+esc(u.role)+'</span></td><td>'+new Date(u.created_at).toLocaleDateString('fr-FR')+'</td></tr>').join('')+'</tbody></table></div>'}
+async function customersPage(root){
+ const [listRes,totalRes,adminRes,publisherRes]=await Promise.all([
+  sb.from('profiles').select('id,full_name,phone,role,created_at').order('created_at',{ascending:false}).limit(500),
+  sb.from('profiles').select('id',{count:'exact',head:true}),
+  sb.from('profiles').select('id',{count:'exact',head:true}).in('role',['superadmin','admin']),
+  sb.from('profiles').select('id',{count:'exact',head:true}).eq('role','publisher')
+ ]);
+ if(listRes.error)throw listRes.error;if(totalRes.error)throw totalRes.error;if(adminRes.error)throw adminRes.error;if(publisherRes.error)throw publisherRes.error;
+ const users=listRes.data||[],total=totalRes.count||0,admins=adminRes.count||0,publishers=publisherRes.count||0;
+ const roleLabel=r=>({superadmin:'Super administrateur',admin:'Administrateur',publisher:'Artiste / éditeur',customer:'Utilisateur'}[r]||r||'Utilisateur');
+ const render=(query='',role='all')=>{
+  const q=query.trim().toLocaleLowerCase('fr');
+  const filtered=users.filter(u=>(role==='all'||u.role===role)&&[u.full_name,u.phone,u.role,u.id].some(v=>String(v||'').toLocaleLowerCase('fr').includes(q)));
+  $('#usersCountShown').textContent=filtered.length+' affiché(s) sur '+total+' compte(s)';
+  $('#usersList').innerHTML=filtered.length?filtered.map(u=>{
+   const date=u.created_at?new Date(u.created_at).toLocaleDateString('fr-FR'):'—';
+   const initials=(u.full_name||'U').trim().split(/\\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();
+   return '<article class="user-card"><div class="user-avatar">'+esc(initials)+'</div><div class="user-main"><div class="user-top"><h3>'+esc(u.full_name||'Nom non renseigné')+'</h3><span class="user-role '+(u.role==='superadmin'?'role-super':u.role==='admin'?'role-admin':u.role==='publisher'?'role-publisher':'')+'">'+esc(roleLabel(u.role))+'</span></div><p class="user-phone">'+(u.phone?'<span>☎</span> '+esc(u.phone):'Téléphone non renseigné')+'</p><div class="user-meta"><span>Inscrit le '+esc(date)+'</span><span class="user-id">ID · '+esc(u.id.slice(0,8))+'</span></div></div></article>';
+  }).join(''):'<div class="users-empty"><strong>Aucun utilisateur trouvé</strong><p>Modifiez la recherche ou le filtre.</p></div>';
+ };
+ root.innerHTML='<section class="users-page"><div class="users-hero"><div><span class="users-eyebrow">GESTION DES COMPTES</span><h1>Utilisateurs</h1><p>Consultez les comptes inscrits sur Délivré par Christ.</p></div><button class="btn secondary" id="usersRefresh">↻ Actualiser</button></div>'+
+ '<div class="users-stats"><article><span class="users-stat-icon">♙</span><div><strong>'+total+'</strong><small>Comptes inscrits</small></div></article><article><span class="users-stat-icon admin">♜</span><div><strong>'+admins+'</strong><small>Administrateurs</small></div></article><article><span class="users-stat-icon artist">♫</span><div><strong>'+publishers+'</strong><small>Artistes / éditeurs</small></div></article><article><span class="users-stat-icon recent">◷</span><div><strong>'+users.length+'</strong><small>Comptes chargés</small></div></article></div>'+
+ '<div class="users-directory"><div class="users-directory-head"><div><h2>Annuaire des comptes</h2><p id="usersCountShown" class="muted"></p></div></div><div class="users-filters"><label class="users-search"><span>⌕</span><input id="usersSearch" type="search" placeholder="Rechercher nom, téléphone ou ID…"></label><select id="usersRole" aria-label="Filtrer par rôle"><option value="all">Tous les rôles</option><option value="customer">Utilisateurs</option><option value="publisher">Artistes / éditeurs</option><option value="admin">Administrateurs</option><option value="superadmin">Super administrateurs</option></select></div><div id="usersList" class="users-list"></div></div></section>';
+ $('#usersSearch').addEventListener('input',()=>render($('#usersSearch').value,$('#usersRole').value));
+ $('#usersRole').addEventListener('change',()=>render($('#usersSearch').value,$('#usersRole').value));
+ $('#usersRefresh').onclick=()=>customersPage(root);
+ render();
+}
 
 async function activityPage(root){
  if(!['superadmin','admin'].includes(profile?.role))throw new Error("Accès réservé aux administrateurs.");
