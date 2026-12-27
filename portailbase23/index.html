@@ -53,6 +53,8 @@
 @media(max-width:760px){.music-page{gap:12px}.music-hero{align-items:stretch;flex-direction:column;padding:17px}.music-add{width:100%}.music-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.music-stat{padding:12px;gap:9px}.music-stat-icon{flex-basis:32px;width:32px;height:32px;font-size:17px}.music-stat strong{font-size:21px}.music-stat div>span{font-size:10px}.music-library{padding:12px}.music-library-head{align-items:flex-start}.music-filters{grid-template-columns:1fr 1fr}.music-search{grid-column:1/-1}.music-filters select{min-width:0}.music-item{padding:10px;gap:10px}.music-cover{flex-basis:44px;width:44px;height:44px;font-size:23px}.music-item h3{font-size:14px}.music-actions .btn{font-size:10px;padding:8px}.music-meta{margin-bottom:8px}}
 @media(max-width:360px){.music-filters{grid-template-columns:1fr}.music-search{grid-column:auto}.music-actions{display:grid;grid-template-columns:1fr 1fr}.music-actions button:last-child{grid-column:1/-1}}
 
+/* Album/single track rows in the admin publication form */
+.new-track-row{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px;margin:10px 0;background:#141419;border:1px solid var(--line);border-radius:13px}.new-track-number{font-size:12px;font-weight:800;color:var(--orange)}.new-track-fields{display:grid;grid-template-columns:1fr;gap:9px;min-width:0}.new-track-fields label{display:grid;gap:6px;font-size:12px;color:var(--muted)}.new-track-fields input[type=file]{font-size:12px;padding:9px}.new-track-remove{padding:8px 10px;font-size:11px}.new-track-remove:disabled{opacity:.35}@media(max-width:460px){.new-track-row{grid-template-columns:1fr auto;gap:8px}.new-track-number{grid-column:1/-1}.new-track-fields{grid-column:1/-1}.new-track-remove{grid-column:2;grid-row:1}}
 </style>
 </head>
 <body>
@@ -82,7 +84,7 @@
 <div id="toast" class="hidden" role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tus-js-client@4.3.1/dist/tus.min.js"></script>
-<script src="./admin.js?v=20261227-section2-catalogue1"></script>
+<script src="./admin.js?v=20261227-section2-albumtracks1"></script>
 <script>
 (() => {
   if ('serviceWorker' in navigator) {
