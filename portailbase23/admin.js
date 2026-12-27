@@ -386,6 +386,6 @@ async function promotionsPage(root){
   }catch(e){toast(errorText(e));b.disabled=false}
  });
 }
-sb.auth.onAuthStateChange((_event,session)=>{if(session)checkAccess(session).catch(err=>{console.error('DPC admin auth-state access check failed:',err);showLogin('Connexion établie, mais le portail n’a pas pu charger les droits : '+errorText(err))});else if(profile){profile=null;accessUserId=null;showLogin()}});
+sb.auth.onAuthStateChange((_event,session)=>{if(session){/* Eviter les requêtes Supabase dans le callback auth pour ne pas bloquer le verrou GoTrue. */window.setTimeout(()=>checkAccess(session).catch(err=>{console.error('DPC admin auth-state access check failed:',err);showLogin('Connexion établie, mais le portail n’a pas pu charger les droits : '+errorText(err))}),0)}else if(profile){profile=null;accessUserId=null;showLogin()}});
 sb.auth.getSession().then(({data})=>checkAccess(data.session));
 })();
