@@ -1,0 +1,21 @@
+{
+  "name": "Délivré par Christ Administration",
+  "short_name": "DPC Admin",
+  "description": "Portail sécurisé d’administration de Délivré par Christ",
+  "lang": "fr",
+  "start_url": "./?source=admin-pwa",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#111116",
+  "background_color": "#101014",
+  "icons": [
+    {
+      "src": "../assets/logo-delivreparchrist.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "id": "./dpc-admin-installation"
+}
