@@ -430,17 +430,44 @@ async function activityPage(root){
 }
 
 async function promotionsPage(root){
- const {data,error}=await sb.from('promotions').select('*').order('created_at',{ascending:false});if(error)throw error;
- root.innerHTML='<div class="heading"><h1>Promotions</h1></div><div class="card"><p class="muted">Activez une promotion pour la rendre visible. Une notification est envoyée lorsqu’elle est activée et que sa période a commencé.</p>'+
- (data.length?'<div class="tablewrap"><table><thead><tr><th>Offre</th><th>Produit</th><th>Début</th><th>Fin</th><th>État</th><th>Action</th></tr></thead><tbody>'+data.map(x=>'<tr><td>'+esc(x.title)+'</td><td>'+esc(x.product_id.slice(0,8))+'</td><td>'+new Date(x.starts_at).toLocaleDateString('fr-FR')+'</td><td>'+new Date(x.ends_at).toLocaleDateString('fr-FR')+'</td><td><span class="pill '+(x.is_active?'good':'warn')+'">'+(x.is_active?'Active':'Inactive')+'</span></td><td><button class="btn secondary" data-promo-toggle="'+x.id+'" data-active="'+x.is_active+'">'+(x.is_active?'Désactiver':'Activer')+'</button></td></tr>').join('')+'</tbody></table></div>':'<div class="empty">Aucune promotion enregistrée.</div>')+'</div>';
- root.querySelectorAll('[data-promo-toggle]').forEach(b=>b.onclick=async()=>{
-  b.disabled=true;const next=b.dataset.active!=='true';
-  try{
-   const {error}=await sb.from('promotions').update({is_active:next}).eq('id',b.dataset.promoToggle);if(error)throw error;
-   toast(next?'Promotion activée. La notification automatique est déclenchée si la période est en cours.':'Promotion désactivée.');
-   await promotionsPage(root);
-  }catch(e){toast(errorText(e));b.disabled=false}
- });
+ if(!['superadmin','admin'].includes(profile?.role))throw new Error("Accès réservé aux administrateurs.");
+ const [promoRes,prodRes]=await Promise.all([
+  sb.from('promotions').select('*').order('created_at',{ascending:false}),
+  sb.from('products').select('id,title,artist_name,product_type,price_xof,is_published').order('title')
+ ]);
+ if(promoRes.error)throw promoRes.error;if(prodRes.error)throw prodRes.error;
+ const promos=promoRes.data||[],productsList=prodRes.data||[],productMap=new Map(productsList.map(p=>[p.id,p]));
+ const now=Date.now(),active=promos.filter(p=>p.is_active&&new Date(p.starts_at).getTime()<=now&&new Date(p.ends_at).getTime()>=now).length;
+ const published=productsList.filter(p=>p.is_published);
+ const dt=v=>{const d=new Date(v);return isNaN(d)?'—':d.toLocaleString('fr-FR',{dateStyle:'medium',timeStyle:'short'})};
+ const localDate=v=>{const d=new Date(v);return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,16)};
+ root.innerHTML='<div class="heading"><div><h1>Promotion des articles</h1><p class="muted">Créer des offres sur les albums, singles et autres articles publiés, gérer leur période et leur affichage promotionnel.</p></div><button class="btn secondary" id="promoRefresh">Actualiser</button></div>'+
+ '<div class="stats"><div class="stat"><strong>'+promos.length+'</strong><span>Promotions créées</span></div><div class="stat"><strong>'+active+'</strong><span>Offres en cours</span></div><div class="stat"><strong>'+promos.filter(p=>p.is_active&&new Date(p.starts_at)>new Date()).length+'</strong><span>Programmées</span></div><div class="stat"><strong>'+promos.filter(p=>p.popup_enabled).length+'</strong><span>Pop-up activé</span></div></div>'+
+ '<div class="card"><h2>＋ Créer une promotion</h2><form id="promoCreate" class="formgrid">'+
+ '<label>Nom de l’offre<input name="title" required minlength="2" maxlength="100" placeholder="Ex. Offre de fin d’année"></label>'+
+ '<label>Article concerné<select name="product_id" required><option value="">Choisir un article publié</option>'+published.map(p=>'<option value="'+p.id+'">'+esc(p.title)+(p.artist_name?' — '+esc(p.artist_name):'')+' ('+money(p.price_xof)+')</option>').join('')+'</select></label>'+
+ '<label>Type de réduction<select name="discount_type"><option value="percentage">Pourcentage (%)</option><option value="fixed">Montant fixe (FCFA)</option></select></label>'+
+ '<label>Valeur de la réduction<input name="discount_value" type="number" min="1" step="1" required placeholder="Ex. 20"></label>'+
+ '<label>Date et heure de début<input name="starts_at" type="datetime-local" required value="'+localDate(new Date())+'"></label>'+
+ '<label>Date et heure de fin<input name="ends_at" type="datetime-local" required value="'+localDate(new Date(Date.now()+7*86400000))+'"></label>'+
+ '<label class="checkrow"><input name="popup_enabled" type="checkbox"> Afficher aussi une fenêtre pop-up</label>'+
+ '<label>Message du pop-up (facultatif)<input name="popup_message" maxlength="500" placeholder="Message présenté aux visiteurs"></label>'+
+ '<label>Fréquence du pop-up<select name="popup_frequency"><option value="daily">Une fois par jour</option><option value="once">Une seule fois</option></select></label>'+
+ '<label>Image du pop-up (URL facultative)<input name="popup_image_url" type="url" placeholder="https://…"></label>'+
+ '<div><button class="btn" type="submit" '+(!published.length?'disabled':'')+'>Créer la promotion</button></div></form>'+
+ (!published.length?'<p class="muted">Aucun article publié disponible pour une promotion.</p>':'')+'</div>'+
+ '<div class="card"><h2>Offres et campagnes</h2><div class="muted">Activez ou désactivez chaque offre. Les pop-ups se gèrent indépendamment.</div>'+
+ (promos.length?'<div class="promo-list">'+promos.map(p=>{const prod=productMap.get(p.product_id)||{};const inPeriod=new Date(p.starts_at)<=new Date()&&new Date(p.ends_at)>=new Date();return '<article class="promo-item"><div class="promo-main"><div><h3>'+esc(p.title)+'</h3><p><strong>'+esc(prod.title||'Article indisponible')+'</strong>'+(prod.artist_name?' · '+esc(prod.artist_name):'')+'</p><p class="muted">'+(p.discount_type==='percentage'?p.discount_value+' % de réduction':money(p.discount_value)+' de réduction')+' · '+dt(p.starts_at)+' → '+dt(p.ends_at)+'</p><div class="promo-tags"><span class="pill '+(p.is_active&&inPeriod?'good':p.is_active?'warn':'')+'">'+(p.is_active?(inPeriod?'En cours':'Activée · hors période'):'Désactivée')+'</span><span class="pill '+(p.popup_enabled?'good':'warn')+'">'+(p.popup_enabled?'Pop-up actif':'Sans pop-up')+'</span></div></div><div class="promo-actions"><button class="btn secondary" data-promo-toggle="'+p.id+'" data-active="'+p.is_active+'">'+(p.is_active?'Désactiver l’offre':'Activer l’offre')+'</button><button class="btn secondary" data-promo-popup="'+p.id+'" data-popup="'+p.popup_enabled+'">'+(p.popup_enabled?'Désactiver pop-up':'Activer pop-up')+'</button></div></div></article>'}).join('')+'</div>':'<div class="empty">Aucune promotion créée pour le moment.</div>')+'</div>';
+ const form=root.querySelector('#promoCreate');
+ form.onsubmit=async ev=>{ev.preventDefault();const fd=new FormData(form),start=new Date(fd.get('starts_at')),end=new Date(fd.get('ends_at')),value=Number(fd.get('discount_value')),type=fd.get('discount_type');
+ if(!fd.get('product_id')||!fd.get('title')||!Number.isInteger(value)||value<=0||isNaN(start)||isNaN(end)||end<=start){toast('Vérifiez les champs : valeur positive et fin après le début.');return}
+ const prod=productMap.get(fd.get('product_id'));if(type==='percentage'&&value>100){toast('Le pourcentage ne peut pas dépasser 100 %.');return}if(type==='fixed'&&prod&&value>=Number(prod.price_xof)){toast('La réduction fixe doit être inférieure au prix de l’article.');return}
+ const payload={product_id:fd.get('product_id'),title:String(fd.get('title')).trim(),discount_type:type,discount_value:value,starts_at:start.toISOString(),ends_at:end.toISOString(),is_active:true,created_by:accessUserId,popup_enabled:fd.get('popup_enabled')==='on',popup_message:String(fd.get('popup_message')||'').trim()||null,popup_image_url:String(fd.get('popup_image_url')||'').trim()||null,popup_frequency:fd.get('popup_frequency')};
+ const btn=form.querySelector('button[type=submit]');btn.disabled=true;try{const {error}=await sb.from('promotions').insert(payload);if(error)throw error;toast('Promotion créée.');await promotionsPage(root)}catch(e){toast(errorText(e));btn.disabled=false}
+ };
+ root.querySelector('#promoRefresh').onclick=()=>promotionsPage(root);
+ root.querySelectorAll('[data-promo-toggle]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{const {error}=await sb.from('promotions').update({is_active:b.dataset.active!=='true'}).eq('id',b.dataset.promoToggle);if(error)throw error;toast('État de la promotion modifié.');await promotionsPage(root)}catch(e){toast(errorText(e));b.disabled=false}});
+ root.querySelectorAll('[data-promo-popup]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{const {error}=await sb.from('promotions').update({popup_enabled:b.dataset.popup!=='true'}).eq('id',b.dataset.promoPopup);if(error)throw error;toast('Affichage pop-up modifié.');await promotionsPage(root)}catch(e){toast(errorText(e));b.disabled=false}});
 }
 sb.auth.onAuthStateChange((_event,session)=>{if(session){/* Ne pas lancer de requête Supabase depuis le callback GoTrue : cela peut bloquer le verrou d'authentification et vider les champs du formulaire. */window.setTimeout(()=>checkAccess(session).catch(err=>{console.error('DPC admin auth-state access check failed:',err);showLogin('Connexion établie, mais le portail n’a pas pu charger les droits : '+errorText(err))}),0)}else if(profile){profile=null;accessUserId=null;showLogin()}});
 sb.auth.getSession().then(({data})=>checkAccess(data.session));
