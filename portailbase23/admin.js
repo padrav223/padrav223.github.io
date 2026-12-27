@@ -366,31 +366,44 @@ async function ordersPage(root){
  $('#ordersSearch').oninput=render;$('#ordersStatus').onchange=render;$('#ordersRefresh').onclick=()=>ordersPage(root);render();
 }
 async function customersPage(root){
- const [listRes,totalRes,adminRes,publisherRes]=await Promise.all([
-  sb.from('profiles').select('id,full_name,phone,role,created_at').order('created_at',{ascending:false}).limit(500),
-  sb.from('profiles').select('id',{count:'exact',head:true}),
-  sb.from('profiles').select('id',{count:'exact',head:true}).in('role',['superadmin','admin']),
-  sb.from('profiles').select('id',{count:'exact',head:true}).eq('role','publisher')
- ]);
- if(listRes.error)throw listRes.error;if(totalRes.error)throw totalRes.error;if(adminRes.error)throw adminRes.error;if(publisherRes.error)throw publisherRes.error;
- const users=listRes.data||[],total=totalRes.count||0,admins=adminRes.count||0,publishers=publisherRes.count||0;
- const roleLabel=r=>({superadmin:'Super administrateur',admin:'Administrateur',publisher:'Artiste / éditeur',customer:'Utilisateur'}[r]||r||'Utilisateur');
- const render=(query='',role='all')=>{
-  const q=query.trim().toLocaleLowerCase('fr');
-  const filtered=users.filter(u=>(role==='all'||u.role===role)&&[u.full_name,u.phone,u.role,u.id].some(v=>String(v||'').toLocaleLowerCase('fr').includes(q)));
-  $('#usersCountShown').textContent=filtered.length+' affiché(s) sur '+total+' compte(s)';
-  $('#usersList').innerHTML=filtered.length?filtered.map(u=>{
-   const date=u.created_at?new Date(u.created_at).toLocaleDateString('fr-FR'):'—';
-   const initials=(u.full_name||'U').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();
-   return '<article class="user-card"><div class="user-avatar">'+esc(initials)+'</div><div class="user-main"><div class="user-top"><h3>'+esc(u.full_name||'Nom non renseigné')+'</h3><span class="user-role '+(u.role==='superadmin'?'role-super':u.role==='admin'?'role-admin':u.role==='publisher'?'role-publisher':'')+'">'+esc(roleLabel(u.role))+'</span></div><p class="user-phone">'+(u.phone?'<span>☎</span> '+esc(u.phone):'Téléphone non renseigné')+'</p><div class="user-meta"><span>Inscrit le '+esc(date)+'</span><span class="user-id">ID · '+esc(u.id.slice(0,8))+'</span></div></div></article>';
-  }).join(''):'<div class="users-empty"><strong>Aucun utilisateur trouvé</strong><p>Modifiez la recherche ou le filtre.</p></div>';
+ if(profile?.role!=='superadmin')throw new Error("La gestion des comptes est réservée au superadministrateur.");
+ const load=async()=>{
+  const {data,error}=await sb.functions.invoke('dpc-admin-users',{body:{action:'list'}});
+  if(error)throw error;if(data?.error)throw new Error(data.error);return data;
  };
- root.innerHTML='<section class="users-page"><div class="users-hero"><div><span class="users-eyebrow">GESTION DES COMPTES</span><h1>Utilisateurs</h1><p>Consultez les comptes inscrits sur Délivré par Christ.</p></div><button class="btn secondary" id="usersRefresh">↻ Actualiser</button></div>'+
- '<div class="users-stats"><article><span class="users-stat-icon">♙</span><div><strong>'+total+'</strong><small>Comptes inscrits</small></div></article><article><span class="users-stat-icon admin">♜</span><div><strong>'+admins+'</strong><small>Administrateurs</small></div></article><article><span class="users-stat-icon artist">♫</span><div><strong>'+publishers+'</strong><small>Artistes / éditeurs</small></div></article><article><span class="users-stat-icon recent">◷</span><div><strong>'+users.length+'</strong><small>Comptes chargés</small></div></article></div>'+
- '<div class="users-directory"><div class="users-directory-head"><div><h2>Annuaire des comptes</h2><p id="usersCountShown" class="muted"></p></div></div><div class="users-filters"><label class="users-search"><span>⌕</span><input id="usersSearch" type="search" placeholder="Rechercher nom, téléphone ou ID…"></label><select id="usersRole" aria-label="Filtrer par rôle"><option value="all">Tous les rôles</option><option value="customer">Utilisateurs</option><option value="publisher">Artistes / éditeurs</option><option value="admin">Administrateurs</option><option value="superadmin">Super administrateurs</option></select></div><div id="usersList" class="users-list"></div></div></section>';
- $('#usersSearch').addEventListener('input',()=>render($('#usersSearch').value,$('#usersRole').value));
- $('#usersRole').addEventListener('change',()=>render($('#usersSearch').value,$('#usersRole').value));
- $('#usersRefresh').onclick=()=>customersPage(root);
+ let result=await load(),users=result.users||[];
+ const roleLabel=r=>({superadmin:'Super administrateur',admin:'Administrateur',publisher:'Artiste / éditeur',customer:'Utilisateur'}[r]||r||'Utilisateur');
+ const phoneWa=p=>{let n=String(p||'').replace(/[^0-9]/g,'');if(n.startsWith('00'))n=n.slice(2);if(n.length===8)n='223'+n;return n};
+ const dateFmt=v=>v?new Date(v).toLocaleDateString('fr-FR'):'—';
+ const render=(query='',role='all',status='all')=>{
+  const q=query.trim().toLocaleLowerCase('fr');
+  const filtered=users.filter(u=>(role==='all'||u.role===role)&&(status==='all'||(status==='suspended'?u.is_suspended:!u.is_suspended))&&[u.full_name,u.phone,u.role,u.id].some(v=>String(v||'').toLocaleLowerCase('fr').includes(q)));
+  $('#usersCountShown').textContent=filtered.length+' affiché(s) · '+users.length+' comptes chargés'+(result.truncated?' · liste limitée à 1 000':'');
+  $('#usersList').innerHTML=filtered.length?filtered.map(u=>{
+   const name=u.full_name||'Nom non renseigné',date=dateFmt(u.created_at),seen=u.last_seen_at||u.last_sign_in_at;
+   const initials=name.trim().split(/\\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();
+   const phone=phoneWa(u.phone),whatsapp=phone?'<a class="btn user-whatsapp" href="https://wa.me/'+esc(phone)+'?text='+encodeURIComponent('Bonjour '+name+', nous vous contactons au sujet de votre compte Délivré par Christ.')+'" target="_blank" rel="noopener noreferrer">WhatsApp</a>':'<span class="user-no-phone">Téléphone absent</span>';
+   const protectedAccount=u.role==='superadmin';
+   const actions=protectedAccount?'<span class="user-protected">Compte protégé</span>':u.is_suspended?'<button class="btn user-restore" data-user-action="restore" data-user-id="'+esc(u.id)+'">Réactiver</button>':'<button class="btn user-suspend" data-user-action="suspend" data-user-id="'+esc(u.id)+'">Suspendre</button>';
+   return '<article class="user-card '+(u.is_suspended?'user-suspended':'')+'"><div class="user-avatar">'+esc(initials)+'</div><div class="user-main"><div class="user-top"><h3>'+esc(name)+'</h3><span class="user-role '+(u.role==='superadmin'?'role-super':u.role==='admin'?'role-admin':u.role==='publisher'?'role-publisher':'')+'">'+esc(roleLabel(u.role))+'</span></div><p class="user-phone">'+(u.phone?'<span>☎</span> '+esc(u.phone):'Téléphone non renseigné')+'</p><div class="user-meta"><span>Inscrit le '+esc(date)+'</span><span>Achats : <strong>'+Number(u.purchases_count||0)+'</strong></span><span>Dernière activité : '+esc(dateFmt(seen))+'</span></div>'+(u.is_suspended?'<div class="user-suspension"><strong>Compte suspendu</strong>'+(u.suspension_reason?' · '+esc(u.suspension_reason):'')+'</div>':'')+'<div class="user-actions">'+whatsapp+(phone?'<a class="btn secondary user-call" href="tel:'+esc(phone)+'">Appeler</a>':'')+actions+'</div></div></article>';
+  }).join(''):'<div class="users-empty"><strong>Aucun compte trouvé</strong><p>Modifiez la recherche ou le filtre.</p></div>';
+ };
+ root.innerHTML='<section class="users-page"><div class="users-hero"><div><span class="users-eyebrow">GESTION DES COMPTES · SUPER ADMIN</span><h1>Utilisateurs</h1><p>Contactez directement les comptes ou gérez leur accès à la plateforme.</p></div><button class="btn secondary" id="usersRefresh">↻ Actualiser</button></div>'+
+ '<div class="users-stats"><article><span class="users-stat-icon">♙</span><div><strong>'+Number(result.total||users.length)+'</strong><small>Comptes inscrits</small></div></article><article><span class="users-stat-icon admin">♜</span><div><strong>'+users.filter(u=>['superadmin','admin'].includes(u.role)).length+'</strong><small>Administrateurs</small></div></article><article><span class="users-stat-icon artist">♫</span><div><strong>'+users.filter(u=>u.role==='publisher').length+'</strong><small>Artistes / éditeurs</small></div></article><article><span class="users-stat-icon recent">⛔</span><div><strong>'+users.filter(u=>u.is_suspended).length+'</strong><small>Comptes suspendus</small></div></article></div>'+
+ '<div class="users-directory"><div class="users-directory-head"><div><h2>Annuaire des comptes</h2><p id="usersCountShown" class="muted"></p></div></div><div class="users-filters"><label class="users-search"><span>⌕</span><input id="usersSearch" type="search" placeholder="Nom, téléphone ou ID…"></label><select id="usersRole" aria-label="Filtrer par rôle"><option value="all">Tous les rôles</option><option value="customer">Utilisateurs</option><option value="publisher">Artistes / éditeurs</option><option value="admin">Administrateurs</option><option value="superadmin">Super administrateurs</option></select><select id="usersStatus" aria-label="Filtrer par état"><option value="all">Tous les états</option><option value="active">Actifs</option><option value="suspended">Suspendus</option></select></div><div id="usersList" class="users-list"></div></div></section>';
+ const rerender=()=>render($('#usersSearch').value,$('#usersRole').value,$('#usersStatus').value);
+ $('#usersSearch').addEventListener('input',rerender);$('#usersRole').addEventListener('change',rerender);$('#usersStatus').addEventListener('change',rerender);
+ $('#usersRefresh').onclick=async()=>{const b=$('#usersRefresh');b.disabled=true;b.textContent='Actualisation…';try{result=await load();users=result.users||[];rerender();toast('Liste des comptes actualisée.')}catch(e){toast(errorText(e))}finally{b.disabled=false;b.textContent='↻ Actualiser'}};
+ root.querySelector('#usersList').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-user-action]');if(!b)return;
+  const action=b.dataset.userAction,id=b.dataset.userId,target=users.find(u=>u.id===id);if(!target)return;
+  let reason='';
+  if(action==='suspend'){reason=prompt('Motif de suspension (facultatif) :','');if(reason===null)return;const duration=prompt('Durée : 24h, 7d, 30d ou permanente (876000h).','7d');if(duration===null)return;if(!['24h','7d','30d','876000h'].includes(duration)){toast('Durée non reconnue.');return}if(!confirm('Confirmer la suspension de '+(target.full_name||target.phone)+' ?'))return;}
+  else if(!confirm('Réactiver le compte de '+(target.full_name||target.phone)+' ?'))return;
+  b.disabled=true;b.textContent=action==='suspend'?'Suspension…':'Réactivation…';
+  try{const {data,error}=await sb.functions.invoke('dpc-admin-users',{body:{action,user_id:id,reason,duration:action==='suspend'?duration:undefined}});if(error)throw error;if(data?.error)throw new Error(data.error);toast(data?.message||'Opération terminée.');result=await load();users=result.users||[];rerender();}
+  catch(err){toast(errorText(err));b.disabled=false;b.textContent=action==='suspend'?'Suspendre':'Réactiver'}
+ });
  render();
 }
 
