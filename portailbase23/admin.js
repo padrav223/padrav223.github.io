@@ -31,7 +31,7 @@ function checkAccess(session){
  return task.finally(()=>{if(accessCheckPromise===task)accessCheckPromise=null});
 }
 function showLogin(msg=''){ $('#adminView').classList.add('hidden');$('#loginView').classList.remove('hidden');$('#loginError').textContent=msg; }
-$('#loginForm').addEventListener('submit',async e=>{e.preventDefault();const b=$('#loginBtn');b.disabled=true;b.textContent='Connexion…';$('#loginError').textContent='';try{const {data,error}=await sb.auth.signInWithPassword({email:$('#email').value.trim(),password:$('#password').value});if(error)throw error;await checkAccess(data.session)}catch(err){$('#loginError').textContent=errorText(err)}finally{b.disabled=false;b.textContent='Se connecter'}});
+$('#loginForm').addEventListener('submit',async e=>{e.preventDefault();const b=$('#loginBtn');b.disabled=true;b.textContent='Connexion…';$('#loginError').textContent='';try{const {data,error}=await sb.auth.signInWithPassword({email:$('#email').value.trim(),password:$('#password').value});if(error)throw error;await checkAccess(data.session)}catch(err){const message=errorText(err);showLogin(message);console.error('DPC admin login/access check failed:',err)}finally{b.disabled=false;b.textContent='Se connecter'}});
 $('#logoutBtn').addEventListener('click',async()=>{const {error}=await sb.auth.signOut({scope:'local'});if(error)toast(errorText(error));else{profile=null;showLogin();toast('Déconnexion effectuée.')}});
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.page)));
 async function navigate(page){currentPage=page;document.querySelectorAll('[data-page]').forEach(b=>b.classList.toggle('active',b.dataset.page===page));const root=$('#page');root.innerHTML='<div class="card spinner">Chargement…</div>';try{if(page==='overview')await overview(root);if(page==='products')await productsPage(root);if(page==='orders')await ordersPage(root);if(page==='manual-payments')await manualPaymentsPage(root);if(page==='customers')await customersPage(root);if(page==='activity')await activityPage(root);if(page==='promotions')await promotionsPage(root);if(page==='announcements')await announcementsPage(root);if(page==='advertisements')await advertisementsPage(root);if(page==='notifications')await notificationsPage(root)}catch(e){root.innerHTML='<div class="notice error">'+esc(errorText(e))+'</div>'}}
@@ -386,6 +386,6 @@ async function promotionsPage(root){
   }catch(e){toast(errorText(e));b.disabled=false}
  });
 }
-sb.auth.onAuthStateChange((_event,session)=>{if(session)checkAccess(session);else if(profile){profile=null;accessUserId=null;showLogin()}});
+sb.auth.onAuthStateChange((_event,session)=>{if(session)checkAccess(session).catch(err=>{console.error('DPC admin auth-state access check failed:',err);showLogin('Connexion établie, mais le portail n’a pas pu charger les droits : '+errorText(err))});else if(profile){profile=null;accessUserId=null;showLogin()}});
 sb.auth.getSession().then(({data})=>checkAccess(data.session));
 })();
