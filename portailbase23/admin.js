@@ -260,8 +260,51 @@ function productForm(slot){
    }).catch(reject);
   });
  };
- slot.innerHTML='<div class="card section"><h2>Nouvelle publication</h2><form id="productForm"><div class="formgrid"><div class="field"><label>Type</label><select name="product_type"><option value="single">Single</option><option value="album">Album / EP</option><option value="instrumental">Instrumental</option></select></div><div class="field"><label>Prix (FCFA)</label><input name="price_xof" type="number" min="1" required></div><div class="field"><label>Tarification</label><label><input name="is_free" type="checkbox" style="width:auto"> Publier gratuitement</label></div><div class="field"><label>Titre</label><input name="title" required maxlength="180"></div><div class="field"><label>Artiste / Producteur</label><input name="artist_name" required maxlength="160"></div><div class="field span2"><label>Description</label><textarea name="description"></textarea></div><div class="field"><label>Image de couverture (JPG, PNG, WebP)</label><input name="cover" type="file" accept="image/jpeg,image/png,image/webp" required><span class="filehint">10 Mo maximum.</span></div><div class="field"><label>Fichier(s) audio</label><input name="audio" type="file" accept="audio/*" multiple required><span class="filehint">Transfert reprenable : les morceaux déjà envoyés ne seront pas renvoyés.</span></div></div><div class="toolbar"><button class="btn" type="submit">Enregistrer comme brouillon</button><button class="btn secondary" type="button" id="cancelProduct">Fermer</button></div><p id="productStatus" class="muted" role="status"></p></form></div>';
- $('#cancelProduct').onclick=()=>{try{localStorage.removeItem('dpc_product_draft_v3');sessionStorage.removeItem(ATTEMPT_KEY)}catch(_){}slot.innerHTML='';};
+ slot.innerHTML=`<div class="publish-page">
+<style>
+#productFormSlot .publish-page{max-width:980px;margin:0 auto;padding:clamp(12px,3vw,28px);background:linear-gradient(145deg,#101b2a,#0b1220);border:1px solid #26384e;border-radius:20px;color:#edf4ff}
+#productFormSlot .publish-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:22px}
+#productFormSlot .publish-kicker{font-size:11px;text-transform:uppercase;letter-spacing:1.6px;color:#70d6bd;font-weight:800}
+#productFormSlot .publish-title{font-size:clamp(22px,4vw,30px);margin:6px 0;font-weight:800}
+#productFormSlot .publish-subtitle{color:#9fb0c5;font-size:13px;line-height:1.55;margin:0;max-width:580px}
+#productFormSlot .publish-close{border:1px solid #34465d;background:#172538;color:#dce8f7;border-radius:10px;padding:9px 13px;font-weight:700}
+#productFormSlot .publish-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#productFormSlot .publish-card{background:#111d2c;border:1px solid #283b51;border-radius:15px;padding:17px;min-width:0}
+#productFormSlot .publish-card.full{grid-column:1/-1}
+#productFormSlot .publish-card-head{display:flex;gap:11px;align-items:center;margin-bottom:15px}
+#productFormSlot .publish-icon{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:#183b3b;color:#79e0c3;font-size:18px;font-weight:800}
+#productFormSlot .publish-card-head h3{margin:0;font-size:14px;color:#f3f7fc}
+#productFormSlot .publish-card-head p{margin:3px 0 0;font-size:11px;color:#91a4ba}
+#productFormSlot .publish-page .field{display:flex;flex-direction:column;gap:7px;margin-bottom:13px}
+#productFormSlot .publish-page .field:last-child{margin-bottom:0}
+#productFormSlot .publish-page .field label{font-size:12px;color:#c6d5e6;font-weight:700}
+#productFormSlot .publish-page input:not([type=checkbox]),#productFormSlot .publish-page select,#productFormSlot .publish-page textarea{width:100%;box-sizing:border-box;background:#0b1421;color:#f4f7fb;border:1px solid #31445c;border-radius:10px;padding:12px;font-size:14px;min-height:44px}
+#productFormSlot .publish-page input[type=file]{font-size:12px!important;min-height:auto!important;padding:10px!important}
+#productFormSlot .publish-page textarea{min-height:105px;resize:vertical}
+#productFormSlot .publish-page .filehint{font-size:11px;color:#8fa3ba;line-height:1.45}
+#productFormSlot .publish-page .price-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:end}
+#productFormSlot .publish-page .free-option{display:flex;gap:9px;align-items:center;border:1px solid #31445c;background:#0b1421;padding:12px;border-radius:10px;min-height:20px}
+#productFormSlot .publish-page .free-option label{font-size:12px!important;margin:0}
+#productFormSlot .publish-page .publish-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+#productFormSlot .publish-page .publish-actions button{min-height:46px;padding:11px 18px;border-radius:11px;font-weight:800}
+#productFormSlot .publish-page .publish-save{background:#19a982;color:white;border:0;flex:1}
+#productFormSlot .publish-page .publish-cancel{background:#172538;color:#dce8f7;border:1px solid #34465d}
+#productFormSlot .publish-page #productStatus{background:#0b1421;border-radius:10px;padding:10px;margin-top:12px;font-size:12px;line-height:1.5}
+@media(max-width:640px){#productFormSlot .publish-page{padding:12px;border-radius:14px}#productFormSlot .publish-top{margin-bottom:14px}#productFormSlot .publish-grid{grid-template-columns:minmax(0,1fr);gap:10px}#productFormSlot .publish-card.full{grid-column:auto}#productFormSlot .publish-card{padding:13px}#productFormSlot .publish-page .price-row{grid-template-columns:minmax(0,1fr)}#productFormSlot .publish-page .publish-actions{display:grid;grid-template-columns:minmax(0,1fr)}#productFormSlot .publish-page .publish-save{order:-1}}
+</style>
+<div class="publish-top"><div><div class="publish-kicker">Espace administration · Contenu</div><h2 class="publish-title">Créer une publication</h2><p class="publish-subtitle">Ajoutez votre musique en quelques étapes. Renseignez les informations, choisissez la pochette et sélectionnez les fichiers audio.</p></div><button class="publish-close" type="button" id="cancelProduct">✕ Fermer</button></div>
+<form id="productForm">
+<div class="publish-grid">
+<section class="publish-card"><div class="publish-card-head"><div class="publish-icon">♫</div><div><h3>Type de publication</h3><p>Single, album ou instrumental</p></div></div><div class="field"><label>Format musical</label><select name="product_type"><option value="single">Single — un titre</option><option value="album">Album / EP — plusieurs titres</option><option value="instrumental">Instrumental</option></select></div><div class="field"><label>Titre de la publication</label><input name="title" placeholder="Ex. : N'teri" required maxlength="180></div><div class="field"><label>Artiste / Producteur</label><input name="artist_name" placeholder="Nom de l'artiste ou du producteur" required maxlength="160"></div></section>
+<section class="publish-card"><div class="publish-card-head"><div class="publish-icon">₣</div><div><h3>Tarification</h3><p>Définissez le prix pour les acheteurs</p></div></div><div class="price-row"><div class="field"><label>Prix de vente (FCFA)</label><input name="price_xof" type="number" min="1" step="1" placeholder="Ex. : 1000" required></div><div class="field"><label>Mode de publication</label><div class="free-option"><input name="is_free" type="checkbox" style="width:auto"><label>Contenu gratuit</label></div></div></div><p class="filehint">En gratuit, le prix sera automatiquement fixé à 0 FCFA.</p></section>
+<section class="publish-card full"><div class="publish-card-head"><div class="publish-icon">✎</div><div><h3>Description</h3><p>Présentez la sortie musicale aux utilisateurs</p></div></div><div class="field"><label>Description (facultatif)</label><textarea name="description" placeholder="Quelques mots sur le single, l'album, l'artiste ou le projet…"></textarea></div></section>
+<section class="publish-card"><div class="publish-card-head"><div class="publish-icon">▧</div><div><h3>Pochette musicale</h3><p>Image qui accompagnera la publication</p></div></div><div class="field"><label>Image de couverture · JPG, PNG ou WebP</label><input name="cover" type="file" accept="image/jpeg,image/png,image/webp" required><span class="filehint">Format conseillé : carré. Taille maximale : 10 Mo.</span></div></section>
+<section class="publish-card"><div class="publish-card-head"><div class="publish-icon">♫</div><div><h3>Fichiers audio</h3><p>Ajoutez le ou les morceaux</p></div></div><div class="field"><label>Sélection audio</label><input name="audio" type="file" accept="audio/*" multiple required><span class="filehint">Pour un album, sélectionnez plusieurs pistes à la fois. Le transfert peut reprendre sans renvoyer les fichiers déjà envoyés.</span></div></section>
+</div>
+<div class="publish-actions"><button class="publish-save" type="submit">Enregistrer comme brouillon →</button><button class="publish-cancel" type="button" id="cancelProductBottom">Annuler</button></div><p id="productStatus" class="muted" role="status"></p>
+</form></div>`;
+
+ const closeProduct=()=>{try{localStorage.removeItem('dpc_product_draft_v3');sessionStorage.removeItem(ATTEMPT_KEY)}catch(_){}slot.innerHTML='';};\n $('#cancelProduct').onclick=closeProduct;$('#cancelProductBottom').onclick=closeProduct;
  // Les références au formulaire sont initialisées AVANT toute sauvegarde/restauration.
  const form=$('#productForm');
  const status=$('#productStatus');
