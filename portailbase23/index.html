@@ -65,6 +65,44 @@ body{background:#080808!important;background-image:radial-gradient(ellipse at 0 
  #adminView .toolbar{gap:7px}
 }
 </style>
+
+<style id="admin-mobile-polish">
+/* Ajustements ciblés téléphone : barre de navigation compacte et contenus lisibles. */
+@media(max-width:600px){
+ #adminView.shell{padding:0 10px 22px!important;}
+ #adminView>.top{margin:0 -10px 10px!important;padding:10px!important;gap:8px!important;}
+ #adminView>.top .brand{font-size:12px;letter-spacing:0}
+ #adminView>.top .brand img{width:30px;height:30px}
+ #adminView>.top .brand .muted{font-size:10px!important}
+ #adminView>.top .toolbar{align-items:center;gap:5px}
+ #adminView #logoutBtn{padding:8px 9px;min-height:34px;font-size:11px}
+ #adminView .nav{top:58px!important;margin:0 -2px 12px;border-radius:12px;padding:6px!important;gap:5px!important;box-shadow:0 6px 20px #0007}
+ #adminView .nav button{min-height:34px!important;padding:6px 9px!important;font-size:11px!important;border-radius:9px!important;gap:6px!important}
+ #adminView .nav button:before{width:17px!important;height:17px!important;flex-basis:17px!important;font-size:11px!important;border-radius:5px!important}
+ #adminView .heading{margin-bottom:14px!important;padding-bottom:12px!important}
+ #adminView .heading h1{font-size:22px!important;line-height:1.2}
+ #adminView .heading .muted{font-size:11px}
+ #adminView .stats{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;margin-bottom:14px!important}
+ #adminView .stat{padding:11px!important;border-radius:11px!important;min-width:0}
+ #adminView .stat strong{font-size:22px!important;overflow-wrap:anywhere}
+ #adminView .stat span{font-size:10px!important;line-height:1.3;display:block}
+ #adminView .card{padding:12px!important;border-radius:12px!important}
+ #adminView .section{margin-bottom:14px!important}
+ #adminView .section h2{font-size:14px!important}
+ #adminView .toolbar .btn{flex:1 1 auto;min-width:0;padding:9px 10px;font-size:12px}
+ #adminView input,#adminView select,#adminView textarea{font-size:16px!important;padding:10px!important}
+ #adminView .tablewrap{max-width:calc(100vw - 20px);overflow-x:auto;-webkit-overflow-scrolling:touch}
+ #adminView table{min-width:560px}
+ #adminView th,#adminView td{padding:9px 10px;font-size:11px}
+ #adminView .notice{font-size:12px;padding:10px}
+}
+@media(max-width:380px){
+ #adminView>.top .brand>div{max-width:130px}
+ #adminView #adminEmail{display:none}
+ #adminView .nav button{padding:6px 8px!important}
+ #adminView .stat strong{font-size:19px!important}
+}
+</style>
 </head>
 <body>
 <div id="loginView" class="shell">
