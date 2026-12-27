@@ -1,5 +1,4 @@
 <!doctype html>
-<!doctype html>
 <html lang="fr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -8,100 +7,46 @@
 <title>Administration · DELIVREPARCHRIST</title>
 <style>
 :root{color-scheme:dark;--bg:#101014;--panel:#19191f;--panel2:#22222a;--line:#303039;--text:#f7f4f0;--muted:#aaa6a1;--orange:#f07832;--red:#ff6262;--green:#52c78a}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,Arial,sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}.hidden{display:none!important}.shell{max-width:1200px;margin:auto;padding:24px}.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.04em}.brand img{width:42px;height:42px;object-fit:contain}.muted{color:var(--muted)}.login{max-width:420px;margin:9vh auto;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:30px}.login h1{font-size:24px;margin:10px 0 4px}.field{display:grid;gap:6px;margin:13px 0}.field label{font-size:13px;color:var(--muted)}input,select,textarea{width:100%;padding:12px 13px;background:#111116;border:1px solid var(--line);border-radius:10px;color:var(--text);outline:none}input:focus,select:focus,textarea:focus{border-color:var(--orange)}textarea{min-height:80px;resize:vertical}.btn{border:0;border-radius:10px;padding:11px 16px;font-weight:700;background:var(--orange);color:#1b110b}.btn:disabled{opacity:.5;cursor:not-allowed}.btn.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}.btn.danger{background:#482326;color:#ffd5d5}.full{width:100%}.top{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:24px}.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:22px}.nav{display:grid;gap:8px;align-content:start}.nav button{text-align:left;background:transparent;color:var(--muted);border:1px solid transparent;border-radius:10px;padding:12px}.nav button.active,.nav button:hover{background:var(--panel);border-color:var(--line);color:var(--text)}.content{min-width:0}.heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 18px}.heading h1{font-size:25px;margin:0}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:20px}.stat,.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:17px}.stat strong{display:block;font-size:27px}.stat span{font-size:13px;color:var(--muted)}.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:14px;background:var(--panel)}table{width:100%;border-collapse:collapse;min-width:650px}th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);font-size:13px}th{color:var(--muted);font-weight:600}td .btn{padding:7px 10px;font-size:12px}.pill{display:inline-block;border-radius:99px;padding:3px 9px;background:var(--panel2);font-size:12px}.pill.good{color:var(--green)}.pill.warn{color:#ffc26e}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}.span2{grid-column:1/-1}.notice{padding:12px 14px;border-radius:10px;background:#27231e;color:#ffd4ae;margin:12px 0}.error{color:#ff9a9a}.success{color:#8be0b1}.empty{padding:32px;text-align:center;color:var(--muted)}.section{margin-bottom:20px}.section h2{font-size:17px;margin:0 0 12px}.toolbar{display:flex;gap:10px;flex-wrap:wrap}.toolbar input{max-width:300px}.filehint{font-size:12px;color:var(--muted)}#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#f4eee7;color:#19130f;padding:11px 16px;border-radius:12px;box-shadow:0 10px 30px #0008;z-index:9;max-width:90vw}.spinner{opacity:.7}@media(max-width:760px){.shell{padding:15px}.layout{grid-template-columns:1fr}.nav{display:flex;overflow:auto}.nav button{white-space:nowrap}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.top{align-items:flex-start}.formgrid{grid-template-columns:1fr}.span2{grid-column:auto}.heading{align-items:flex-start;flex-direction:column}}
-</style>
 
-<style id="admin-app-shell">
-/* Interface administration type application : navigation persistante, pages séparées. */
-:root{--bg:#080808;--panel:#111;--panel2:#191919;--line:#292929;--orange:#f07832;--muted:#999}
-body{background:#080808!important;background-image:radial-gradient(ellipse at 0 0,#211207 0,transparent 28%)!important;min-height:100dvh}
-#adminView.shell{max-width:1440px;padding:0 24px 24px}
-#adminView>.top{position:sticky;top:0;z-index:20;margin:0 -24px 22px;padding:14px 24px;background:#080808ed;backdrop-filter:blur(16px);border-bottom:1px solid #242424}
-#adminView .layout{grid-template-columns:245px minmax(0,1fr);gap:24px;align-items:start}
-#adminView .nav{position:sticky;top:90px;display:flex;flex-direction:column;gap:5px;padding:12px;background:#0d0d0d;border:1px solid #242424;border-radius:17px;max-height:calc(100dvh - 110px);overflow-y:auto}
-#adminView .nav:before{content:'MENU PRINCIPAL';font-size:10px;font-weight:800;letter-spacing:.14em;color:#666;padding:8px 10px 10px}
-#adminView .nav button{display:flex;align-items:center;gap:11px;min-height:43px;padding:10px 12px;border-radius:10px;color:#aaa;font-size:12px;font-weight:650;white-space:normal}
-#adminView .nav button:before{display:grid;place-items:center;width:22px;height:22px;border-radius:7px;background:#191919;color:#aaa;font-size:14px;flex:0 0 22px}
-#adminView .nav button[data-page="overview"]:before{content:'⌂'}
-#adminView .nav button[data-page="products"]:before{content:'♫'}
-#adminView .nav button[data-page="orders"]:before{content:'▤'}
-#adminView .nav button[data-page="manual-payments"]:before{content:'₣'}
-#adminView .nav button[data-page="customers"]:before{content:'♙'}
-#adminView .nav button[data-page="activity"]:before{content:'◷'}
-#adminView .nav button[data-page="promotions"]:before{content:'％'}
-#adminView .nav button[data-page="announcements"]:before{content:'▣'}
-#adminView .nav button[data-page="advertisements"]:before{content:'▧'}
-#adminView .nav button[data-page="notifications"]:before{content:'♧'}
-#adminView .nav button.active,#adminView .nav button:hover{background:#29190f;border-color:#4a2a17;color:#ffb27c}
-#adminView .nav button.active:before{background:#3a2112;color:#ffb27c}
-#adminView .content{min-width:0;padding:4px 0 40px}
-#adminView .heading{padding-bottom:15px;border-bottom:1px solid #242424;margin-bottom:20px}
-#adminView .heading h1{font-size:clamp(24px,3vw,32px);letter-spacing:-.03em}
-#adminView .stats{gap:12px}
-#adminView .stat,#adminView .card,#adminView .tablewrap{background:#101010;border-color:#252525}
-#adminView .stat{border-radius:14px;padding:18px}
-#adminView .stat strong{font-size:clamp(22px,2.5vw,29px);letter-spacing:-.03em}
-#adminView .section h2{font-size:16px}
-#adminView .tablewrap{border-radius:13px}
-#adminView th{font-size:10px;text-transform:uppercase;letter-spacing:.07em}
-#adminView .btn{min-height:40px}
-@media(max-width:850px){
- #adminView.shell{padding:0 14px 18px}
- #adminView>.top{margin:0 -14px 14px;padding:12px 14px}
- #adminView .layout{grid-template-columns:minmax(0,1fr);gap:12px}
- #adminView .nav{position:sticky;top:72px;z-index:15;max-height:none;flex-direction:row;overflow-x:auto;overflow-y:hidden;gap:6px;padding:8px;background:#0b0b0bf2;backdrop-filter:blur(14px);scrollbar-width:thin}
- #adminView .nav:before{display:none}
- #adminView .nav button{flex:0 0 auto;min-height:39px;width:auto;white-space:nowrap;padding:8px 11px}
- #adminView .nav button:before{width:20px;height:20px;flex-basis:20px}
- #adminView .content{padding-top:2px}
+/* Admin mobile-first professional refresh */
+.brand{letter-spacing:.015em}.top{padding:14px 16px;background:linear-gradient(135deg,#19191f,#22222a);border:1px solid var(--line);border-radius:18px;margin-bottom:20px}.top .brand img{width:46px;height:46px}.top .toolbar{align-items:center}
+.layout{grid-template-columns:236px minmax(0,1fr);gap:20px}
+.nav{position:sticky;top:12px;align-self:start;padding:10px;background:var(--panel);border:1px solid var(--line);border-radius:18px;gap:5px}
+.nav button{display:flex;align-items:center;gap:12px;text-align:left;padding:12px 13px;min-height:46px;font-weight:600;font-size:13px;border-radius:12px;color:var(--muted)}
+.nav button .nav-icon{width:20px;height:20px;flex:0 0 20px;display:grid;place-items:center;color:currentColor}
+.nav button .nav-icon svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.nav button.active{background:linear-gradient(100deg,#f0783220,#f0783208);border-color:#f0783250;color:var(--orange)}
+.nav button.active .nav-icon{color:var(--orange)}
+.heading h1{font-size:clamp(21px,3vw,27px);letter-spacing:-.025em}.stat,.card{box-shadow:0 6px 22px #00000012}.stat{padding:18px}.stat strong{font-size:clamp(22px,3vw,29px)}
+#page{padding-bottom:12px}
+@media(max-width:760px){
+ body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+ .shell{padding:12px}
+ .top{margin:0 0 14px;padding:12px;border-radius:15px;align-items:center}
+ .top .brand img{width:38px;height:38px}
+ #adminEmail{display:none}
+ #logoutBtn{padding:9px 11px;font-size:12px}
+ .layout{display:block}
+ .nav{position:fixed;z-index:20;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));top:auto;display:flex;overflow-x:auto;overflow-y:hidden;gap:4px;padding:7px;background:#19191ff2;backdrop-filter:blur(16px);border:1px solid #383841;border-radius:18px;box-shadow:0 10px 35px #0008;scrollbar-width:none}
+ .nav::-webkit-scrollbar{display:none}
+ .nav button{flex:0 0 68px;min-width:68px;min-height:58px;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:7px 4px;border:1px solid transparent;text-align:center;font-size:10px;line-height:1.15;white-space:normal;border-radius:12px}
+ .nav button .nav-icon,.nav button .nav-icon svg{width:21px;height:21px}
+ .nav button.active{border-color:#f0783230}
+ .content{min-width:0}
+ .heading{gap:10px;margin-bottom:14px}
+ .heading h1{font-size:21px}
+ .stats{gap:9px;margin-bottom:14px}
+ .stat{padding:13px;border-radius:13px}
+ .stat span{font-size:11px}
+ .stat strong{font-size:22px;overflow-wrap:anywhere}
+ .card{padding:14px;border-radius:14px}
+ .tablewrap{border-radius:12px}
+ .toolbar{gap:7px}
+ .toolbar .btn{font-size:12px;padding:9px 11px}
+ .login{margin:5vh auto;padding:23px 19px;border-radius:18px}
 }
-@media(max-width:520px){
- #adminView .brand img{width:34px;height:34px}
- #adminView .top{gap:8px}
- #adminView #adminEmail{max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}
- #adminView .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
- #adminView .stat{padding:13px}
- #adminView .stat span{font-size:11px}
- #adminView .heading{gap:10px}
- #adminView .toolbar{gap:7px}
-}
-</style>
+@media(max-width:380px){.nav button{flex-basis:61px;min-width:61px}.top .brand{font-size:12px}}
 
-<style id="admin-mobile-polish">
-/* Ajustements ciblés téléphone : barre de navigation compacte et contenus lisibles. */
-@media(max-width:600px){
- #adminView.shell{padding:0 10px 22px!important;}
- #adminView>.top{margin:0 -10px 10px!important;padding:10px!important;gap:8px!important;}
- #adminView>.top .brand{font-size:12px;letter-spacing:0}
- #adminView>.top .brand img{width:30px;height:30px}
- #adminView>.top .brand .muted{font-size:10px!important}
- #adminView>.top .toolbar{align-items:center;gap:5px}
- #adminView #logoutBtn{padding:8px 9px;min-height:34px;font-size:11px}
- #adminView .nav{top:58px!important;margin:0 -2px 12px;border-radius:12px;padding:6px!important;gap:5px!important;box-shadow:0 6px 20px #0007}
- #adminView .nav button{min-height:34px!important;padding:6px 9px!important;font-size:11px!important;border-radius:9px!important;gap:6px!important}
- #adminView .nav button:before{width:17px!important;height:17px!important;flex-basis:17px!important;font-size:11px!important;border-radius:5px!important}
- #adminView .heading{margin-bottom:14px!important;padding-bottom:12px!important}
- #adminView .heading h1{font-size:22px!important;line-height:1.2}
- #adminView .heading .muted{font-size:11px}
- #adminView .stats{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;margin-bottom:14px!important}
- #adminView .stat{padding:11px!important;border-radius:11px!important;min-width:0}
- #adminView .stat strong{font-size:22px!important;overflow-wrap:anywhere}
- #adminView .stat span{font-size:10px!important;line-height:1.3;display:block}
- #adminView .card{padding:12px!important;border-radius:12px!important}
- #adminView .section{margin-bottom:14px!important}
- #adminView .section h2{font-size:14px!important}
- #adminView .toolbar .btn{flex:1 1 auto;min-width:0;padding:9px 10px;font-size:12px}
- #adminView input,#adminView select,#adminView textarea{font-size:16px!important;padding:10px!important}
- #adminView .tablewrap{max-width:calc(100vw - 20px);overflow-x:auto;-webkit-overflow-scrolling:touch}
- #adminView table{min-width:560px}
- #adminView th,#adminView td{padding:9px 10px;font-size:11px}
- #adminView .notice{font-size:12px;padding:10px}
-}
-@media(max-width:380px){
- #adminView>.top .brand>div{max-width:130px}
- #adminView #adminEmail{display:none}
- #adminView .nav button{padding:6px 8px!important}
- #adminView .stat strong{font-size:19px!important}
-}
 </style>
 </head>
 <body>
@@ -123,7 +68,7 @@ body{background:#080808!important;background-image:radial-gradient(ellipse at 0 
   <header class="top"><div class="brand"><img src="../assets/logo-delivreparchrist.svg" alt=""><div>DELIVREPARCHRIST<div class="muted" style="font-size:12px;font-weight:500">Administration</div></div></div><div class="toolbar"><span id="adminEmail" class="muted"></span><button id="logoutBtn" class="btn secondary">Déconnexion</button></div></header>
   <div class="layout">
     <nav class="nav" aria-label="Navigation administration">
-      <button class="active" data-page="overview">Vue générale</button><button data-page="products">Musique & publications</button><button data-page="orders">Commandes & paiements</button><button data-page="manual-payments">Paiements Mobile Money</button><button data-page="customers">Utilisateurs</button><button data-page="activity">Activité & téléchargements</button><button data-page="promotions">Promotions</button><button data-page="announcements">Messages aux utilisateurs</button><button data-page="advertisements">Publicités</button><button data-page="notifications">Notifications push</button>
+      <button class="active" data-page="overview"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 14l4-4 3 3 6-7"/></svg></span><span class="nav-label">Vue générale</span></button><button data-page="products"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></span><span class="nav-label">Musique & publications</span></button><button data-page="orders"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 2h12l3 5H3l3-5Z"/><path d="M4 7v14h16V7"/><path d="M9 11h6"/></svg></span><span class="nav-label">Commandes & paiements</span></button><button data-page="manual-payments"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3"/></svg></span><span class="nav-label">Paiements Mobile Money</span></button><button data-page="customers"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21v-2a7 7 0 0 1 14 0v2M17 4a4 4 0 0 1 0 8m3 9v-2a5 5 0 0 0-3-4.6"/></svg></span><span class="nav-label">Utilisateurs</span></button><button data-page="activity"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/><path d="M18 3h3v3"/></svg></span><span class="nav-label">Activité & téléchargements</span></button><button data-page="promotions"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 12V4H4v8l8 8 8-8Z"/><path d="M8 8h.01M16 16l-8-8m0 8h.01"/></svg></span><span class="nav-label">Promotions</span></button><button data-page="announcements"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4Z"/><path d="M8 9h8M8 13h5"/></svg></span><span class="nav-label">Messages aux utilisateurs</span></button><button data-page="advertisements"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h6M7 16h3"/></svg></span><span class="nav-label">Publicités</span></button><button data-page="notifications"><span class="nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg></span><span class="nav-label">Notifications push</span></button>
     </nav>
     <main id="page" class="content" aria-live="polite"></main>
   </div>
@@ -131,7 +76,7 @@ body{background:#080808!important;background-image:radial-gradient(ellipse at 0 
 <div id="toast" class="hidden" role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tus-js-client@4.3.1/dist/tus.min.js"></script>
-<script src="./admin.js?v=20261227-admincachev3"></script>
+<script src="./admin.js?v=20261227-mobile-admin-icons1"></script>
 <script>
 (() => {
   if ('serviceWorker' in navigator) {
