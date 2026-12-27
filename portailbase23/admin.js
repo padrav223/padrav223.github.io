@@ -18,7 +18,8 @@ function checkAccess(session){
  if(accessCheckPromise)return accessCheckPromise;
  const task=(async()=>{
   const {data,error}=await sb.from('profiles').select('id,full_name,role').eq('id',userId).maybeSingle();
-  if(error||!data||!['superadmin','admin','publisher'].includes(data.role)){
+  if(error)throw error; // Une erreur réseau temporaire ne doit pas effacer la session.
+  if(!data||!['superadmin','admin','publisher'].includes(data.role)){
    await sb.auth.signOut({scope:'local'});accessUserId=null;profile=null;showLogin('Ce compte ne possède pas les droits d’administration.');return;
   }
   profile=data;accessUserId=userId;$('#adminEmail').textContent=session.user.email||data.full_name||'Administrateur';const pushNav=document.querySelector('[data-page="notifications"]');if(pushNav)pushNav.classList.toggle('hidden',!['superadmin','admin'].includes(data.role));const adsNav=document.querySelector('[data-page="advertisements"]');if(adsNav)adsNav.classList.toggle('hidden',!['superadmin','admin'].includes(data.role));const announcementNav=document.querySelector('[data-page="announcements"]');if(announcementNav)announcementNav.classList.toggle('hidden',!['superadmin','admin'].includes(data.role));
@@ -30,8 +31,11 @@ function checkAccess(session){
  accessCheckPromise=task;
  return task.finally(()=>{if(accessCheckPromise===task)accessCheckPromise=null});
 }
-function showLogin(msg=''){ $('#adminView').classList.add('hidden');$('#loginView').classList.remove('hidden');$('#loginError').textContent=msg; }
-$('#loginForm').addEventListener('submit',async e=>{e.preventDefault();const b=$('#loginBtn');b.disabled=true;b.textContent='Connexion…';$('#loginError').textContent='';try{const {data,error}=await sb.auth.signInWithPassword({email:$('#email').value.trim(),password:$('#password').value});if(error)throw error;await checkAccess(data.session)}catch(err){$('#loginError').textContent=errorText(err)}finally{b.disabled=false;b.textContent='Se connecter'}});
+function getSavedAdminEmail(){try{return localStorage.getItem('dpc-admin-login-email')||''}catch(_){return ''}}
+function saveAdminEmail(value){try{const email=String(value||'').trim();if(email)localStorage.setItem('dpc-admin-login-email',email)}catch(_){}}
+const emailField=$('#email');if(emailField&&!emailField.value)emailField.value=getSavedAdminEmail();if(emailField)emailField.addEventListener('input',()=>saveAdminEmail(emailField.value));
+function showLogin(msg=''){ $('#adminView').classList.add('hidden');$('#loginView').classList.remove('hidden');$('#loginError').textContent=msg;if(emailField&&!emailField.value)emailField.value=getSavedAdminEmail(); }
+$('#loginForm').addEventListener('submit',async e=>{e.preventDefault();const b=$('#loginBtn'),email=emailField.value.trim();saveAdminEmail(email);b.disabled=true;b.textContent='Connexion…';$('#loginError').textContent='';try{const {data,error}=await sb.auth.signInWithPassword({email,password:$('#password').value});if(error)throw error;await checkAccess(data.session)}catch(err){$('#loginError').textContent=errorText(err)}finally{b.disabled=false;b.textContent='Se connecter'}});
 $('#logoutBtn').addEventListener('click',async()=>{const {error}=await sb.auth.signOut({scope:'local'});if(error)toast(errorText(error));else{profile=null;showLogin();toast('Déconnexion effectuée.')}});
 
 const adminIconPaths={
