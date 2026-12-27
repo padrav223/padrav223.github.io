@@ -251,7 +251,7 @@ function productForm(slot){
  const signatureOf=(fd,cover,audio)=>JSON.stringify({
   type:fd.get('product_type'),title:String(fd.get('title')||'').trim(),artist:String(fd.get('artist_name')||'').trim(),
   description:String(fd.get('description')||''),price:String(fd.get('price_xof')||''),isFree:fd.get('is_free')==='on',
-  cover:[cover.name,cover.size,cover.lastModified],audio:audio.map(f=>[f.name,f.size,f.lastModified])
+  cover:[cover.name,cover.size,cover.lastModified],audio:audio.map((f,i)=>[String(fd.getAll('track_title')[i]||'').trim(),f.name,f.size,f.lastModified])
  });
  const objectExists=async(bucket,path)=>{
   const parts=path.split('/'),name=parts.pop(),folder=parts.join('/');
@@ -281,11 +281,15 @@ function productForm(slot){
    }).catch(reject);
   });
  };
- slot.innerHTML='<div class="card section"><h2>Nouvelle publication</h2><form id="productForm"><div class="formgrid"><div class="field"><label>Type</label><select name="product_type"><option value="single">Single</option><option value="album">Album / EP</option><option value="instrumental">Instrumental</option></select></div><div class="field"><label>Prix (FCFA)</label><input name="price_xof" type="number" min="1" required></div><div class="field"><label>Tarification</label><label><input name="is_free" type="checkbox" style="width:auto"> Publier gratuitement</label></div><div class="field"><label>Titre</label><input name="title" required maxlength="180"></div><div class="field"><label>Artiste / Producteur</label><input name="artist_name" required maxlength="160"></div><div class="field span2"><label>Description</label><textarea name="description"></textarea></div><div class="field"><label>Image de couverture (JPG, PNG, WebP)</label><input name="cover" type="file" accept="image/jpeg,image/png,image/webp" required><span class="filehint">10 Mo maximum.</span></div><div class="field"><label>Fichier(s) audio</label><input name="audio" type="file" accept="audio/*" multiple required><span class="filehint">Transfert reprenable : les morceaux déjà envoyés ne seront pas renvoyés.</span></div></div><div class="toolbar"><button class="btn" type="submit">Enregistrer comme brouillon</button><button class="btn secondary" type="button" id="cancelProduct">Fermer</button></div><p id="productStatus" class="muted" role="status"></p></form></div>';
+ slot.innerHTML='<div class="card section"><h2>Nouvelle publication</h2><form id="productForm"><div class="formgrid"><div class="field"><label>Type</label><select name="product_type"><option value="single">Single</option><option value="album">Album / EP</option><option value="instrumental">Instrumental</option></select></div><div class="field"><label>Prix (FCFA)</label><input name="price_xof" type="number" min="1" required></div><div class="field"><label>Tarification</label><label><input name="is_free" type="checkbox" style="width:auto"> Publier gratuitement</label></div><div class="field"><label>Titre</label><input name="title" required maxlength="180"></div><div class="field"><label>Artiste / Producteur</label><input name="artist_name" required maxlength="160"></div><div class="field span2"><label>Description</label><textarea name="description"></textarea></div><div class="field"><label>Image de couverture (JPG, PNG, WebP)</label><input name="cover" type="file" accept="image/jpeg,image/png,image/webp" required><span class="filehint">10 Mo maximum.</span></div><div class="field span2"><label>Liste des morceaux</label><div id="newTrackList" class="track-edit-list"></div><button class="btn secondary" type="button" id="addTrackRow">＋ Ajouter un morceau</button><span class="filehint">Pour un album ou EP, ajoutez chaque morceau dans sa propre ligne. Le transfert est reprenable : les fichiers déjà envoyés ne seront pas renvoyés.</span></div></div><div class="toolbar"><button class="btn" type="submit">Enregistrer comme brouillon</button><button class="btn secondary" type="button" id="cancelProduct">Fermer</button></div><p id="productStatus" class="muted" role="status"></p></form></div>';
  $('#cancelProduct').onclick=()=>{try{localStorage.removeItem('dpc_product_draft_v3');sessionStorage.removeItem(ATTEMPT_KEY)}catch(_){}slot.innerHTML='';};
  // Les références au formulaire sont initialisées AVANT toute sauvegarde/restauration.
  const form=$('#productForm');
  const status=$('#productStatus');
+ const trackList=$('#newTrackList');
+ const addTrackRow=()=>{const row=document.createElement('div');row.className='new-track-row';row.innerHTML='<div class="new-track-number"></div><div class="new-track-fields"><label>Titre du morceau<input name="track_title" maxlength="180" required placeholder="Ex. Nzambe nyonso"></label><label>Fichier audio<input name="audio" type="file" accept="audio/*" required></label></div><button type="button" class="btn danger new-track-remove" aria-label="Retirer ce morceau">Retirer</button>';row.querySelector('.new-track-remove').onclick=()=>{if(trackList.children.length<=1){toast('Un single ou album doit contenir au moins un morceau.');return}row.remove();renumberTracks()};trackList.appendChild(row);renumberTracks()};
+ const renumberTracks=()=>{[...trackList.children].forEach((row,i)=>{row.querySelector('.new-track-number').textContent='Piste '+(i+1);row.querySelector('.new-track-remove').disabled=trackList.children.length<=1})};
+ $('#addTrackRow').onclick=addTrackRow;addTrackRow();
  const draftKey='dpc_product_draft_v3';
  const draftFields=['product_type','price_xof','title','artist_name','description','is_free'];
  const restoreDraft=()=>{
@@ -314,9 +318,9 @@ function productForm(slot){
   e.preventDefault();
   const form=e.currentTarget,b=form.querySelector('[type=submit]'),status=$('#productStatus');
   if(b.disabled)return;
-  const fd=new FormData(form),cover=fd.get('cover'),audio=[...fd.getAll('audio')].filter(f=>f&&f.size),isFree=form.elements.is_free.checked,price=isFree?0:Math.floor(Number(fd.get('price_xof')));
+  const fd=new FormData(form),cover=fd.get('cover'),audio=[...fd.getAll('audio')].filter(f=>f&&f.size),trackTitles=fd.getAll('track_title').map(v=>String(v||'').trim()),isFree=form.elements.is_free.checked,price=isFree?0:Math.floor(Number(fd.get('price_xof')));
   if(!isFree&&(!Number.isSafeInteger(price)||price<1)){status.textContent='Le prix doit être supérieur à zéro.';return}
-  if(!cover||!cover.size||!audio.length){status.textContent='Ajoutez une pochette et au moins un fichier audio.';return}
+  if(!cover||!cover.size||!audio.length){status.textContent='Ajoutez une pochette et au moins un fichier audio.';return}if(audio.some((f,i)=>!trackTitles[i])){status.textContent='Renseignez le titre de chaque morceau.';return}
   const signature=signatureOf(fd,cover,audio);
   if(!attempt){
    try{const saved=JSON.parse(sessionStorage.getItem(ATTEMPT_KEY)||'null');if(saved&&saved.signature===signature)attempt=saved}catch(_){}
@@ -349,7 +353,7 @@ function productForm(slot){
     if(existingTrack?.audio_path){status.textContent='Morceau '+trackNumber+'/'+audio.length+' déjà enregistré, on continue…';continue}
     status.textContent='Transfert du morceau '+trackNumber+'/'+audio.length+' : '+file.name;
     await uploadResumable('dpc-audio',path,file,'Morceau '+trackNumber,status);
-    const {error:insertTrackError}=await sb.from('tracks').insert({product_id:attempt.id,title:file.name.replace(/\.[^.]+$/,''),track_number:trackNumber,audio_path:path});
+    const {error:insertTrackError}=await sb.from('tracks').insert({product_id:attempt.id,title:trackTitles[i]||file.name.replace(/\.[^.]+$/,''),track_number:trackNumber,audio_path:path});
     if(insertTrackError){
      const check=await sb.from('tracks').select('id').eq('product_id',attempt.id).eq('track_number',trackNumber).maybeSingle();
      if(check.error||!check.data)throw insertTrackError;
