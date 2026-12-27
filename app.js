@@ -1328,16 +1328,18 @@ async function beginManualPayment(productIds,purchaseType,button,clearCart=false
     overlay.className='dpc-payment-modal';
     overlay.id='dpcManualPaymentModal';
     overlay.innerHTML=`<section class="dpc-payment-dialog" role="dialog" aria-modal="true" aria-labelledby="dpcManualPaymentTitle">
-      <header class="dpc-payment-head"><div><span class="kicker">PAIEMENT MOBILE MONEY</span><h2 id="dpcManualPaymentTitle">Confirmer votre paiement</h2></div><button type="button" class="dpc-payment-close" aria-label="Fermer">×</button></header>
-      <p class="dpc-payment-total">Montant à payer <strong>${money(total)}</strong></p>
+      <header class="dpc-payment-head"><div><span class="kicker">PAIEMENT AU MALI</span><h2 id="dpcManualPaymentTitle">Payer avec votre téléphone</h2></div><button type="button" class="dpc-payment-close" aria-label="Fermer">×</button></header>
+      <p class="dpc-payment-total">Vous devez payer <strong>${money(total)}</strong></p>
       <form id="dpcManualPaymentForm" class="dpc-payment-form">
-        <label>Moyen de paiement<select name="method" id="dpcManualMethod" required>${methods.map(m=>'<option value="'+esc(m.provider)+'">'+esc(m.display_name)+'</option>').join('')}</select></label>
+        <div class="dpc-mm-intro"><strong>Mobile Money Mali</strong><span>Choisissez l’application avec laquelle vous allez payer.</span></div>
+<div class="dpc-mm-methods" role="group" aria-label="Choisir le moyen de paiement">${methods.map(m=>{const p=String(m.provider||"").toLowerCase();const mark=p.includes("orange")?'<span class="dpc-mm-logo dpc-mm-orange" aria-hidden="true"><b>OM</b></span>':p.includes("moov")?'<span class="dpc-mm-logo dpc-mm-moov" aria-hidden="true"><b>M</b></span>':'<span class="dpc-mm-logo dpc-mm-wave" aria-hidden="true"><svg viewBox="0 0 36 24"><path d="M2 15c5-9 9-9 14 0s9 9 14 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg></span>';return '<button type="button" class="dpc-mm-choice" data-provider="'+esc(m.provider)+'" aria-pressed="false">'+mark+'<span>'+esc(m.display_name)+'</span><span class="dpc-mm-check" aria-hidden="true">✓</span></button>';}).join("")}</div>
+<select name="method" id="dpcManualMethod" class="dpc-mm-native-select" required aria-label="Moyen de paiement">${methods.map(m=>'<option value="'+esc(m.provider)+'">'+esc(m.display_name)+'</option>').join("")}</select>
         <div class="dpc-payment-account" id="dpcManualAccount"></div>
-        <label>Référence de transaction (facultatif)<input name="reference" type="text" maxlength="120" placeholder="Référence affichée par votre opérateur"></label>
-        <label>Capture du paiement (obligatoire)<input name="proof" type="file" accept="image/jpeg,image/png,image/webp" required></label>
-        <p class="dpc-payment-help">Formats JPG, PNG ou WebP · 5 Mo maximum. Votre commande restera en attente jusqu’à la vérification par DPC.</p>
+        <label>Numéro ou référence de paiement (si disponible)<input name="reference" type="text" maxlength="120" placeholder="Saisissez la référence reçue"></label>
+        <label>Photo ou capture du reçu de paiement <span>(obligatoire)</span><input name="proof" type="file" accept="image/jpeg,image/png,image/webp" required></label>
+        <p class="dpc-payment-help">Ajoutez la capture ou la photo du reçu. Formats JPG, PNG ou WebP · 5 Mo maximum. DPC vérifiera votre paiement avant de vous donner accès à votre achat.</p>
         <p class="dpc-payment-status" id="dpcManualStatus" role="status" aria-live="polite"></p>
-        <button class="btn btn-primary btn-block" type="submit">Envoyer la preuve de paiement</button>
+        <button class="btn btn-primary btn-block" type="submit">Envoyer mon reçu</button>
       </form>
     </section>`;
     document.body.appendChild(overlay);
@@ -1351,10 +1353,14 @@ async function beginManualPayment(productIds,purchaseType,button,clearCart=false
     };
     const updateAccount=()=>{
       const m=methods.find(x=>x.provider===select.value)||methods[0];
-      account.innerHTML='<strong>'+esc(m.display_name)+'</strong><span>Numéro : <b>'+esc(m.account_number)+'</b></span><span>Titulaire : <b>'+esc(m.holder_name)+'</b></span>';
+      account.innerHTML='<strong>Envoyez le paiement à ce numéro</strong><span>Service : <b>'+esc(m.display_name)+'</b></span><span>Numéro : <b>'+esc(m.account_number)+'</b></span><span>Nom du bénéficiaire : <b>'+esc(m.holder_name)+'</b></span><small>Vérifiez le numéro et le nom avant de confirmer le transfert.</small>';
     };
-    select.addEventListener('change',updateAccount);
-    updateAccount();
+    const choices=[...overlay.querySelectorAll('.dpc-mm-choice')];
+const updateChoices=()=>choices.forEach(choice=>{const selected=choice.dataset.provider===select.value;choice.classList.toggle('is-selected',selected);choice.setAttribute('aria-pressed',String(selected));});
+choices.forEach(choice=>choice.addEventListener('click',()=>{select.value=choice.dataset.provider;updateChoices();updateAccount();}));
+select.addEventListener('change',()=>{updateChoices();updateAccount();});
+updateChoices();
+updateAccount();
     overlay.querySelector('.dpc-payment-close').addEventListener('click',close);
     overlay.addEventListener('click',e=>{if(e.target===overlay)close();});
     form.addEventListener('submit',async e=>{
@@ -1364,7 +1370,7 @@ async function beginManualPayment(productIds,purchaseType,button,clearCart=false
       if(file.size>5*1024*1024)return status.textContent='La capture dépasse 5 Mo.';
       if(!['image/jpeg','image/png','image/webp'].includes(file.type))return status.textContent='Format de fichier non accepté.';
       const submit=form.querySelector('[type="submit"]');
-      submit.disabled=true;submit.textContent='Envoi de la preuve…';status.textContent='Enregistrement sécurisé de votre commande…';
+      submit.disabled=true;submit.textContent='Envoi de la preuve…';status.textContent='Envoi sécurisé de votre reçu…';
       try{
         const base64=await new Promise((resolve,reject)=>{
           const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||'').split(',')[1]||'');reader.onerror=()=>reject(new Error('Lecture de la capture impossible.'));reader.readAsDataURL(file);
@@ -1375,8 +1381,8 @@ async function beginManualPayment(productIds,purchaseType,button,clearCart=false
         }});
         if(submitError||!result?.ok)throw new Error(result?.error||submitError?.message||'Impossible d’enregistrer la preuve.');
         if(clearCart){state.cart=[];persist();}
-        status.textContent='Preuve reçue. Votre paiement est en attente de vérification.';
-        toast('Commande envoyée. Accès activé après validation du paiement.');
+        status.textContent='Votre reçu a été envoyé. DPC va vérifier le paiement.';
+        toast('Reçu envoyé. Votre achat sera activé après vérification.');
         close();
         location.hash='#commandes';render();
       }catch(err){
