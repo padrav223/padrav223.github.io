@@ -397,8 +397,8 @@ async function customersPage(root){
  root.querySelector('#usersList').addEventListener('click',async e=>{
   const b=e.target.closest('[data-user-action]');if(!b)return;
   const action=b.dataset.userAction,id=b.dataset.userId,target=users.find(u=>u.id===id);if(!target)return;
-  let reason='';
-  if(action==='suspend'){reason=prompt('Motif de suspension (facultatif) :','');if(reason===null)return;const duration=prompt('Durée : 24h, 7d, 30d ou permanente (876000h).','7d');if(duration===null)return;if(!['24h','7d','30d','876000h'].includes(duration)){toast('Durée non reconnue.');return}if(!confirm('Confirmer la suspension de '+(target.full_name||target.phone)+' ?'))return;}
+  let reason='',duration='';
+  if(action==='suspend'){reason=prompt('Motif de suspension (facultatif) :','');if(reason===null)return;duration=prompt('Durée : 24h, 7d, 30d ou permanente (876000h).','7d');if(duration===null)return;if(!['24h','7d','30d','876000h'].includes(duration)){toast('Durée non reconnue.');return}if(!confirm('Confirmer la suspension de '+(target.full_name||target.phone)+' ?'))return;}
   else if(!confirm('Réactiver le compte de '+(target.full_name||target.phone)+' ?'))return;
   b.disabled=true;b.textContent=action==='suspend'?'Suspension…':'Réactivation…';
   try{const {data,error}=await sb.functions.invoke('dpc-admin-users',{body:{action,user_id:id,reason,duration:action==='suspend'?duration:undefined}});if(error)throw error;if(data?.error)throw new Error(data.error);toast(data?.message||'Opération terminée.');result=await load();users=result.users||[];rerender();}
