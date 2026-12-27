@@ -61,30 +61,36 @@ async function sendDpcPush(payload){
 
 async function announcementsPage(root){
  if(!['superadmin','admin'].includes(profile?.role))throw new Error("Accès réservé aux administrateurs.");
- const {data,error}=await sb.from('dpc_announcements').select('id,title,body,target_url,created_at').order('created_at',{ascending:false}).limit(30);
+ const {data,error}=await sb.from('dpc_announcements').select('id,title,body,target_url,created_at').order('created_at',{ascending:false}).limit(100);
  if(error)throw error;
  const rows=data||[];
- root.innerHTML='<div class="heading"><div><h1>Messages aux utilisateurs</h1><p class="muted">Publiez une information qui apparaîtra dans la cloche de notification de tous les comptes.</p></div><button class="btn" id="newAnnouncement">+ Nouveau message</button></div>'+
- '<div class="notice">Chaque publication crée une notification dans l’application et déclenche aussi une notification push si l’utilisateur a activé cette fonction.</div><div id="announcementFormSlot"></div>'+
- (rows.length?'<div class="tablewrap"><table><thead><tr><th>Message</th><th>Lien</th><th>Date</th></tr></thead><tbody>'+rows.map(x=>'<tr><td><strong>'+esc(x.title)+'</strong><br><span class="muted">'+esc(x.body)+'</span></td><td>'+esc(x.target_url)+'</td><td><small>'+new Date(x.created_at).toLocaleString('fr-FR')+'</small></td></tr>').join('')+'</tbody></table></div>':'<div class="card empty">Aucun message publié pour le moment.</div>');
- $('#newAnnouncement').onclick=()=>announcementForm($('#announcementFormSlot'),root);
-}
-function announcementForm(slot,root){
- slot.innerHTML='<div class="card section"><h2>Nouveau message</h2><form id="announcementForm"><div class="field"><label for="announcementTitle">Titre</label><input id="announcementTitle" maxlength="120" required placeholder="Information importante"></div><div class="field"><label for="announcementBody">Message</label><textarea id="announcementBody" maxlength="1000" required placeholder="Rédigez votre message pour les utilisateurs…"></textarea></div><div class="field"><label for="announcementUrl">Destination au clic</label><select id="announcementUrl"><option value="/#accueil">Accueil</option><option value="/#boutique">Boutique</option><option value="/#bibliotheque">Bibliothèque</option><option value="/#compte">Mon compte</option></select></div><div class="toolbar"><button class="btn" id="announcementSave" type="submit">Publier le message</button><button class="btn secondary" id="announcementCancel" type="button">Annuler</button></div><p id="announcementStatus" class="muted" role="status"></p></form></div>';
- const form=$('#announcementForm');
- $('#announcementCancel').onclick=()=>slot.innerHTML='';
- form.onsubmit=async e=>{
-  e.preventDefault();const btn=$('#announcementSave'),status=$('#announcementStatus');if(btn.disabled)return;btn.disabled=true;status.textContent='Publication…';
-  try{
-   const title=form.elements.announcementTitle.value.trim(),body=form.elements.announcementBody.value.trim();
-   if(title.length<2||body.length<2)throw new Error('Le titre et le message sont obligatoires.');
-   const {error}=await sb.from('dpc_announcements').insert({title,body,target_url:form.elements.announcementUrl.value,created_by:profile.id});
-   if(error)throw error;
-   toast('Message publié et notifications envoyées.');await announcementsPage(root);
-  }catch(err){status.textContent=errorText(err);btn.disabled=false;}
+ root.innerHTML='<div class="heading"><div><h1>Messages aux utilisateurs</h1><p class="muted">Rédigez et publiez les informations officielles destinées aux utilisateurs de Délivré par Christ.</p></div><button class="btn secondary" id="announcementRefresh">Actualiser</button></div>'+
+ '<div class="stats"><div class="stat"><strong>'+rows.length+'</strong><span>Messages récents</span></div><div class="stat"><strong>'+rows.filter(x=>new Date(x.created_at).toDateString()===new Date().toDateString()).length+'</strong><span>Publiés aujourd’hui</span></div><div class="stat"><strong>Push + cloche</strong><span>Canaux de notification</span></div></div>'+
+ '<div class="notice">La publication crée un message dans la cloche de notification des comptes et déclenche les notifications push lorsque l’utilisateur les a autorisées. Cette annonce est diffusée à tous les utilisateurs.</div>'+
+ '<div class="card announcement-compose"><div class="heading"><div><h2>＋ Rédiger un message</h2><p class="muted">Une annonce claire, concise et officielle.</p></div></div><form id="announcementForm" class="formgrid">'+
+ '<label>Titre<input name="announcementTitle" maxlength="120" required minlength="2" placeholder="Ex. Nouvelle mise à jour de l’application"></label>'+
+ '<label>Destination au clic<select name="announcementUrl"><option value="/#accueil">Accueil</option><option value="/#boutique">Boutique</option><option value="/#bibliotheque">Bibliothèque</option><option value="/#compte">Mon compte</option></select></label>'+
+ '<label class="span2">Contenu du message<textarea name="announcementBody" maxlength="1000" required minlength="2" rows="5" placeholder="Rédigez votre message destiné aux utilisateurs…"></textarea><small class="muted" id="announcementCount">0 / 1000 caractères</small></label>'+
+ '<div class="span2 announcement-preview"><strong>Aperçu de la notification</strong><div class="announcement-preview-card"><span class="pill good">Délivré par Christ</span><h3 id="announcementPreviewTitle">Votre titre apparaîtra ici</h3><p id="announcementPreviewBody">Le contenu du message apparaîtra ici.</p></div></div>'+
+ '<div class="span2 toolbar"><button class="btn" id="announcementSave" type="submit">Publier et notifier</button><button class="btn secondary" id="announcementClear" type="button">Effacer</button></div><p id="announcementStatus" class="muted span2" role="status"></p></form></div>'+
+ '<div class="card"><div class="heading"><div><h2>Historique des messages</h2><p class="muted">Messages publiés récemment (maximum 100 affichés).</p></div></div><input id="announcementSearch" placeholder="Rechercher un titre ou un contenu…">'+
+ '<div id="announcementHistory">'+announcementHistoryMarkup(rows)+'</div></div>';
+ const form=root.querySelector('#announcementForm'),title=form.elements.announcementTitle,body=form.elements.announcementBody;
+ const updatePreview=()=>{root.querySelector('#announcementPreviewTitle').textContent=title.value.trim()||'Votre titre apparaîtra ici';root.querySelector('#announcementPreviewBody').textContent=body.value.trim()||'Le contenu du message apparaîtra ici.';root.querySelector('#announcementCount').textContent=body.value.length+' / 1000 caractères'};
+ title.addEventListener('input',updatePreview);body.addEventListener('input',updatePreview);
+ root.querySelector('#announcementClear').onclick=()=>{form.reset();updatePreview();root.querySelector('#announcementStatus').textContent=''};
+ root.querySelector('#announcementRefresh').onclick=()=>announcementsPage(root);
+ root.querySelector('#announcementSearch').oninput=ev=>{const q=ev.target.value.trim().toLowerCase();const filtered=rows.filter(x=>(x.title+' '+x.body).toLowerCase().includes(q));root.querySelector('#announcementHistory').innerHTML=announcementHistoryMarkup(filtered)};
+ form.onsubmit=async ev=>{ev.preventDefault();const btn=root.querySelector('#announcementSave'),status=root.querySelector('#announcementStatus');if(btn.disabled)return;btn.disabled=true;status.textContent='Publication en cours…';
+ try{const t=title.value.trim(),b=body.value.trim();if(t.length<2||b.length<2)throw new Error('Le titre et le message sont obligatoires.');
+ const {error}=await sb.from('dpc_announcements').insert({title:t,body:b,target_url:form.elements.announcementUrl.value,created_by:profile.id});if(error)throw error;
+ toast('Message publié et notifications déclenchées.');await announcementsPage(root);
+ }catch(err){status.textContent=errorText(err);btn.disabled=false}
  };
 }
-
+function announcementHistoryMarkup(rows){
+ return rows.length?'<div class="announcement-history">'+rows.map(x=>'<article class="announcement-history-item"><div class="announcement-history-top"><span class="pill good">Publié</span><small>'+new Date(x.created_at).toLocaleString('fr-FR')+'</small></div><h3>'+esc(x.title)+'</h3><p>'+esc(x.body)+'</p><div class="muted announcement-link">Destination : '+esc(x.target_url||'—')+'</div></article>').join('')+'</div>':'<div class="empty">Aucun message correspondant.</div>';
+}
 async function advertisementsPage(root){
  if(!['superadmin','admin'].includes(profile?.role))throw new Error("Accès réservé aux administrateurs.");
  const {data,error}=await sb.from('dpc_advertisements').select('*').order('sort_order',{ascending:true}).order('created_at',{ascending:false});
