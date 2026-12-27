@@ -4602,3 +4602,24 @@ html body #app .library-page .library-filter[aria-pressed="true"]{
 .dpc-payment-account small{display:block;margin-top:5px;color:var(--muted,#aaa);font-size:12px}
 .dpc-payment-form label span{color:var(--muted,#aaa);font-weight:400}
 @media(max-width:390px){.dpc-mm-methods{gap:6px}.dpc-mm-choice{min-height:94px;padding:9px 5px}.dpc-mm-logo{width:42px;height:36px}}
+
+/* Mobile Money Mali: accessible provider cards and easy French */
+.dpc-mm-intro{display:grid;gap:4px;margin:8px 0 12px}
+.dpc-mm-intro strong{font-size:16px;color:var(--text,#fff)}
+.dpc-mm-intro span,.dpc-mm-methods .dpc-mm-choice>span:nth-child(2){font-size:13px;color:var(--muted,#aaa)}
+.dpc-mm-methods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:0 0 12px}
+.dpc-mm-choice{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-width:0;min-height:104px;padding:12px 8px;background:var(--panel,#19191f);border:1px solid var(--line,#303039);border-radius:14px;color:var(--text,#fff);font:inherit;cursor:pointer}
+.dpc-mm-choice.is-selected{border:2px solid var(--orange,#f07832);background:color-mix(in srgb,var(--orange,#f07832) 10%,var(--panel,#19191f))}
+.dpc-mm-choice.is-selected>span:nth-child(2){color:var(--text,#fff);font-weight:700}
+.dpc-mm-logo{display:flex;align-items:center;justify-content:center;width:48px;height:40px;border-radius:10px;font-size:17px;font-weight:900;letter-spacing:-.5px}
+.dpc-mm-orange{background:#ff7900;color:#fff}
+.dpc-mm-moov{background:#e5e7eb;color:#5422a8;font-size:25px;font-style:italic}
+.dpc-mm-wave{background:#1bb6e8;color:#fff}
+.dpc-mm-wave svg{width:34px;height:24px}
+.dpc-mm-check{position:absolute;right:7px;top:7px;display:none;width:18px;height:18px;align-items:center;justify-content:center;background:var(--orange,#f07832);color:#111;border-radius:50%;font-size:12px;font-weight:900}
+.dpc-mm-choice.is-selected .dpc-mm-check{display:flex}
+.dpc-mm-native-select{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;opacity:0!important;pointer-events:none!important}
+.dpc-payment-account{display:grid;gap:5px}
+.dpc-payment-account small{display:block;margin-top:5px;color:var(--muted,#aaa);font-size:12px}
+.dpc-payment-form label span{color:var(--muted,#aaa);font-weight:400}
+@media(max-width:390px){.dpc-mm-methods{gap:6px}.dpc-mm-choice{min-height:94px;padding:9px 5px}.dpc-mm-logo{width:42px;height:36px}}
