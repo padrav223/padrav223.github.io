@@ -381,7 +381,7 @@ async function customersPage(root){
   $('#usersCountShown').textContent=filtered.length+' affiché(s) sur '+total+' compte(s)';
   $('#usersList').innerHTML=filtered.length?filtered.map(u=>{
    const date=u.created_at?new Date(u.created_at).toLocaleDateString('fr-FR'):'—';
-   const initials=(u.full_name||'U').trim().split(/\\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();
+   const initials=(u.full_name||'U').trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();
    return '<article class="user-card"><div class="user-avatar">'+esc(initials)+'</div><div class="user-main"><div class="user-top"><h3>'+esc(u.full_name||'Nom non renseigné')+'</h3><span class="user-role '+(u.role==='superadmin'?'role-super':u.role==='admin'?'role-admin':u.role==='publisher'?'role-publisher':'')+'">'+esc(roleLabel(u.role))+'</span></div><p class="user-phone">'+(u.phone?'<span>☎</span> '+esc(u.phone):'Téléphone non renseigné')+'</p><div class="user-meta"><span>Inscrit le '+esc(date)+'</span><span class="user-id">ID · '+esc(u.id.slice(0,8))+'</span></div></div></article>';
   }).join(''):'<div class="users-empty"><strong>Aucun utilisateur trouvé</strong><p>Modifiez la recherche ou le filtre.</p></div>';
  };
