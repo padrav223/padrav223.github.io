@@ -101,10 +101,22 @@ async function advertisementsPage(root){
  '<div class="notice">Les bannières actives sont affichées automatiquement dans le carrousel de l’accueil. Formats image acceptés : JPG, PNG ou WebP — 8 Mo maximum.</div>'+
  '<div id="adFormSlot"></div>'+
  (rows.length?'<div class="tablewrap"><table><thead><tr><th>Aperçu</th><th>Publicité</th><th>Ordre</th><th>Période</th><th>État</th><th>Actions</th></tr></thead><tbody>'+
- rows.map(x=>'<tr><td><img src="'+esc(publicUrl(x.image_path))+'" alt="" style="width:112px;height:48px;object-fit:cover;border-radius:7px"></td><td><strong>'+esc(x.title)+'</strong><br><span class="muted">'+esc(x.subtitle||'')+'</span></td><td>'+esc(x.sort_order)+'</td><td><small>'+ (x.starts_at?new Date(x.starts_at).toLocaleString('fr-FR'):'Dès activation')+'<br>'+ (x.ends_at?new Date(x.ends_at).toLocaleString('fr-FR'):'Sans fin')+'</small></td><td><span class="pill '+(x.is_active?'good':'warn')+'">'+(x.is_active?'Activée':'Désactivée')+'</span></td><td><div class="toolbar"><button class="btn secondary" data-ad-edit="'+x.id+'">Modifier</button><button class="btn secondary" data-ad-toggle="'+x.id+'" data-active="'+x.is_active+'">'+(x.is_active?'Désactiver':'Activer')+'</button></div></td></tr>').join('')+
+ rows.map(x=>'<tr><td><img src="'+esc(publicUrl(x.image_path))+'" alt="" style="width:112px;height:48px;object-fit:cover;border-radius:7px"></td><td><strong>'+esc(x.title)+'</strong><br><span class="muted">'+esc(x.subtitle||'')+'</span></td><td>'+esc(x.sort_order)+'</td><td><small>'+ (x.starts_at?new Date(x.starts_at).toLocaleString('fr-FR'):'Dès activation')+'<br>'+ (x.ends_at?new Date(x.ends_at).toLocaleString('fr-FR'):'Sans fin')+'</small></td><td><span class="pill '+(x.is_active?'good':'warn')+'">'+(x.is_active?'Activée':'Désactivée')+'</span></td><td><div class="toolbar"><button class="btn secondary" data-ad-edit="'+x.id+'">Modifier</button><button class="btn secondary" data-ad-toggle="'+x.id+'" data-active="'+x.is_active+'">'+(x.is_active?'Désactiver':'Activer')+'</button><button class="btn danger" data-ad-delete="'+x.id+'">Supprimer</button></div></td></tr>').join('')+
  '</tbody></table></div>':'<div class="card empty">Aucune publicité enregistrée. Ajoutez votre première bannière.</div>');
  $('#newAd').onclick=()=>advertisementForm($('#adFormSlot'));
  root.querySelectorAll('[data-ad-edit]').forEach(b=>b.onclick=()=>advertisementForm($('#adFormSlot'),rows.find(x=>x.id===b.dataset.adEdit)));
+ root.querySelectorAll('[data-ad-delete]').forEach(b=>b.onclick=async()=>{
+  const ad=rows.find(x=>x.id===b.dataset.adDelete);if(!ad)return;
+  if(!confirm('Supprimer définitivement la publicité « '+ad.title+' » ? Cette action retirera aussi sa bannière du carrousel.'))return;
+  b.disabled=true;
+  try{
+   const {error}=await sb.from('dpc_advertisements').delete().eq('id',ad.id);if(error)throw error;
+   const cleanup=ad.image_path?await sb.storage.from('dpc-ads').remove([ad.image_path]):{error:null};
+   if(cleanup.error){toast('Publicité supprimée, mais le fichier image reste à nettoyer : '+errorText(cleanup.error));}
+   else toast('Publicité supprimée.');
+   await advertisementsPage(root);
+  }catch(e){toast('Suppression impossible : '+errorText(e));b.disabled=false}
+ });
  root.querySelectorAll('[data-ad-toggle]').forEach(b=>b.onclick=async()=>{
   b.disabled=true;
   try{const {error}=await sb.from('dpc_advertisements').update({is_active:b.dataset.active!=='true'}).eq('id',b.dataset.adToggle);if(error)throw error;toast('État de la publicité mis à jour.');await advertisementsPage(root)}
