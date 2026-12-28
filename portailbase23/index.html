@@ -103,7 +103,7 @@
       await loadFirst(['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js','https://unpkg.com/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js']);
       if(!window.supabase?.createClient)throw new Error('Bibliothèque Supabase introuvable');
       loadFirst(['https://cdn.jsdelivr.net/npm/tus-js-client@4.3.1/dist/tus.min.js','https://unpkg.com/tus-js-client@4.3.1/dist/tus.min.js']).catch(e=>console.warn('TUS upload library:',e));
-      await loadScript('./admin.js?v=20261228-admin-cdn-fallback3');
+      await loadScript('./admin.js?v=20261228-admin-cdn-fallback4');
     }catch(e){
       console.error('Chargement admin impossible:',e);
       error.textContent='Connexion indisponible : la bibliothèque de sécurité n’a pas pu être chargée. Vérifiez Internet puis réessayez.';
