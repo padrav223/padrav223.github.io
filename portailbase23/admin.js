@@ -36,7 +36,8 @@ function saveAdminEmail(value){try{const email=String(value||'').trim();if(email
 const emailField=$('#email');if(emailField&&!emailField.value)emailField.value=getSavedAdminEmail();if(emailField)emailField.addEventListener('input',()=>saveAdminEmail(emailField.value));
 function showLogin(msg=''){ $('#adminView').classList.add('hidden');$('#loginView').classList.remove('hidden');$('#loginError').textContent=msg;if(emailField&&!emailField.value)emailField.value=getSavedAdminEmail(); }
 $('#loginForm').addEventListener('submit',async e=>{e.preventDefault();const b=$('#loginBtn'),email=emailField.value.trim(),passwordField=$('#password'),password=passwordField.value;saveAdminEmail(email);loginInProgress=true;b.disabled=true;b.textContent='Connexion…';$('#loginError').textContent='';try{const {data,error}=await sb.auth.signInWithPassword({email,password});
-$('#loginForm').dataset.adminHandlerReady='true';if(error)throw error;await checkAccess(data.session)}catch(err){/* Garder les champs saisis visibles après une erreur réseau/droits. */if(emailField)emailField.value=email;if(passwordField)passwordField.value=password;$('#loginError').textContent=errorText(err)}finally{loginInProgress=false;b.disabled=false;b.textContent='Se connecter'}});
+if(error)throw error;await checkAccess(data.session)}catch(err){/* Garder les champs saisis visibles après une erreur réseau/droits. */if(emailField)emailField.value=email;if(passwordField)passwordField.value=password;$('#loginError').textContent=errorText(err)}finally{loginInProgress=false;b.disabled=false;b.textContent='Se connecter'}});
+$('#loginForm').dataset.adminHandlerReady='true';
 $('#logoutBtn').addEventListener('click',async()=>{const {error}=await sb.auth.signOut({scope:'local'});if(error)toast(errorText(error));else{profile=null;showLogin();toast('Déconnexion effectuée.')}});
 
 const adminIconPaths={
