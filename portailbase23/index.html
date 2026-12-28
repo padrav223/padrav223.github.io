@@ -74,9 +74,9 @@
     <div class="brand"><img src="../assets/logo-delivreparchrist.svg" alt=""><span>ESPACE ADMINISTRATION</span></div>
     <h1>Connexion sécurisée</h1><p class="muted">Connectez-vous avec votre compte administrateur DELIVREPARCHRIST.</p>
     <button type="button" id="installAdminApp" class="btn secondary full hidden" style="margin:12px 0 18px">Installer l’application Admin</button>
-    <form id="loginForm">
-      <div class="field"><label for="email">Adresse e-mail</label><input id="email" type="email" autocomplete="username" required></div>
-      <div class="field"><label for="password">Mot de passe</label><input id="password" type="password" autocomplete="current-password" required></div>
+    <form id="loginForm" autocomplete="on">
+      <div class="field"><label for="email">Adresse e-mail</label><input id="email" name="email" type="email" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false" required></div>
+      <div class="field"><label for="password">Mot de passe</label><input id="password" name="password" type="password" autocomplete="current-password" required></div>
       <button class="btn full" id="loginBtn">Se connecter</button>
       <p id="loginError" class="error" role="alert"></p>
     </form>
@@ -95,7 +95,7 @@
 <div id="toast" class="hidden" role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1/dist/umd/supabase.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/tus-js-client@4.3.1/dist/tus.min.js"></script>
-<script src="./admin.js?v=20261228-admin-auth-racefix"></script>
+<script src="./admin.js?v=20261228-admin-auth-stability"></script>
 <script>
 (() => {
   if ('serviceWorker' in navigator) {
